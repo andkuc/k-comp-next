@@ -1,0 +1,30 @@
+{
+  "name": "kcomp_button_start",
+  "version": "2.0.0",
+  "description": "Flat-C driver for the K-Comp onboard START button with debounce and event callbacks.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "button_start"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr"
+  ],
+  "dependencies": {
+    "kcomp_button": "*"
+  }
+}

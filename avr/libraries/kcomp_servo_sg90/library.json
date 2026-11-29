@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_servo_sg90",
+  "version": "2.0.0",
+  "description": "Flat-C zero-dependency driver for 180-deg and 360-deg SG90 micro servos.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "servo",
+    "servo_sg90"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

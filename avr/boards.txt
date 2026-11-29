@@ -1,0 +1,32 @@
+# See: https://arduino.github.io/arduino-cli/latest/platform-specification/
+
+kcomp_v2.name=K-Comp V2
+
+# MCP2221A USB-to-UART/HID Bridge (Microchip VID/PID)
+kcomp_v2.vid.0=0x04D8
+kcomp_v2.pid.0=0x00DD
+kcomp_v2.upload_port.0.vid=0x04D8
+kcomp_v2.upload_port.0.pid=0x00DD
+
+kcomp_v2.upload.tool=avrdude
+kcomp_v2.upload.tool.default=avrdude
+kcomp_v2.upload.protocol=arduino
+kcomp_v2.upload.maximum_size=32256
+kcomp_v2.upload.maximum_data_size=2048
+kcomp_v2.upload.speed=115200
+
+kcomp_v2.bootloader.tool=avrdude
+kcomp_v2.bootloader.tool.default=avrdude
+kcomp_v2.bootloader.low_fuses=0xFF
+kcomp_v2.bootloader.high_fuses=0xDE
+kcomp_v2.bootloader.extended_fuses=0xFD
+kcomp_v2.bootloader.unlock_bits=0x3F
+kcomp_v2.bootloader.lock_bits=0x0F
+kcomp_v2.bootloader.file=optiboot/optiboot_atmega328.hex
+
+kcomp_v2.build.mcu=atmega328p
+kcomp_v2.build.f_cpu=16000000L
+kcomp_v2.build.board=AVR_UNO
+kcomp_v2.build.core=arduino
+kcomp_v2.build.variant=standard
+kcomp_v2.build.extra_flags=-DKCOMP_V2

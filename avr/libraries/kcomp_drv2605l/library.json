@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_drv2605l",
+  "version": "2.0.0",
+  "description": "Flat-C I2C driver for the DRV2605L haptic motor driver.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "i2c",
+    "drv2605l"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

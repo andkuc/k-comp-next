@@ -1,0 +1,58 @@
+{
+  "packages": [
+    {
+      "name": "kcomp",
+      "maintainer": "Andreas Kucher",
+      "websiteURL": "https://github.com/andkuc/k-comp",
+      "email": "andreas.kucher@gmail.com",
+      "help": {
+        "online": "https://github.com/andkuc/k-comp"
+      },
+      "platforms": [
+        {
+          "name": "K-Comp AVR Boards",
+          "architecture": "avr",
+          "version": "2.0.0",
+          "category": "Contributed",
+          "url": "https://github.com/andkuc/k-comp-next/releases/download/v2.0.0/kcomp-avr-2.0.0.zip",
+          "archiveFileName": "kcomp-avr-2.0.0.zip",
+          "checksum": "SHA-256:ec71003c70c35c4e742e7b5716fee69ff22c070fbec3526b9d8ac9e93620b1c1",
+          "size": "474305",
+          "help": {
+            "online": "https://github.com/andkuc/k-comp"
+          },
+          "boards": [
+            {
+              "name": "K-Comp V2"
+            }
+          ],
+          "toolsDependencies": [
+            {
+              "packager": "arduino",
+              "name": "avr-gcc",
+              "version": "7.3.0-atmel3.6.1-arduino7"
+            },
+            {
+              "packager": "arduino",
+              "name": "avrdude",
+              "version": "6.3.0-arduino17"
+            }
+          ],
+          "discoveryDependencies": [
+            {
+              "packager": "builtin",
+              "name": "serial-discovery"
+            }
+          ],
+          "monitorDependencies": [
+            {
+              "packager": "builtin",
+              "name": "serial-monitor"
+            }
+          ]
+        }
+      ],
+      "tools": []
+    }
+  ]
+}

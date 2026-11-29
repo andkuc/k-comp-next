@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_hx711",
+  "version": "2.0.0",
+  "description": "Flat-C 24-bit load cell ADC driver for the HX711 weigh scale amplifier.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "loadcell",
+    "hx711"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

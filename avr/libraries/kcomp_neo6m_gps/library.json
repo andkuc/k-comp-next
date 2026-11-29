@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_neo6m_gps",
+  "version": "2.0.0",
+  "description": "Flat-C UART NMEA parser for the GY-NEO6M GPS receiver.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "uart",
+    "neo6m_gps"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

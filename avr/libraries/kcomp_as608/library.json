@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_as608",
+  "version": "2.0.0",
+  "description": "Flat-C UART driver for the AS608 optical fingerprint sensor.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "uart",
+    "as608"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_oled_paged",
+  "version": "2.0.0",
+  "description": "Flat-C SSD1306 128x64 I2C OLED display driver (low-RAM 128-byte paged mode).",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "oled",
+    "oled_paged"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_ds18b20",
+  "version": "2.0.0",
+  "description": "Flat-C zero-dependency 1-Wire driver for the DS18B20 temperature sensor.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "temperature",
+    "ds18b20"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

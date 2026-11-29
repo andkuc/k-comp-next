@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_as7331",
+  "version": "2.0.0",
+  "description": "Flat-C I2C driver for the AS7331 UV-A, UV-B, and UV-C sensor.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "i2c",
+    "as7331"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "kcomp_ex_05_biometrics",
+  "version": "2.0.0",
+  "description": "Biometric sensor examples (MAX30102, KY-039, AS608 fingerprint).",
+  "keywords": [
+    "k-comp",
+    "education",
+    "examples",
+    "05_biometrics"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

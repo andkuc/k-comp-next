@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_max30102",
+  "version": "2.0.0",
+  "description": "Flat-C I2C driver for the MAX30102 optical heart rate and SpO2 sensor.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "i2c",
+    "max30102"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

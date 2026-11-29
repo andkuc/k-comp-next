@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_mq_sensors",
+  "version": "2.0.0",
+  "description": "Flat-C analog driver for MQ-2, MQ-3, MQ-7, and MQ-135 gas sensors.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "analog",
+    "mq_sensors"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}

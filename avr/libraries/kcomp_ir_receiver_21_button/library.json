@@ -1,0 +1,29 @@
+{
+  "name": "kcomp_ir_receiver_21_button",
+  "version": "2.0.0",
+  "description": "Flat-C interrupt-driven NEC IR receiver for 21-button infrared remotes.",
+  "keywords": [
+    "k-comp",
+    "education",
+    "embedded",
+    "infrared",
+    "ir_receiver_21_button"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andkuc/k-comp.git"
+  },
+  "authors": [
+    {
+      "name": "Andreas Kucher",
+      "url": "https://github.com/andkuc/k-comp",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": [
+    "atmelavr",
+    "espressif32"
+  ]
+}
