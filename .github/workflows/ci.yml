@@ -3,6 +3,7 @@ name: K-Comp CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -12,7 +13,7 @@ permissions:
 
 jobs:
   validate:
-    name: Styleguide, SSOT Pack v3 & Docs Verification
+    name: Styleguide, SSOT Pack v3 & Board Package Build
     runs-on: ubuntu-latest
 
     steps:
@@ -23,6 +24,17 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Determine package version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            PKG_VER="${GITHUB_REF_NAME#v}"
+          else
+            PKG_VER="2.0.0"
+          fi
+          echo "version=${PKG_VER}" >> "$GITHUB_OUTPUT"
+          echo "Package version: ${PKG_VER}"
 
       - name: Install jsonschema for cross-validation
         run: python3 -m pip install --upgrade --quiet jsonschema
@@ -44,34 +56,79 @@ jobs:
             --pdf-engine auto \
             --check-pages
 
-      - name: Verify reproducible AVR board package build
+      - name: Build & verify reproducible AVR board package + matching index
         run: |
-          cp package_kcomp_index.json /tmp/package_kcomp_index.ci.json
+          mkdir -p /tmp/kcomp-release
+          cp package_kcomp_index.json /tmp/kcomp-release/package_kcomp_index.json
+
           python3 tools/build_board_package.py \
             --avr-dir avr \
-            --version 2.0.0 \
-            --base-url https://github.com/andkuc/k-comp-next/releases/download \
-            --output /tmp/kcomp-avr-2.0.0-run1.zip \
-            --index /tmp/package_kcomp_index.ci.json
+            --version "${{ steps.ver.outputs.version }}" \
+            --base-url "https://github.com/${{ github.repository }}/releases/download" \
+            --output "/tmp/kcomp-release/kcomp-avr-${{ steps.ver.outputs.version }}.zip" \
+            --index /tmp/kcomp-release/package_kcomp_index.json
+
+          cp /tmp/kcomp-release/package_kcomp_index.json /tmp/package_kcomp_index.verify.json
           python3 tools/build_board_package.py \
             --avr-dir avr \
-            --version 2.0.0 \
-            --base-url https://github.com/andkuc/k-comp-next/releases/download \
-            --output /tmp/kcomp-avr-2.0.0-run2.zip \
-            --index /tmp/package_kcomp_index.ci.json
-          SHA1=$(sha256sum /tmp/kcomp-avr-2.0.0-run1.zip | awk '{print $1}')
-          SHA2=$(sha256sum /tmp/kcomp-avr-2.0.0-run2.zip | awk '{print $1}')
+            --version "${{ steps.ver.outputs.version }}" \
+            --base-url "https://github.com/${{ github.repository }}/releases/download" \
+            --output /tmp/kcomp-avr-verify.zip \
+            --index /tmp/package_kcomp_index.verify.json
+
+          SHA1=$(sha256sum "/tmp/kcomp-release/kcomp-avr-${{ steps.ver.outputs.version }}.zip" | awk '{print $1}')
+          SHA2=$(sha256sum /tmp/kcomp-avr-verify.zip | awk '{print $1}')
           echo "Run 1 SHA-256: $SHA1"
           echo "Run 2 SHA-256: $SHA2"
           test "$SHA1" = "$SHA2"
+
+          # Stage full artifact bundle with exact matching files
+          cp kcomp-manifest.json /tmp/kcomp-release/kcomp-manifest.json
+          cp -r dist/packs /tmp/kcomp-release/packs
+          cp -r dist/docs /tmp/kcomp-release/docs
 
       - name: Upload Driver Pack v3, PDFs & Board Package artifacts
         uses: actions/upload-artifact@v4
         with:
           name: kcomp-v3-artifacts
-          path: |
-            kcomp-manifest.json
-            package_kcomp_index.json
-            dist/packs/kcomp-avr-v2/
-            dist/docs/
-            /tmp/kcomp-avr-2.0.0-run1.zip
+          path: /tmp/kcomp-release/
+
+  release:
+    name: Publish GitHub Pre-Release (on v* tag)
+    needs: validate
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download verified artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: kcomp-v3-artifacts
+          path: release-assets
+
+      - name: Create or update GitHub Pre-Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          PKG_VER="${TAG#v}"
+          ASSETS=(
+            "release-assets/kcomp-avr-${PKG_VER}.zip"
+            "release-assets/package_kcomp_index.json"
+            "release-assets/kcomp-manifest.json"
+            "release-assets/packs/kcomp-avr-v2/pack-core.json"
+            "release-assets/packs/kcomp-avr-v2/pack-l10n.en.json"
+            "release-assets/packs/kcomp-avr-v2/pack-l10n.de.json"
+            "release-assets/packs/kcomp-avr-v2/pack-l10n.sq.json"
+          )
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "K-Comp ${TAG}" \
+              --notes "Automated staging build of K-Comp AVR Board Package, SSOT Driver Pack v3 (pack-core + en/de/sq), and module documentation." \
+              --prerelease
+          fi
