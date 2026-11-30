@@ -1,0 +1,240 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "bmi160",
+  "componentIds": ["bmi160"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 12
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "maxPeriodMs": 50,
+    "minCallHz": 20,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "bmi160",
+    "pdfPath": "dist/docs/bmi160/bmi160.{locale}.pdf"
+  },
+  "functions": {
+    "initBMI160": {
+      "phase": "init",
+      "call": "initBMI160(BMI160_ADDR_DEFAULT)",
+      "blocking": true,
+      "maxBlockingMs": 260
+    },
+    "getBMI160Data": {
+      "phase": "read",
+      "call": "getBMI160Data()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "resetBMI160Yaw": {
+      "phase": "config",
+      "call": "resetBMI160Yaw()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_bmi160.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initBMI160(BMI160_ADDR_DEFAULT)) {",
+        "  Serial.println(\"BMI160 not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "BMI160Data imu = getBMI160Data();",
+        "Serial.print(\"Pitch: \"); Serial.print(imu.angleX);",
+        "Serial.print(\" | Roll: \"); Serial.print(imu.angleY);",
+        "Serial.print(\" | Yaw: \"); Serial.println(imu.angleZ);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "BMI160 6-Axis Motion Sensor (Accelerometer & Gyroscope)",
+      "summary": "Zero-heap I2C driver for the GY-BMI160 6-axis IMU measuring 3D acceleration (m/s²), angular velocity (°/s), gravity-referenced pitch/roll, integrated yaw, and die temperature.",
+      "cardinalityNote": "Stores the active I2C address, integrated Z-axis yaw accumulator, and last sample timestamp in module-private static globals; supports one active BMI160 per project.",
+      "loopHint": "Pitch and roll work on demand; for usable yaw (angleZ) integration, call getBMI160Data() at least every 50 ms (>= 20 Hz) and avoid long delay() calls.",
+      "apiDocs": {
+        "initBMI160": {
+          "desc": "Starts the I2C bus, verifies chip ID 0xD1 (issuing a soft reset retry if needed), wakes the accelerometer (+/-2g) and gyroscope (+/-2000 deg/s) from suspend mode, and zeros the yaw accumulator.",
+          "params": {
+            "address": "7-bit I2C address (BMI160_ADDR_DEFAULT = 0x69 when SDO is HIGH/floating, or BMI160_ADDR_ALT = 0x68 when SDO is LOW)."
+          },
+          "returns": "true if chip ID 0xD1 is verified and both sensors woke cleanly; false otherwise."
+        },
+        "getBMI160Data": {
+          "desc": "Burst-reads 12 bytes of gyroscope and accelerometer data plus 2 bytes of die temperature, computes gravity-referenced pitch (angleX) and roll (angleY), and numerically integrates gyroZ into angleZ with a 1.0 deg/s deadzone.",
+          "returns": "BMI160Data struct containing accelX/Y/Z (m/s²), gyroX/Y/Z (deg/s), angleX/Y/Z (deg), and temperature (°C)."
+        },
+        "resetBMI160Yaw": {
+          "desc": "Resets the internally integrated Z-axis yaw angle accumulator back to 0.0 degrees.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmi160-yaw-drift-and-rate",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Unlike gravity-anchored pitch and roll, yaw (angleZ) is numerically integrated from gyroZ. It slowly drifts over time and degrades unless getBMI160Data() is called at least every 50 ms; provide a trigger to call resetBMI160Yaw()."
+        },
+        {
+          "id": "bmi160-address-0x69-vs-0x68",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The driver defaults to I2C address 0x69 (BMI160_ADDR_DEFAULT, SDO floating/HIGH). Breakout boards with SDO pulled to GND use 0x68 — pass BMI160_ADDR_ALT to initBMI160() if detection fails."
+        },
+        {
+          "id": "bmi160-init-blocking-wakeup",
+          "severity": "tip",
+          "category": "timing",
+          "text": "initBMI160() blocks for ~160 ms (up to ~260 ms if a soft reset retry is needed) to wake the accelerometer and gyroscope from suspend mode. Call it only in setup()."
+        },
+        {
+          "id": "bmi160-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "The driver keeps one static I2C address and yaw accumulator. Only one BMI160 sensor can be active per sketch."
+        }
+      ]
+    },
+    "de": {
+      "title": "BMI160 6-Achsen-Bewegungssensor (Beschleunigung & Gyroskop)",
+      "summary": "Heap-freier I2C-Treiber für die GY-BMI160 6-Achsen-IMU zur Messung von 3D-Beschleunigung (m/s²), Drehgeschwindigkeit (°/s), Pitch/Roll, integriertem Yaw und Chiptemperatur.",
+      "cardinalityNote": "Speichert aktive I2C-Adresse, integrierten Z-Winkel und Zeitstempel in modulprivaten statischen Variablen; unterstützt genau einen aktiven BMI160 pro Programm.",
+      "loopHint": "Pitch und Roll funktionieren jederzeit auf Abruf; für brauchbare Yaw-Integration (angleZ) muss getBMI160Data() mindestens alle 50 ms (>= 20 Hz) ohne lange delay()-Pausen aufgerufen werden.",
+      "apiDocs": {
+        "initBMI160": {
+          "desc": "Startet den I2C-Bus, prüft die Chip-ID 0xD1 (bei Bedarf mit Soft-Reset), weckt Beschleunigungssensor (+/-2g) und Gyroskop (+/-2000 °/s) aus dem Suspend-Modus und nullt den Yaw-Winkel.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (BMI160_ADDR_DEFAULT = 0x69 bei SDO HIGH/offen oder BMI160_ADDR_ALT = 0x68 bei SDO LOW)."
+          },
+          "returns": "true, wenn Chip-ID 0xD1 erkannt wurde und beide Sensoren aktiv sind; sonst false."
+        },
+        "getBMI160Data": {
+          "desc": "Liest 12 Byte Gyroskop- und Beschleunigungsdaten sowie 2 Byte Chiptemperatur am Stück, berechnet gravitationsbasierte Winkel Pitch (angleX) und Roll (angleY) und integriert gyroZ mit 1,0 °/s Totzone zu angleZ.",
+          "returns": "BMI160Data-Struct mit accelX/Y/Z (m/s²), gyroX/Y/Z (°/s), angleX/Y/Z (°) und temperature (°C)."
+        },
+        "resetBMI160Yaw": {
+          "desc": "Setzt den intern aufintegrierten Z-Achsen-Drehwinkel (Yaw) wieder auf 0,0 Grad zurück.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmi160-yaw-drift-and-rate",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Anders als Pitch und Roll wird Yaw (angleZ) numerisch aus gyroZ integriert. Der Wert driftet langsam und wird ungenau, wenn getBMI160Data() seltener als alle 50 ms aufgerufen wird; bei Bedarf resetBMI160Yaw() auslösen."
+        },
+        {
+          "id": "bmi160-address-0x69-vs-0x68",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Standardadresse ist 0x69 (BMI160_ADDR_DEFAULT, SDO offen/HIGH). Module mit SDO auf GND nutzen 0x68 — bei fehlgeschlagener Erkennung BMI160_ADDR_ALT an initBMI160() übergeben."
+        },
+        {
+          "id": "bmi160-init-blocking-wakeup",
+          "severity": "tip",
+          "category": "timing",
+          "text": "initBMI160() blockiert ca. 160 ms (bis ca. 260 ms bei Soft-Reset), um Beschleunigungssensor und Gyroskop aufzuwecken. Nur einmal in setup() aufrufen."
+        },
+        {
+          "id": "bmi160-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Der Treiber speichert eine einzelne statische I2C-Adresse und einen Yaw-Akkumulator. Pro Programm kann nur ein BMI160 aktiv sein."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Lëvizjes me 6 Boshte BMI160 (Akselerometër & Xhiroskop)",
+      "summary": "Drejtues I2C pa alokim dinamik për IMU-në GY-BMI160 me 6 boshte që mat nxitimin 3D (m/s²), shpejtësinë këndore (°/s), këndet Pitch/Roll, Yaw të integruar dhe temperaturën e çipit.",
+      "cardinalityNote": "Ruan adresën aktive I2C, akumulatorin e këndit Yaw dhe kohën e leximit të fundit në variabla statike private; mbështet një sensor aktiv BMI160 për projekt.",
+      "loopHint": "Pitch dhe Roll punojnë në çdo kohë; për integrim të saktë të Yaw (angleZ), thirrni getBMI160Data() të paktën çdo 50 ms (>= 20 Hz) dhe shmangni delay() të gjata.",
+      "apiDocs": {
+        "initBMI160": {
+          "desc": "Nis linjën I2C, verifikon ID-në e çipit 0xD1 (me rivendosje softuerike nëse nevojitet), zgjon akselerometrin (+/-2g) dhe xhiroskopin (+/-2000 °/s) nga gjendja e gjumit dhe zeron këndin Yaw.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (BMI160_ADDR_DEFAULT = 0x69 kur SDO është HIGH/i lirë, ose BMI160_ADDR_ALT = 0x68 kur SDO është LOW)."
+          },
+          "returns": "true nëse verifikohet ID 0xD1 dhe të dy sensorët zgjohen saktë; përndryshe false."
+        },
+        "getBMI160Data": {
+          "desc": "Lexon 12 bajtë të dhëna të xhiroskopit dhe akselerometrit plus 2 bajtë temperaturë, llogarit Pitch (angleX) dhe Roll (angleY) nga graviteti dhe integron gyroZ në angleZ me zonë të vdekur 1.0 °/s.",
+          "returns": "Strukturë BMI160Data me accelX/Y/Z (m/s²), gyroX/Y/Z (°/s), angleX/Y/Z (°) dhe temperature (°C)."
+        },
+        "resetBMI160Yaw": {
+          "desc": "Rivendos akumulatorin e brendshëm të këndit Yaw në boshtin Z përsëri në 0.0 gradë.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmi160-yaw-drift-and-rate",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Ndryshe nga Pitch dhe Roll të ankoruar te graviteti, Yaw (angleZ) integrohet numerikisht nga gyroZ. Ai zhvendoset ngadalë me kohën dhe dobësohet nëse getBMI160Data() nuk thirret të paktën çdo 50 ms; përdorni resetBMI160Yaw() periodikisht."
+        },
+        {
+          "id": "bmi160-address-0x69-vs-0x68",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Adresa parazgjedhur I2C është 0x69 (BMI160_ADDR_DEFAULT, SDO i lirë/HIGH). Modulet me SDO në GND përdorin 0x68 — kaloni BMI160_ADDR_ALT te initBMI160() nëse zbulimi dështon."
+        },
+        {
+          "id": "bmi160-init-blocking-wakeup",
+          "severity": "tip",
+          "category": "timing",
+          "text": "initBMI160() bllokon rreth 160 ms (deri në ~260 ms me soft-reset) për të zgjuar akselerometrin dhe xhiroskopin. Thirreni vetëm në setup()."
+        },
+        {
+          "id": "bmi160-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Drejtuesi ruan një adresë të vetme statike I2C dhe një akumulator Yaw. Vetëm një BMI160 mund të jetë aktiv për program."
+        }
+      ]
+    }
+  }
+}

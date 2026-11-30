@@ -62,7 +62,9 @@ class TestDriverPackV3(unittest.TestCase):
         )
         self.assertEqual(errors, [], f"Repo validation errors: {errors}")
 
-        for slug in ("bmp280", "ds18b20", "button_start", "servo_sg90"):
+        self.assertEqual(len(self.pack_core["drivers"]), 39)
+        for drv in self.pack_core["drivers"]:
+            slug = drv["docRef"]["slug"]
             for loc in REQUIRED_LOCALES:
                 pdf_path = self.pdf_dir / slug / f"{slug}.{loc}.pdf"
                 self.assertTrue(pdf_path.is_file(), f"Missing PDF {pdf_path}")
@@ -75,15 +77,17 @@ class TestDriverPackV3(unittest.TestCase):
         self.assertEqual(self.pack_core["codeProfileId"], "kcomp-avr")
         self.assertEqual(self.pack_core["language"], "c")
         self.assertEqual(self.pack_core["locales"], ["en", "de", "sq"])
+        self.assertEqual(len(self.drivers_by_id), 39)
 
-        expected_components = {
+        # Verify every non-example hardware library (excluding header-only kcomp_button) has a v3 driver
+        expected_pilot_components = {
             "bmp280": ["bmp280"],
             "ds18b20": ["ds18b20"],
             "button_start": ["onboard_start"],
             "servo_sg90": ["sg90-180"],
         }
-        self.assertEqual(set(self.drivers_by_id.keys()), set(expected_components.keys()))
-        for drv_id, comp_ids in expected_components.items():
+        for drv_id, comp_ids in expected_pilot_components.items():
+            self.assertIn(drv_id, self.drivers_by_id)
             self.assertEqual(self.drivers_by_id[drv_id]["componentIds"], comp_ids)
 
     def test_real_audit_cardinality_resources_and_loop_contracts(self) -> None:
@@ -142,18 +146,20 @@ class TestDriverPackV3(unittest.TestCase):
             self.assertEqual(bundle["locale"], loc)
             self.assertEqual(scan_json_for_forbidden_terms(bundle), [])
 
-            for comp_id in ("bmp280", "ds18b20", "onboard_start", "sg90-180"):
-                phys = bundle["physics"][comp_id]
-                self.assertEqual(validate_signal_flow_mcu(phys["flow"], phys["flowDir"]), [])
-                self.assertIn("<svg", phys["guideHtml"])
-                self.assertEqual(audit_html_fragment(phys["guideHtml"]), [])
+            for comp_id, phys in bundle["physics"].items():
+                self.assertEqual(validate_signal_flow_mcu(phys["flow"], phys["flowDir"]), [], comp_id)
+                self.assertIn("<svg", phys["guideHtml"], comp_id)
+                self.assertEqual(audit_html_fragment(phys["guideHtml"]), [], comp_id)
+                self.assertNotIn("TOK0", phys["guideHtml"], comp_id)
 
-            for drv_id in ("bmp280", "ds18b20", "button_start", "servo_sg90"):
-                drv = bundle["drivers"][drv_id]
-                self.assertTrue(drv.get("guideHtml"))
-                self.assertTrue(drv.get("labTasksHtml"))
-                self.assertEqual(audit_html_fragment(drv["guideHtml"]), [])
-                self.assertEqual(audit_html_fragment(drv["labTasksHtml"]), [])
+            self.assertEqual(len(bundle["drivers"]), 39)
+            for drv_id, drv in bundle["drivers"].items():
+                self.assertTrue(drv.get("guideHtml"), drv_id)
+                self.assertTrue(drv.get("labTasksHtml"), drv_id)
+                self.assertEqual(audit_html_fragment(drv["guideHtml"]), [], drv_id)
+                self.assertEqual(audit_html_fragment(drv["labTasksHtml"]), [], drv_id)
+                self.assertNotIn("TOK0", drv["guideHtml"], drv_id)
+                self.assertNotIn("TOK0", drv["labTasksHtml"], drv_id)
 
     def test_determinism(self) -> None:
         core_a, l10n_a, err_a = build_driver_pack_v3(

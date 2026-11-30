@@ -1,0 +1,279 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "vibration_motor",
+  "componentIds": ["vibration-motor"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 8
+  },
+  "mcuResources": {
+    "usesAnalogWritePwm": true
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["pwm_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "requires_hardware_pwm_pin"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateVibrationMotor()",
+    "maxPeriodMs": 20,
+    "minCallHz": 50,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "vibration_motor",
+    "pdfPath": "dist/docs/vibration_motor/vibration_motor.{locale}.pdf"
+  },
+  "functions": {
+    "initVibrationMotor": {
+      "phase": "init",
+      "call": "initVibrationMotor(VIB_PIN)",
+      "blocking": false
+    },
+    "setVibrationMotor": {
+      "phase": "act",
+      "call": "setVibrationMotor(127)",
+      "blocking": false
+    },
+    "stopVibrationMotor": {
+      "phase": "act",
+      "call": "stopVibrationMotor()",
+      "blocking": false
+    },
+    "pulseVibrationMotor": {
+      "phase": "act",
+      "call": "pulseVibrationMotor(255, 200)",
+      "blocking": false
+    },
+    "updateVibrationMotor": {
+      "phase": "update",
+      "call": "updateVibrationMotor()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_vibration_motor.h>"],
+      "defines": ["#define VIB_PIN 6"],
+      "globals": [],
+      "setup": [
+        "initVibrationMotor(VIB_PIN);"
+      ],
+      "loop": [
+        "updateVibrationMotor();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Mini Vibration Motor Module (PWM)",
+      "summary": "Zero-dependency PWM driver providing steady vibration intensity control (0..255) and non-blocking timed haptic pulses via millis().",
+      "cardinalityNote": "Stores active PWM pin and pulse timer state in module-private static variables; supports one vibration motor instance per sketch.",
+      "loopHint": "Call updateVibrationMotor() continuously in loop() (>= 50 Hz, avoid blocking delay()) whenever using pulseVibrationMotor() so timed pulses stop on schedule.",
+      "apiDocs": {
+        "initVibrationMotor": {
+          "desc": "Configures the specified PWM-capable digital pin as OUTPUT, resets any active pulse state, and sets PWM duty cycle to 0 (off).",
+          "params": {
+            "pin": "Hardware PWM-capable digital output pin (on ATmega328P: D3, D5, D6, D9, D10, or D11; e.g., 6)."
+          },
+          "returns": "None."
+        },
+        "setVibrationMotor": {
+          "desc": "Sets a steady PWM vibration intensity and cancels any active timed pulse.",
+          "params": {
+            "intensity": "PWM duty cycle from 0 (off) to 255 (full power); motors typically need 80–100+ to overcome static friction."
+          },
+          "returns": "None."
+        },
+        "stopVibrationMotor": {
+          "desc": "Cancels any active timed pulse and immediately sets PWM output to 0.",
+          "returns": "None."
+        },
+        "pulseVibrationMotor": {
+          "desc": "Starts a non-blocking timed vibration pulse that automatically turns off after durationMs inside updateVibrationMotor() (stops immediately if intensity or durationMs is 0).",
+          "params": {
+            "intensity": "PWM duty cycle from 0 to 255 (e.g., 255 for a sharp click, 150 for a rumble).",
+            "durationMs": "Pulse duration in milliseconds (e.g., 100–200 ms for a haptic click)."
+          },
+          "returns": "None."
+        },
+        "updateVibrationMotor": {
+          "desc": "Checks elapsed millis() for an active timed pulse and switches the motor off once durationMs has expired.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "vibration-motor-stall-threshold",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Low PWM values (such as 20) make the motor hum without spinning because magnetic torque cannot overcome static friction. Use an intensity of at least 80–100 to reliably start rotation."
+        },
+        {
+          "id": "vibration-motor-missing-update",
+          "severity": "critical",
+          "category": "timing",
+          "text": "If pulseVibrationMotor() vibrates forever and never stops, updateVibrationMotor() is missing from loop() or blocked by delay(). Call updateVibrationMotor() every loop iteration."
+        },
+        {
+          "id": "vibration-motor-pwm-pin-timer1",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Requires a hardware PWM pin for variable intensity (ATmega328P: D3, D5, D6, D9, D10, D11). Avoid D9/D10 when combining with Timer1 drivers such as SG90 servos."
+        },
+        {
+          "id": "vibration-motor-transistor-driver",
+          "severity": "critical",
+          "category": "power",
+          "text": "Always drive the motor through its transistor breakout module (never wire a bare DC motor directly to a GPIO pin) to protect the MCU from overcurrent and inductive kickback."
+        }
+      ]
+    },
+    "de": {
+      "title": "Mini-Vibrationsmotor-Modul (PWM)",
+      "summary": "Abhängigkeitsfreier PWM-Treiber für konstante Vibrationsstärke (0..255) und nicht-blockierende zeitgesteuerte Haptik-Impulse über millis().",
+      "cardinalityNote": "Speichert PWM-Pin und Impuls-Timer in modulprivaten statischen Variablen; unterstützt eine Vibrationsmotor-Instanz pro Programm.",
+      "loopHint": "Bei Verwendung von pulseVibrationMotor() muss updateVibrationMotor() laufend in loop() aufgerufen werden (>= 50 Hz, ohne blockierendes delay()), damit der Motor pünktlich abschaltet.",
+      "apiDocs": {
+        "initVibrationMotor": {
+          "desc": "Konfiguriert den angegebenen PWM-fähigen Digitalpin als OUTPUT, setzt aktive Impulse zurück und schaltet den Ausgang auf 0 (aus).",
+          "params": {
+            "pin": "Hardware-PWM-fähiger Ausgangspin (auf ATmega328P: D3, D5, D6, D9, D10 oder D11; z. B. 6)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setVibrationMotor": {
+          "desc": "Setzt eine dauerhafte PWM-Vibrationsstärke und bricht einen eventuell laufenden Zeitimpuls ab.",
+          "params": {
+            "intensity": "PWM-Tastverhältnis von 0 (aus) bis 255 (volle Leistung); typisch sind mindestens 80–100 zum sicheren Anlaufen nötig."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopVibrationMotor": {
+          "desc": "Bricht laufende Zeitimpulse ab und schaltet den PWM-Ausgang sofort auf 0.",
+          "returns": "Kein Rückgabewert."
+        },
+        "pulseVibrationMotor": {
+          "desc": "Startet einen nicht-blockierenden Vibrationsimpuls, der nach durationMs über updateVibrationMotor() automatisch abschaltet (stoppt sofort bei intensity = 0 oder durationMs = 0).",
+          "params": {
+            "intensity": "PWM-Stärke von 0 bis 255 (z. B. 255 für einen kurzen Klick, 150 für Brummen).",
+            "durationMs": "Impulsdauer in Millisekunden (z. B. 100–200 ms für einen Haptik-Klick)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "updateVibrationMotor": {
+          "desc": "Prüft über millis(), ob ein laufender Vibrationsimpuls abgelaufen ist, und schaltet den Motor nach durationMs ab.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "vibration-motor-stall-threshold",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Zu niedrige PWM-Werte (z. B. 20) lassen den Motor nur brummen, ohne anzulaufen, da die Haftreibung des Exzentergewichts zu groß ist. Mindestens 80–100 für sicheres Anlaufen verwenden."
+        },
+        {
+          "id": "vibration-motor-missing-update",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Wenn pulseVibrationMotor() endlos weiterläuft, fehlt updateVibrationMotor() in loop() oder wird durch delay() blockiert. updateVibrationMotor() in jedem Schleifendurchlauf aufrufen."
+        },
+        {
+          "id": "vibration-motor-pwm-pin-timer1",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Für variable Intensität ist ein Hardware-PWM-Pin nötig (ATmega328P: D3, D5, D6, D9, D10, D11). D9/D10 meiden, wenn gleichzeitig Timer1-Treiber wie SG90-Servos genutzt werden."
+        },
+        {
+          "id": "vibration-motor-transistor-driver",
+          "severity": "critical",
+          "category": "power",
+          "text": "Den Motor immer über das Breakout-Modul mit Schalttransistor betreiben (niemals einen nackten Motor direkt an einen GPIO-Pin anschließen), um die MCU vor Überstrom und Induktionsspitzen zu schützen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Moduli i Mini-Motorit të Dridhjes (PWM)",
+      "summary": "Drejtues PWM pa varësi të jashtme për kontroll të vazhdueshëm të intensitetit (0..255) dhe pulse haptike jobllokuese me kohë përmes millis().",
+      "cardinalityNote": "Ruan pinin PWM dhe gjendjen e kohëmatësit në variabla statike private; mbështet një instancë motori dridhjeje për program.",
+      "loopHint": "Thirrni updateVibrationMotor() vazhdimisht në loop() (>= 50 Hz, pa delay() bllokues) sa herë përdorni pulseVibrationMotor() që pulset të ndalen në kohë.",
+      "apiDocs": {
+        "initVibrationMotor": {
+          "desc": "Konfiguron pinin dixhital PWM si OUTPUT, rivendos gjendjen e pulsit dhe vendos daljen PWM në 0 (fikur).",
+          "params": {
+            "pin": "Pin dalës harduerik PWM (në ATmega328P: D3, D5, D6, D9, D10 ose D11; p.sh., 6)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setVibrationMotor": {
+          "desc": "Vendos intensitet të vazhdueshëm PWM të dridhjes dhe anulon çdo puls aktiv me kohë.",
+          "params": {
+            "intensity": "Cikli PWM nga 0 (fikur) në 255 (fuqia maksimale); zakonisht kërkohet 80–100+ për të kapërcyer fërkimin fillestar."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopVibrationMotor": {
+          "desc": "Anulon çdo puls aktiv me kohë dhe e vendos menjëherë daljen PWM në 0.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "pulseVibrationMotor": {
+          "desc": "Nis një puls dridhjeje jobllokues me kohë që fiket automatikisht pas durationMs brenda updateVibrationMotor() (ndal menjëherë nëse intensity ose durationMs është 0).",
+          "params": {
+            "intensity": "Intensiteti PWM nga 0 në 255 (p.sh., 255 për klik të shkurtër, 150 për dridhje të rëndë).",
+            "durationMs": "Kohëzgjatja e pulsit në milisekonda (p.sh., 100–200 ms për klik haptik)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "updateVibrationMotor": {
+          "desc": "Kontrollon kohën e kaluar me millis() për një puls aktiv dhe fik motorin sapo të skadojë durationMs.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "vibration-motor-stall-threshold",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Vlerat e ulëta PWM (si 20) bëjnë që motori vetëm të gumëzhijë pa u rrotulluar sepse fërkimi i peshës ekscentrike nuk tejkalohet. Përdorni intensitet të paktën 80–100 për nisje të sigurt."
+        },
+        {
+          "id": "vibration-motor-missing-update",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Nëse pulseVibrationMotor() dridhet pafundësisht dhe nuk ndalet, mungon updateVibrationMotor() në loop() ose bllokohet nga delay(). Thirrni updateVibrationMotor() në çdo cikël të loop()."
+        },
+        {
+          "id": "vibration-motor-pwm-pin-timer1",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Kërkon një pin harduerik PWM për intensitet të ndryshueshëm (ATmega328P: D3, D5, D6, D9, D10, D11). Shmangni D9/D10 kur përdorni drejtues Timer1 si servot SG90."
+        },
+        {
+          "id": "vibration-motor-transistor-driver",
+          "severity": "critical",
+          "category": "power",
+          "text": "Drejtojeni motorin gjithmonë përmes modulit breakout me transistor (kurrë mos lidhni motor DC direkt në një pin GPIO) për të mbrojtur MCU nga mbirryma dhe tensioni i kthimit."
+        }
+      ]
+    }
+  }
+}

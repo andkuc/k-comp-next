@@ -1,24 +1,38 @@
 /* SPDX-License-Identifier: MIT */
-/* Shared K-Comp v3 Module Datasheet & Web Fragment Stylesheet */
+/* K-Comp Module Documentation Stylesheet — Faithful Original DOCX/PDF Layout */
 
 @page {
   size: A4 portrait;
-  margin: 14mm 15mm 15mm 15mm;
-}
-
-:root {
-  --ink: #0f172a;
-  --muted: #475569;
-  --border: #cbd5e1;
-  --surface: #f8fafc;
-  --accent: #0f766e;
-  --accent-soft: #f0fdfa;
-  --warn-bg: #fffbeb;
-  --warn-border: #d97706;
-  --crit-bg: #fef2f2;
-  --crit-border: #dc2626;
-  --tip-bg: #eff6ff;
-  --tip-border: #2563eb;
+  margin: 20mm 24mm 16.5mm 24mm;
+  @top-left {
+    content: "{{RUNNING_HEADER_CSS}}";
+    font-family: "Calibri", "Segoe UI", "Liberation Sans", Arial, sans-serif;
+    font-size: 10pt;
+    color: #808080;
+    border-bottom: 1.5pt solid #000000;
+    padding-bottom: 4pt;
+    margin-bottom: 8pt;
+    width: 100%;
+    vertical-align: bottom;
+  }
+  @bottom-left {
+    content: "Page " counter(page);
+    font-family: "Calibri", "Segoe UI", "Liberation Sans", Arial, sans-serif;
+    font-size: 10pt;
+    color: #808080;
+    border-top: 1.5pt solid #000000;
+    padding-top: 4pt;
+    vertical-align: top;
+  }
+  @bottom-right {
+    content: "Andreas Kucher";
+    font-family: "Calibri", "Segoe UI", "Liberation Sans", Arial, sans-serif;
+    font-size: 10pt;
+    color: #808080;
+    border-top: 1.5pt solid #000000;
+    padding-top: 4pt;
+    vertical-align: top;
+  }
 }
 
 * {
@@ -28,223 +42,216 @@
 html, body {
   margin: 0;
   padding: 0;
-  color: var(--ink);
-  font-family: "Segoe UI", "Inter", "Liberation Sans", Arial, sans-serif;
-  font-size: 9.7pt;
-  line-height: 1.48;
+  color: #000000;
+  font-family: "Calibri", "Segoe UI", "Liberation Sans", Arial, sans-serif;
+  font-size: 10.1pt;
+  line-height: 1.32;
   background: #ffffff;
 }
 
 .doc-shell {
-  max-width: 180mm;
-  margin: 0 auto;
-}
-
-.doc-header {
-  border-bottom: 2.5px solid var(--accent);
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-}
-
-.doc-badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.doc-badge {
-  display: inline-block;
-  font-size: 7.8pt;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid #99f6e4;
+  width: 100%;
 }
 
 .doc-title {
-  margin: 0 0 3px 0;
-  font-size: 17pt;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.doc-subtitle {
-  margin: 0;
-  font-size: 10pt;
-  color: var(--muted);
-}
-
-.doc-section {
-  margin-top: 14px;
-  margin-bottom: 12px;
-}
-
-.doc-section-driver {
-  page-break-before: always;
-  break-before: page;
+  margin: 0 0 8pt 0;
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #000000;
 }
 
 .doc-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px 0;
-  padding: 5px 10px;
-  background: var(--surface);
-  border-left: 4px solid var(--accent);
-  font-size: 12pt;
-  color: var(--ink);
+  margin: 11pt 0 3pt 0;
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 2.5pt;
+  text-decoration-thickness: 1pt;
   break-after: avoid;
 }
 
-.layer-tag {
-  font-size: 7.5pt;
+.doc-pitfalls-heading {
+  margin: 10pt 0 3pt 0;
+  font-size: 10.8pt;
   font-weight: 700;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--accent);
-  color: #ffffff;
+  color: #000000;
+  break-after: avoid;
 }
 
 .kcomp-doc-fragment h3 {
-  margin: 10px 0 5px 0;
-  font-size: 10.2pt;
-  color: var(--accent);
+  margin: 8pt 0 2pt 0;
+  font-size: 10.8pt;
+  font-weight: 700;
+  color: #000000;
+  break-after: avoid;
+}
+
+.kcomp-doc-fragment h4 {
+  margin: 7pt 0 2pt 0;
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 2pt;
   break-after: avoid;
 }
 
 .kcomp-doc-fragment p {
-  margin: 0 0 7px 0;
+  margin: 0 0 4.5pt 0;
 }
 
 .kcomp-doc-fragment ul,
 .kcomp-doc-fragment ol {
-  margin: 4px 0 8px 0;
-  padding-left: 18px;
+  margin: 2pt 0 5pt 0;
+  padding-left: 18pt;
+}
+
+.kcomp-doc-fragment ul ul,
+.kcomp-doc-fragment ol ul {
+  margin: 1.5pt 0 2pt 0;
+  padding-left: 16pt;
 }
 
 .kcomp-doc-fragment li {
-  margin-bottom: 4px;
+  margin-bottom: 2pt;
 }
 
-.kcomp-signal-flow {
-  margin: 8px 0 10px 0;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  break-inside: avoid;
+.kcomp-doc-fragment .u {
+  text-decoration: underline;
+  text-underline-offset: 2pt;
 }
 
-.kcomp-signal-flow svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+/* Exact original DOCX wire & note colors */
+.wire-black  { color: #000000; font-weight: 700; }
+.wire-red    { color: #EE0000; font-weight: 700; }
+.wire-yellow { color: #D9A400; font-weight: 700; }
+.wire-brown  { color: #996633; font-weight: 700; }
+.wire-orange { color: #FF8800; font-weight: 700; }
+.note-accent { color: #EE0000; font-style: italic; }
 
-.kcomp-signal-note {
-  margin: 6px 0 0 0;
-  font-size: 8.6pt;
-  color: var(--muted);
-}
-
-.kcomp-electrical-summary {
-  margin: 0 0 8px 0;
-  padding: 7px 10px;
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
-  font-size: 9pt;
-  break-inside: avoid;
-}
-
+/* Tables — exact original DOCX horizontal rules + #FFFFCC yellow left column */
 .kcomp-doc-fragment table {
   width: 100%;
   border-collapse: collapse;
-  margin: 6px 0 10px 0;
-  font-size: 8.8pt;
+  margin: 3pt 0 8pt 0;
+  font-size: 9.8pt;
+  line-height: 1.32;
+}
+
+.kcomp-doc-fragment thead tr {
+  border-top: 0.75pt solid #808080;
+  border-bottom: 0.75pt solid #808080;
+}
+
+.kcomp-doc-fragment tbody tr {
+  border-bottom: 0.5pt solid #A0A0A0;
   break-inside: avoid;
+}
+
+.kcomp-doc-fragment tbody tr:last-child {
+  border-bottom: 0.75pt solid #808080;
 }
 
 .kcomp-doc-fragment th,
 .kcomp-doc-fragment td {
   text-align: left;
   vertical-align: top;
-  padding: 5px 7px;
-  border: 1px solid var(--border);
+  padding: 2.5pt 5pt;
+  border-left: none;
+  border-right: none;
 }
 
 .kcomp-doc-fragment th {
-  background: #f1f5f9;
-  font-weight: 600;
+  font-weight: 700;
+  background: #ffffff;
 }
 
+/* 2-column Function Reference table: #FFFFCC left column in bold Courier New */
+.kcomp-driver-guide table td:first-child:nth-last-child(2),
+.kcomp-driver-guide table th:first-child:nth-last-child(2) {
+  background: #FFFFCC;
+  width: 44%;
+}
+
+.kcomp-driver-guide table td:first-child:nth-last-child(2) {
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 9.2pt;
+  font-weight: 700;
+}
+
+/* 3-column Data Structure table (DS18B20): #FFFFCC on Field + Type columns */
+.kcomp-driver-guide table td:first-child:nth-last-child(3) {
+  background: #FFFFCC;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 9.4pt;
+  font-weight: 700;
+  width: 24%;
+}
+
+.kcomp-driver-guide table td:nth-child(2):nth-last-child(2) {
+  background: #FFFFCC;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 9.4pt;
+  font-weight: 700;
+  width: 16%;
+}
+
+/* Inline code in Courier New matching original DOCX */
 .kcomp-doc-fragment code {
-  font-family: "Cascadia Code", "Consolas", "Liberation Mono", monospace;
-  font-size: 8.5pt;
-  background: #f1f5f9;
-  padding: 1px 4px;
-  border-radius: 3px;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 9.5pt;
+  background: transparent;
+  padding: 0;
 }
 
+/* Signature #FFFFCC Sample Program block (no heavy border, crisp Courier New) */
 .kcomp-doc-fragment pre {
-  margin: 6px 0 10px 0;
-  padding: 8px 10px;
-  background: #0f172a;
-  color: #f8fafc;
-  border-radius: 6px;
-  overflow-x: auto;
-  font-size: 8.2pt;
-  line-height: 1.42;
+  margin: 3pt 0 5pt 0;
+  padding: 5pt 7pt;
+  background: #FFFFCC;
+  color: #000000;
+  border: none;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 8.5pt;
+  line-height: 1.24;
+  white-space: pre-wrap;
+  overflow-x: visible;
   break-inside: avoid;
+}
+
+.kcomp-doc-fragment li pre {
+  margin: 1.5pt 0 2.5pt 0;
+  padding: 2.5pt 5pt;
+  font-size: 8.4pt;
+  line-height: 1.2;
+}
+
+.kcomp-sample-section h3 + p {
+  break-after: avoid;
 }
 
 .kcomp-doc-fragment pre code {
   background: transparent;
-  color: inherit;
   padding: 0;
   font-size: inherit;
 }
 
+/* Exact original DOCX C syntax highlighting palette */
+.tok-pp  { color: #804000; }
+.tok-kw  { color: #0000FF; font-weight: 700; }
+.tok-ty  { color: #8000FF; }
+.tok-cm  { color: #008000; }
+.tok-str { color: #808080; }
+.tok-num { color: #FF8000; }
+.tok-br  { color: #000080; font-weight: 700; }
+
+/* Pitfalls block — clean, compact, no boxes */
 .kcomp-pitfalls-box ul {
-  list-style: none;
-  padding-left: 0;
+  margin-top: 2pt;
 }
 
 .kcomp-pitfalls-box li {
-  padding: 6px 9px;
-  margin-bottom: 6px;
-  border-left: 3.5px solid var(--warn-border);
-  background: var(--warn-bg);
-  border-radius: 4px;
-  break-inside: avoid;
-}
-
-.kcomp-lab-tasks ol {
-  padding-left: 18px;
-}
-
-.kcomp-lab-tasks li {
-  padding: 6px 8px;
-  margin-bottom: 6px;
-  background: var(--tip-bg);
-  border-left: 3px solid var(--tip-border);
-  border-radius: 4px;
-  break-inside: avoid;
-}
-
-.doc-footer {
-  margin-top: 14px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  font-size: 7.8pt;
-  color: var(--muted);
+  margin-bottom: 2.5pt;
 }

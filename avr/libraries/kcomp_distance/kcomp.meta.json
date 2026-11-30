@@ -1,0 +1,212 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "distance",
+  "componentIds": ["hcsr04"],
+  "targets": ["atmega328p"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "avr-only"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_onboard_hardware"
+  },
+  "sramBytes": {
+    "default": 0
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["D11", "D10"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "trig",
+      "requiredCapabilities": ["digital_out"],
+      "fixedPinByMcu": {
+        "atmega328p": "D11"
+      },
+      "noteCode": "onboard_hcsr04_slot"
+    },
+    {
+      "pinId": "echo",
+      "requiredCapabilities": ["digital_in"],
+      "fixedPinByMcu": {
+        "atmega328p": "D10"
+      },
+      "noteCode": "onboard_hcsr04_slot"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 25,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "distance",
+    "pdfPath": "dist/docs/distance/distance.{locale}.pdf"
+  },
+  "functions": {
+    "initDistanceSensor": {
+      "phase": "init",
+      "call": "initDistanceSensor()",
+      "blocking": false
+    },
+    "getDistanceMM": {
+      "phase": "read",
+      "call": "getDistanceMM()",
+      "blocking": true,
+      "maxBlockingMs": 25
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_distance.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "initDistanceSensor();"
+      ],
+      "loop": [
+        "int16_t distMM = getDistanceMM();",
+        "if (distMM >= 0) {",
+        "  Serial.print(distMM);",
+        "  Serial.println(\" mm\");",
+        "}",
+        "delay(60);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Ultrasonic Distance Sensor (HC-SR04)",
+      "summary": "Zero-SRAM time-of-flight ultrasonic distance driver returning millimeters (mm) with a 25 ms echo timeout on the K-Comp V2 HC-SR04 slot (TRIG D11, ECHO D10).",
+      "cardinalityNote": "Bound to the dedicated HC-SR04 slot on K-Comp V2 (TRIG on D11, ECHO on D10).",
+      "loopHint": "Wait at least 50–60 ms between calls to getDistanceMM() so previous acoustic echoes decay before the next ping.",
+      "apiDocs": {
+        "initDistanceSensor": {
+          "desc": "Configures TRIG (D11) as OUTPUT (pulled LOW) and ECHO (D10) as INPUT.",
+          "returns": "None."
+        },
+        "getDistanceMM": {
+          "desc": "Emits a 10 µs ultrasonic trigger pulse, measures the HIGH echo width via pulseIn() with a 25 ms timeout, and converts time-of-flight to millimeters using 343 m/s integer math.",
+          "returns": "Measured distance in millimeters (mm, ~20..4000 mm), or -1 if no echo returned within 25 ms."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "distance-timeout-minus-one",
+          "severity": "warning",
+          "category": "api",
+          "text": "getDistanceMM() returns -1 when no echo arrives within the 25 ms timeout (~4.25 m). Always check distMM >= 0 before using the value."
+        },
+        {
+          "id": "distance-ghost-echoes",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Triggering faster than every 50–60 ms lets lingering acoustic echoes from the previous burst corrupt the next measurement. Leave a pause between pings."
+        },
+        {
+          "id": "distance-soft-angled-surfaces",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Soft fabrics/foam absorb ultrasound and steeply angled hard surfaces deflect echoes away from the receiver, causing -1 timeouts or false readings."
+        },
+        {
+          "id": "distance-blocking-25ms",
+          "severity": "warning",
+          "category": "timing",
+          "text": "pulseIn() blocks the CPU for up to 25 ms when no object is in range. Rate-limit sensor reads with millis() if combined with non-blocking button callbacks or buzzer melodies."
+        }
+      ]
+    },
+    "de": {
+      "title": "Ultraschall-Distanzsensor (HC-SR04)",
+      "summary": "SRAM-freier Laufzeit-Distanztreiber in Millimetern (mm) mit 25-ms-Echo-Timeout für den K-Comp V2 HC-SR04-Steckplatz (TRIG D11, ECHO D10).",
+      "cardinalityNote": "Fest an den dedizierten HC-SR04-Steckplatz des K-Comp V2 gebunden (TRIG an D11, ECHO an D10).",
+      "loopHint": "Zwischen zwei Aufrufen von getDistanceMM() mindestens 50–60 ms warten, damit alte Schallreflexionen vollständig abklingen.",
+      "apiDocs": {
+        "initDistanceSensor": {
+          "desc": "Konfiguriert TRIG (D11) als OUTPUT (LOW) und ECHO (D10) als INPUT.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getDistanceMM": {
+          "desc": "Sendet einen 10-µs-Triggerpuls, misst die HIGH-Echobreite per pulseIn() mit 25-ms-Timeout und rechnet die Laufzeit mit 343 m/s ganzzahlig in Millimeter um.",
+          "returns": "Gemessene Distanz in Millimetern (mm, ca. 20..4000 mm) oder -1 bei Timeout (> 25 ms)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "distance-timeout-minus-one",
+          "severity": "warning",
+          "category": "api",
+          "text": "getDistanceMM() liefert -1 zurück, wenn innerhalb des 25-ms-Timeouts (~4,25 m) kein Echo eintrifft. Vor der Weiterverarbeitung immer auf distMM >= 0 prüfen."
+        },
+        {
+          "id": "distance-ghost-echoes",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Messungen schneller als alle 50–60 ms führen zu Geisterechos aus dem vorherigen Impuls. Immer eine kurze Pause zwischen zwei Messungen lassen."
+        },
+        {
+          "id": "distance-soft-angled-surfaces",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Weiche Stoffe/Schaumstoff schlucken Ultraschall und schräge glatte Flächen lenken das Echo vom Empfänger weg — das führt zu -1-Timeouts oder Fehlmessungen."
+        },
+        {
+          "id": "distance-blocking-25ms",
+          "severity": "warning",
+          "category": "timing",
+          "text": "pulseIn() blockiert die CPU bis zu 25 ms, wenn kein Objekt im Messbereich liegt. In Kombination mit nicht-blockierenden Tastern oder Melodien die Abfrage per millis() drosseln."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Ultrasonik i Distancës (HC-SR04)",
+      "summary": "Drejtues pa përdorim SRAM për matjen e distancës në milimetra (mm) me kufi kohor 25 ms në folenë HC-SR04 të K-Comp V2 (TRIG D11, ECHO D10).",
+      "cardinalityNote": "I lidhur fiks me folenë e dedikuar HC-SR04 në K-Comp V2 (TRIG në D11, ECHO në D10).",
+      "loopHint": "Prisni të paktën 50–60 ms midis thirrjeve të getDistanceMM() në mënyrë që jehonat e mëparshme të shuhen para pulsit tjetër.",
+      "apiDocs": {
+        "initDistanceSensor": {
+          "desc": "Konfiguron TRIG (D11) si OUTPUT (LOW) dhe ECHO (D10) si INPUT.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getDistanceMM": {
+          "desc": "Dërgon një puls trigger 10 µs, mat gjerësinë HIGH të jehonës me pulseIn() (timeout 25 ms) dhe llogarit distancën në milimetra me 343 m/s.",
+          "returns": "Distanca e matur në milimetra (mm, ~20..4000 mm), ose -1 nëse nuk kthehet jehonë brenda 25 ms."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "distance-timeout-minus-one",
+          "severity": "warning",
+          "category": "api",
+          "text": "getDistanceMM() kthen -1 kur nuk mbërrin jehonë brenda timeout-it 25 ms (~4.25 m). Kontrolloni gjithmonë distMM >= 0 para përdorimit."
+        },
+        {
+          "id": "distance-ghost-echoes",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Matjet më të shpejta se çdo 50–60 ms lejojnë që jehonat e vjetra akustike të prishin matjen e re. Lini gjithmonë një pauzë midis matjeve."
+        },
+        {
+          "id": "distance-soft-angled-surfaces",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Materialet e buta thithin ultratingullin dhe sipërfaqet e pjerrëta e devijojnë jehonën larg marrësit, duke shkaktuar -1 ose vlera të gabuara."
+        },
+        {
+          "id": "distance-blocking-25ms",
+          "severity": "warning",
+          "category": "timing",
+          "text": "pulseIn() bllokon procesorin deri në 25 ms kur nuk ka objekt në rreze. Kufizoni shpeshtësinë e matjeve me millis() kur kombinohet me butona ose melodi jobllokuese."
+        }
+      ]
+    }
+  }
+}

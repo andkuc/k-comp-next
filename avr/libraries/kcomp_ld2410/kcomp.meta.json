@@ -1,0 +1,362 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ld2410",
+  "componentIds": ["ld2410"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 176
+  },
+  "mcuResources": {
+    "uarts": 1,
+    "interrupts": ["PCINT0", "PCINT1", "PCINT2"],
+    "exclusiveGroups": ["avr-softwareserial-rx"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "rx",
+      "requiredCapabilities": ["digital_in"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_cross_tx_to_rx"
+    },
+    {
+      "pinId": "tx",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_cross_rx_to_tx"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateLD2410()",
+    "maxPeriodMs": 30,
+    "minCallHz": 35,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ld2410",
+    "pdfPath": "dist/docs/ld2410/ld2410.{locale}.pdf"
+  },
+  "functions": {
+    "initLD2410": {
+      "phase": "init",
+      "call": "initLD2410(LD2410_RX_PIN, LD2410_TX_PIN, 9600UL)",
+      "blocking": true,
+      "maxBlockingMs": 1500
+    },
+    "updateLD2410": {
+      "phase": "update",
+      "call": "updateLD2410()",
+      "blocking": false
+    },
+    "isLD2410PresenceDetected": {
+      "phase": "read",
+      "call": "isLD2410PresenceDetected()",
+      "blocking": false
+    },
+    "isLD2410Moving": {
+      "phase": "read",
+      "call": "isLD2410Moving()",
+      "blocking": false
+    },
+    "isLD2410Stationary": {
+      "phase": "read",
+      "call": "isLD2410Stationary()",
+      "blocking": false
+    },
+    "getLD2410DistanceCM": {
+      "phase": "read",
+      "call": "getLD2410DistanceCM()",
+      "blocking": false
+    },
+    "getLD2410MovingEnergy": {
+      "phase": "read",
+      "call": "getLD2410MovingEnergy()",
+      "blocking": false
+    },
+    "getLD2410StationaryEnergy": {
+      "phase": "read",
+      "call": "getLD2410StationaryEnergy()",
+      "blocking": false
+    },
+    "setLD2410BaudRate": {
+      "phase": "config",
+      "call": "setLD2410BaudRate(9600UL)",
+      "blocking": true,
+      "maxBlockingMs": 300
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ld2410.h>"],
+      "defines": [
+        "#define LD2410_RX_PIN 6",
+        "#define LD2410_TX_PIN 7"
+      ],
+      "globals": [],
+      "setup": [
+        "if (!initLD2410(LD2410_RX_PIN, LD2410_TX_PIN, 9600UL)) {",
+        "  Serial.println(\"LD2410 radar not responding at 9600 baud\");",
+        "}"
+      ],
+      "loop": [
+        "if (updateLD2410()) {",
+        "  if (isLD2410PresenceDetected()) {",
+        "    Serial.print(\"Target: \"); Serial.print(getLD2410DistanceCM()); Serial.println(\" cm\");",
+        "  }",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "HLK-LD2410C 24 GHz Human Presence Radar",
+      "summary": "Zero-heap UART binary frame parser for the HLK-LD2410C mmWave radar detecting moving and stationary (breathing) humans, distance (cm), and signal energy (0–100).",
+      "cardinalityNote": "Uses one static frame parser buffer and placement-new SoftwareSerial storage on ATmega328P (or HardwareSerial Serial1 on ESP32-S3); supports one LD2410 per project.",
+      "loopHint": "Call updateLD2410() continuously in loop() (at least every 30 ms without blocking delay()) so the 64-byte SoftwareSerial RX buffer never overflows.",
+      "apiDocs": {
+        "initLD2410": {
+          "desc": "Opens SoftwareSerial (ATmega328P) or Serial1 (ESP32-S3) on the given RX/TX pins, resets parser state, and waits up to 1.5 seconds for a valid binary radar frame.",
+          "params": {
+            "rxPin": "MCU digital pin receiving data from the LD2410C TX pin (crossed wiring).",
+            "txPin": "MCU digital pin sending commands to the LD2410C RX pin (crossed wiring).",
+            "baudRate": "UART baud rate in bps (default 9600UL for SoftwareSerial on AVR; 256000UL supported via hardware Serial1 on ESP32-S3)."
+          },
+          "returns": "true if at least one valid radar frame was parsed within 1.5 s; false on timeout or unsupported target."
+        },
+        "updateLD2410": {
+          "desc": "Drains incoming UART bytes through the frame state machine (header F4 F3 F2 F1, footer F8 F7 F6 F5) and refreshes cached presence, distance, and energy values.",
+          "returns": "true when a complete radar frame was parsed during this call; false otherwise."
+        },
+        "isLD2410PresenceDetected": {
+          "desc": "Returns whether the latest radar frame reported any target (moving, stationary, or both).",
+          "returns": "true if a moving or stationary target is present; false when the detection zone is empty."
+        },
+        "isLD2410Moving": {
+          "desc": "Checks whether the latest target state includes active movement (walking, waving, running).",
+          "returns": "true if moving target bits (targetType 1 or 3) are set; false otherwise."
+        },
+        "isLD2410Stationary": {
+          "desc": "Checks whether the latest target state includes stationary micro-motion (sitting, breathing).",
+          "returns": "true if stationary target bits (targetType 2 or 3) are set; false otherwise."
+        },
+        "getLD2410DistanceCM": {
+          "desc": "Returns the detection distance reported in the most recent parsed radar frame.",
+          "returns": "Target distance in centimeters (cm)."
+        },
+        "getLD2410MovingEnergy": {
+          "desc": "Returns the moving-target radar reflection energy from the latest frame.",
+          "returns": "Energy level from 0 to 100."
+        },
+        "getLD2410StationaryEnergy": {
+          "desc": "Returns the stationary-target radar reflection energy from the latest frame.",
+          "returns": "Energy level from 0 to 100."
+        },
+        "setLD2410BaudRate": {
+          "desc": "Sends the LD2410 configuration and restart sequence over the active UART to permanently change the sensor's baud rate (9600 or 256000; other values map to 57600).",
+          "params": {
+            "newBaud": "Target baud rate in bps (9600UL for AVR SoftwareSerial, 256000UL for factory/Bluetooth app default)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ld2410-baud-rate-vs-app",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Factory LD2410C modules ship at 256000 baud, which is too fast for AVR SoftwareSerial (requires 9600 baud). However, switching to 9600 baud prevents the HLKRadarTool Bluetooth app from connecting until restored to 256000 baud."
+        },
+        {
+          "id": "ld2410-softwareserial-blocking",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Never put long delay() calls in loop(): the 64-byte SoftwareSerial RX buffer overflows quickly and corrupts radar frames. Call updateLD2410() continuously on every loop iteration."
+        },
+        {
+          "id": "ld2410-uart-crossover-and-power",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Cross UART lines: sensor TX connects to MCU rxPin and sensor RX connects to MCU txPin. Provide a stable 5 V supply capable of ~80 mA."
+        },
+        {
+          "id": "ld2410-softwareserial-sram-and-pcint",
+          "severity": "warning",
+          "category": "memory",
+          "text": "On ATmega328P, SoftwareSerial claims all PCINT interrupts and ~176 bytes of total static SRAM (including its 64-byte RX ring buffer and the 64-byte frame buffer). Avoid combining with other continuous SoftwareSerial listeners."
+        }
+      ]
+    },
+    "de": {
+      "title": "HLK-LD2410C 24-GHz-Präsenzradar",
+      "summary": "Heap-freier UART-Binärparser für das HLK-LD2410C mmWave-Radar zur Erkennung bewegter und ruhender (atmender) Personen, Entfernung (cm) und Signalenergie (0–100).",
+      "cardinalityNote": "Nutzt einen statischen Frame-Puffer sowie statischen SoftwareSerial-Speicher auf ATmega328P (bzw. Hardware-Serial1 auf ESP32-S3); unterstützt genau einen LD2410 pro Projekt.",
+      "loopHint": "updateLD2410() kontinuierlich in loop() aufrufen (mindestens alle 30 ms ohne blockierendes delay()), damit der 64-Byte-Empfangspuffer von SoftwareSerial nicht überläuft.",
+      "apiDocs": {
+        "initLD2410": {
+          "desc": "Öffnet SoftwareSerial (ATmega328P) bzw. Serial1 (ESP32-S3) an den angegebenen RX/TX-Pins, setzt den Parser zurück und wartet bis zu 1,5 Sekunden auf einen gültigen Radar-Frame.",
+          "params": {
+            "rxPin": "Digitaler MCU-Pin, der Daten vom TX-Pin des LD2410C empfängt (gekreuzte Verdrahtung).",
+            "txPin": "Digitaler MCU-Pin, der Befehle an den RX-Pin des LD2410C sendet (gekreuzte Verdrahtung).",
+            "baudRate": "UART-Baudrate in bps (Standard 9600UL für SoftwareSerial auf AVR; 256000UL über Hardware-Serial1 auf ESP32-S3)."
+          },
+          "returns": "true, wenn innerhalb von 1,5 s ein gültiger Radar-Frame empfangen wurde; sonst false."
+        },
+        "updateLD2410": {
+          "desc": "Verarbeitet eingehende UART-Bytes durch die Frame-Zustandsmaschine (Header F4 F3 F2 F1, Footer F8 F7 F6 F5) und aktualisiert Präsenz-, Distanz- und Energiewerte.",
+          "returns": "true, wenn bei diesem Aufruf ein vollständiger Radar-Frame ausgewertet wurde; sonst false."
+        },
+        "isLD2410PresenceDetected": {
+          "desc": "Meldet, ob im letzten Radar-Frame eine Person erkannt wurde (bewegt, ruhend oder beides).",
+          "returns": "true bei erkannter Anwesenheit; false bei leerem Erfassungsbereich."
+        },
+        "isLD2410Moving": {
+          "desc": "Prüft, ob der aktuelle Zielzustand aktive Bewegung umfasst (Gehen, Winken, Laufen).",
+          "returns": "true bei Bewegungsziel (targetType 1 oder 3); sonst false."
+        },
+        "isLD2410Stationary": {
+          "desc": "Prüft, ob der aktuelle Zielzustand stationäre Mikrobewegung umfasst (Sitzen, Atmen).",
+          "returns": "true bei stationärem Ziel (targetType 2 oder 3); sonst false."
+        },
+        "getLD2410DistanceCM": {
+          "desc": "Gibt die zuletzt gemeldete Zielentfernung aus dem aktuellen Radar-Frame zurück.",
+          "returns": "Zielentfernung in Zentimetern (cm)."
+        },
+        "getLD2410MovingEnergy": {
+          "desc": "Gibt die Reflexionsenergie bewegter Ziele aus dem letzten Frame zurück.",
+          "returns": "Energiewert von 0 bis 100."
+        },
+        "getLD2410StationaryEnergy": {
+          "desc": "Gibt die Reflexionsenergie stationärer Ziele aus dem letzten Frame zurück.",
+          "returns": "Energiewert von 0 bis 100."
+        },
+        "setLD2410BaudRate": {
+          "desc": "Sendet die LD2410-Konfigurations- und Neustartsequenz über die aktive UART, um die Sensor-Baudrate dauerhaft umzustellen (9600 oder 256000; andere Werte wählen 57600).",
+          "params": {
+            "newBaud": "Ziel-Baudrate in bps (9600UL für AVR SoftwareSerial, 256000UL für Werkszustand/Bluetooth-App)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ld2410-baud-rate-vs-app",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Ab Werk sendet der LD2410C mit 256000 Baud — zu schnell für AVR SoftwareSerial (erfordert 9600 Baud). Bei 9600 Baud verbindet sich jedoch die HLKRadarTool-Bluetooth-App nicht mehr, bis wieder auf 256000 Baud umgestellt wird."
+        },
+        {
+          "id": "ld2410-softwareserial-blocking",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Keine langen delay()-Pausen in loop() verwenden: Der 64-Byte-Empfangspuffer von SoftwareSerial läuft rasch über und beschädigt Radar-Frames. updateLD2410() in jedem Schleifendurchlauf aufrufen."
+        },
+        {
+          "id": "ld2410-uart-crossover-and-power",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "UART-Leitungen über Kreuz anschließen: Sensor-TX an MCU-rxPin und Sensor-RX an MCU-txPin. Stabile 5-V-Versorgung mit ca. 80 mA bereitstellen."
+        },
+        {
+          "id": "ld2410-softwareserial-sram-and-pcint",
+          "severity": "warning",
+          "category": "memory",
+          "text": "Auf ATmega328P belegt SoftwareSerial alle PCINT-Interrupts und rund 176 Byte statisches SRAM (inkl. 64-Byte-RX-Ringpuffer und 64-Byte-Frame-Puffer). Nicht mit weiteren dauerhaften SoftwareSerial-Empfängern kombinieren."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Radari i Pranisë Njerëzore 24 GHz HLK-LD2410C",
+      "summary": "Analizues binar UART pa alokim dinamik për radarin mmWave HLK-LD2410C që zbulon njerëz në lëvizje dhe të palëvizshëm (frymëmarrje), distancën (cm) dhe energjinë e sinjalit (0–100).",
+      "cardinalityNote": "Përdor një bufer statik kornize dhe SoftwareSerial statik në ATmega328P (ose HardwareSerial Serial1 në ESP32-S3); mbështet një radar LD2410 për projekt.",
+      "loopHint": "Thirrni updateLD2410() vazhdimisht në loop() (të paktën çdo 30 ms pa delay() bllokuese) që buferi 64-bajtësh RX i SoftwareSerial të mos tejmbushet.",
+      "apiDocs": {
+        "initLD2410": {
+          "desc": "Hap SoftwareSerial (ATmega328P) ose Serial1 (ESP32-S3) në pinet RX/TX të dhëna, rivendos analizuesin dhe pret deri në 1.5 sekonda për një kornizë të vlefshme radari.",
+          "params": {
+            "rxPin": "Pini dixhital i MCU që merr të dhëna nga pini TX i LD2410C (lidhje e kryqëzuar).",
+            "txPin": "Pini dixhital i MCU që dërgon komanda te pini RX i LD2410C (lidhje e kryqëzuar).",
+            "baudRate": "Shpejtësia UART në bps (parazgjedhur 9600UL për SoftwareSerial në AVR; 256000UL mbështetet me Serial1 në ESP32-S3)."
+          },
+          "returns": "true nëse analizohet të paktën një kornizë e vlefshme brenda 1.5 s; false nëse skadon koha ose platforma nuk mbështetet."
+        },
+        "updateLD2410": {
+          "desc": "Përpunon bajtët hyrës UART nëpër makinën e gjendjeve të kornizës (header F4 F3 F2 F1, footer F8 F7 F6 F5) dhe rifreskon vlerat e pranisë, distancës dhe energjisë.",
+          "returns": "true kur një kornizë e plotë radari u analizua gjatë kësaj thirrjeje; përndryshe false."
+        },
+        "isLD2410PresenceDetected": {
+          "desc": "Tregon nëse korniza e fundit e radarit raportoi prani (në lëvizje, i palëvizshëm ose të dyja).",
+          "returns": "true nëse zbulohet një person; false kur zona është bosh."
+        },
+        "isLD2410Moving": {
+          "desc": "Kontrollon nëse gjendja e fundit përfshin lëvizje aktive (ecje, vrapim).",
+          "returns": "true kur është aktiv objektivi në lëvizje (targetType 1 ose 3); përndryshe false."
+        },
+        "isLD2410Stationary": {
+          "desc": "Kontrollon nëse gjendja e fundit përfshin mikrolëvizje stacionare (ulur, frymëmarrje).",
+          "returns": "true kur është aktiv objektivi stacionar (targetType 2 ose 3); përndryshe false."
+        },
+        "getLD2410DistanceCM": {
+          "desc": "Kthen distancën e raportuar nga korniza më e fundit e analizuar e radarit.",
+          "returns": "Distanca deri te objektivi në centimetra (cm)."
+        },
+        "getLD2410MovingEnergy": {
+          "desc": "Kthen energjinë e reflektimit për objektiva në lëvizje nga korniza e fundit.",
+          "returns": "Niveli i energjisë nga 0 në 100."
+        },
+        "getLD2410StationaryEnergy": {
+          "desc": "Kthen energjinë e reflektimit për objektiva stacionarë nga korniza e fundit.",
+          "returns": "Niveli i energjisë nga 0 në 100."
+        },
+        "setLD2410BaudRate": {
+          "desc": "Dërgon sekuencën e konfigurimit dhe rinisjes së LD2410 mbi UART aktiv për të ndryshuar përgjithmonë baud rate (9600 ose 256000; vlerat e tjera përdorin 57600).",
+          "params": {
+            "newBaud": "Shpejtësia e synuar në bps (9600UL për AVR SoftwareSerial, 256000UL për gjendjen e fabrikës / aplikacionin Bluetooth)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ld2410-baud-rate-vs-app",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Modulet LD2410C vijnë nga fabrika me 256000 baud, tepër shpejt për AVR SoftwareSerial (kërkon 9600 baud). Por kalimi në 9600 baud pengon lidhjen e aplikacionit Bluetooth HLKRadarTool derisa të rikthehet në 256000 baud."
+        },
+        {
+          "id": "ld2410-softwareserial-blocking",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Mos vendosni delay() të gjata në loop(): buferi 64-bajtësh RX i SoftwareSerial tejmbushet shpejt dhe dëmton kornizat. Thirrni updateLD2410() vazhdimisht në çdo cikël."
+        },
+        {
+          "id": "ld2410-uart-crossover-and-power",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Kryqëzoni linjat UART: TX i sensorit lidhet me rxPin të MCU dhe RX i sensorit me txPin të MCU. Siguroni furnizim të qëndrueshëm 5 V me ~80 mA."
+        },
+        {
+          "id": "ld2410-softwareserial-sram-and-pcint",
+          "severity": "warning",
+          "category": "memory",
+          "text": "Në ATmega328P, SoftwareSerial merr të gjitha ndërprerjet PCINT dhe rreth 176 bajtë SRAM statik (përfshirë buferin 64-bajtësh RX dhe buferin 64-bajtësh të kornizës). Shmangni kombinimin me marrës të tjerë të vazhdueshëm SoftwareSerial."
+        }
+      ]
+    }
+  }
+}

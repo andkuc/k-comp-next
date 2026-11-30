@@ -2,97 +2,132 @@
 slug: bmp280
 driverId: bmp280
 componentId: bmp280
+icon: "☁️"
 locale: de
-title: "BMP280 Luftdruck- & Temperatursensor"
-subtitle: "Digitale I2C-Messung von absolutem Luftdruck, Temperatur und barometrischer Höhe"
-electrical: "3,3 V / 5 V (Modul mit Spannungsregler), I2C-Bus (SDA/SCL), 7-Bit-Adresse 0x76 (SDO LOW) oder 0x77 (SDO HIGH)"
+title: "Luftdruck- & Höhensensor (BMP280)"
+runningHeader: "K-Comp V2 – Temperatur- & Luftdrucksensor BMP280 und kcomp_bmp280.h"
+pitfallsHeading: "⚠️ Typische Fehler – Meine Höhe stimmt nicht! (Das Wetter-Problem)"
+electrical: "3,3V oder 5V, I2C-Bus (SDA/SCL), Standardadresse 0x76 (Alt 0x77)"
 flowDir: in
 flow:
   - "Umgebungsluft"
-  - "Piezoresistive Membran"
-  - "20-Bit-ADC"
-  - "I2C-Bus"
+  - "BMP280-Membran"
+  - "ADC"
+  - "I2C-Daten"
   - "MCU"
-flowNote: "Werkskalibrierwerte im internen Speicher kompensieren Temperatur- und Druckwerte digital."
+flowNote: "Werkskalibrierdaten kompensieren Temperatur und Luftdruck direkt digital."
 hardwarePitfalls:
   - id: bmp280-hw-address-sdo
     severity: warning
     category: wiring
-    text: "Der SDO-Pin wählt die I2C-Adresse: LOW setzt 0x76, HIGH setzt 0x77. SDO darf nicht unbeschaltet bleiben."
+    text: "Standard-I2C-Adresse ist 0x76 (SDO LOW); Module mit SDO HIGH nutzen 0x77."
   - id: bmp280-hw-weather-drift
     severity: tip
     category: physics
-    text: "Wetterbedingte Luftdruckänderungen verschieben die berechnete Höhe um rund 8,5 m pro 1 hPa."
+    text: "Ändert das Wetter den Luftdruck um 1 hPa, verschiebt sich die berechnete Höhe um ~8,5 m."
   - id: bmp280-hw-chip-id
     severity: critical
     category: wiring
-    text: "Der BMP280 meldet die Chip-ID 0x58, während der optisch ähnliche BME280 die ID 0x60 liefert."
+    text: "Der BMP280 meldet Chip-ID 0x58, während der optisch ähnliche BME280 die ID 0x60 liefert."
 ---
 
 ## Hardware & Physics
 
-Der **BMP280** ist ein präziser digitaler Luftdruck- und Temperatursensor mit einer mikroskopischen **piezoresistiven Siliziummembran**. Ändert sich der atmosphärische Luftdruck, verformt sich die Membran minimal und verändert den elektrischen Widerstand einer integrierten Messbrücke. Ein interner 20-Bit-A/D-Wandler digitalisiert Druck und Chiptemperatur, sodass die Messwerte störsicher über den I2C-Bus an die **MCU** übertragen werden.
+### ☁️ Was ist das?
 
-Da sowohl Luftdichte als auch Silizium-Kennlinie temperaturabhängig sind, wird jeder Druckwert mithilfe werkseitig gespeicherter Kalibrierkoeffizienten rechnerisch kompensiert.
+Der **BMP280** ist ein hochpräziser digitaler Sensor zur Messung von __Luftdruck__ und __Temperatur__. Da sich der Luftdruck mit der Höhe vorhersagbar ändert, wird dieser Sensor häufig genutzt, um die __Höhe__ (über dem Meeresspiegel) zu berechnen.
 
-### Elektrische Kenndaten
+### ⚡ Elektrische Erklärung
 
-| Parameter | Typischer Wert | Hinweis |
-| :--- | :--- | :--- |
-| Versorgungsspannung | 3,3 V (Chip) / 5 V (Breakout mit Regler) | Pegelwandlung bei 5-V-Bus prüfen |
-| Schnittstelle | I2C (`SDA`, `SCL`) | Standard 100 kHz oder Fast 400 kHz |
-| I2C-Adressen | `0x76` (SDO = GND) / `0x77` (SDO = VCC) | SDO-Beschaltung am Modul beachten |
-| Messbereich | 300–1100 hPa, -40 °C bis +85 °C | Relative Genauigkeit ±0,12 hPa (~±1 m) |
-| Höhenempfindlichkeit | ca. 8,5 m pro 1 hPa | Über barometrische Höhenformel berechnet |
+Im Inneren des Chips befindet sich eine winzige „piezoresistive“ Membran, die sich unter dem Gewicht der Atmosphäre leicht durchbiegt.
+
+- __Luftdruck:__ Er misst den **absoluten Luftdruck** der Umgebung in Pascal (`Pa`).
+- __Temperatur:__ Ein integrierter Temperatursensor kompensiert die Druckmessung (kalte Luft ist dichter als warme Luft).
+- __Digitale Präzision:__ Wie der **AHT10** verarbeitet er die Daten intern und sendet ein digitales Signal, das unempfindlich gegen elektrische Störungen ist.
+
+### Wichtige Hardware-Fakten
+
+- **Anschluss:** I²C-Bus (`SDA`/`SCL`).
+- **Standardadresse:** `0x76` (`BMP280_ADDR_DEFAULT`, alternativ `0x77` über `BMP280_ADDR_ALT` bei `SDO` = HIGH).
+- **Logikspannung:** `3,3V` oder `5V`
+- **Signalfluss:** Umgebungsluft ➔ BMP280-Membran ➔ ADC ➔ I²C-Daten ➔ **MCU**.
 
 ## Driver & API
 
-Mit `#include <kcomp_bmp280.h>` wird der heap-freie C-Treiber eingebunden. Bei der Initialisierung liest der Treiber alle Werkskalibrierregister aus und berechnet Temperatur (32-Bit-Integer) sowie Luftdruck (64-Bit-Integer) über vier flache C-Funktionen.
+### 📚 `kcomp_bmp280.h`
 
-### Öffentliche Konstanten & Funktionen
+Diese Bibliothek übernimmt die mathematischen Kompensationsformeln, um die Rohdaten des Sensors in lesbare Einheiten umzurechnen.
 
-| Symbol | Phase | Beschreibung |
-| :--- | :--- | :--- |
-| `BMP280_ADDR_DEFAULT` / `BMP280_ADDR_ALT` | Makro | `0x76` (Standard) und `0x77` (Alternative I2C-Adresse) |
-| `bool initBMP280(uint8_t address = BMP280_ADDR_DEFAULT)` | `init` | Startet I2C, prüft Chip-ID `0x58`, lädt Kalibrierdaten, aktiviert Normalmodus (~5 ms) |
-| `float getBMP280Temperature()` | `read` | Liefert die kompensierte Temperatur in `°C` (oder `NAN` bei I2C-Fehler) |
-| `float getBMP280Pressure()` | `read` | Aktualisiert `tFine` und liefert den absoluten Luftdruck in `Pa` (durch `100.0f` für `hPa`) |
-| `float getBMP280Altitude(float seaLevelhPa = 1013.25f)` | `read` | Berechnet die Höhe in Metern aus aktuellem Druck und Referenzdruck `seaLevelhPa` |
+**Verwendung:** `#include <kcomp_bmp280.h>`
 
-### Minimalbeispiel
+### Funktionsreferenz
+
+| Funktion | Beschreibung & Parameter |
+| :--- | :--- |
+| `bool initBMP280(uint8_t address = BMP280_ADDR_DEFAULT)` | **Setup:** Startet I²C, prüft Chip-ID (`0x58`) und liest die Kalibrierdaten.<br />▪ `address`: Optional `0x76` (`BMP280_ADDR_DEFAULT`) oder `0x77` (`BMP280_ADDR_ALT`).<br />▪ Gibt `true` zurück, wenn der Sensor verbunden ist, sonst `false`. |
+| `float getBMP280Temperature()` | **Temperatur:** Gibt die Temperatur in `°C` zurück. |
+| `float getBMP280Pressure()` | **Luftdruck:** Gibt den absoluten Druck in `Pa` zurück. *Durch 100 teilen für `hPa` (Hektopascal).* |
+| `float getBMP280Altitude(float seaLevelhPa = 1013.25f)` | **Höhe:** Berechnet die Höhe in `m`.<br />▪ `seaLevelhPa`: Luftdruck auf Meereshöhe (meist `~1013.25 hPa`). |
+
+### 📝 Beispielprogramm
+
+Dieses Programm initialisiert den Sensor und gibt Wetterdaten im Seriellen Monitor aus.
 
 ```c
 #include <kcomp_bmp280.h>
 
 void setup() {
   Serial.begin(115200);
-  if (!initBMP280(BMP280_ADDR_DEFAULT)) {
-    Serial.println("BMP280 nicht gefunden (BMP280_ADDR_ALT testen)");
-    while (1) { delay(100); }
+
+  // 1. Sensor starten (0x76 Standard; BMP280_ADDR_ALT fuer 0x77)
+  if (!initBMP280()) {
+    Serial.println("Error: BMP280 not found.");
+    while(1); // Hier stoppen
   }
+  Serial.println("BMP280 System Online!");
 }
 
 void loop() {
-  float tempC = getBMP280Temperature();
-  float pressureHpa = getBMP280Pressure() / 100.0f;
-  float altitudeM = getBMP280Altitude(1013.25f);
+  // 2. Messwerte lesen
+  float temp  = getBMP280Temperature();
+  float press = getBMP280Pressure();
 
-  Serial.print("T="); Serial.print(tempC);
-  Serial.print(" C  P="); Serial.print(pressureHpa);
-  Serial.print(" hPa  Hoehe="); Serial.print(altitudeM); Serial.println(" m");
-  delay(1000);
+  // Fuer genaue Hoehe 1013.25 durch den aktuellen lokalen Druck ersetzen
+  float alt   = getBMP280Altitude(1013.25);
+
+  // 3. Ergebnisse ausgeben
+  Serial.print("Temp: ");
+  Serial.print(temp);
+  Serial.println(" *C");
+
+  Serial.print("Pressure: ");
+  Serial.print(press / 100.0); // Pa in hPa umrechnen
+  Serial.println(" hPa");
+
+  Serial.print("Approx Alt: ");
+  Serial.print(alt);
+  Serial.println(" m");
+
+  // 2 Sekunden warten
+  delay(2000);
 }
 ```
 
+💡 **Probier es aus:** Das vollständige Beispielprogramm **BMP280_PressureAndAltitude** findest du im K-Comp-Beispiele-Ordner!
+
 ## Pitfalls
 
-- **Standardadresse `0x76` vs. `0x77`:** Manche Module ziehen SDO auf HIGH (`0x77`). Gibt `initBMP280()` `false` zurück, `initBMP280(BMP280_ADDR_ALT)` testen und `SDA`/`SCL` prüfen.
-- **BMP280 vs. BME280 Chip-ID:** Der Treiber prüft strikt auf ID `0x58`. Ein BME280 meldet `0x60` und wird von `initBMP280()` abgewiesen.
-- **Wetterdrift bei der Höhenmessung:** Ein Druckabfall von 2 hPa verändert die berechnete Höhe um ca. 17 m. Für absolute Höhen den lokalen QNH-Wert an `getBMP280Altitude()` übergeben oder relative Höhendifferenzen messen.
-- **Einzelinstanz-Zustand (Singleton):** Aktive I2C-Adresse und Kalibriertabelle liegen in statischen Modulvariablen. Ein zweiter Aufruf von `initBMP280()` überschreibt den ersten Sensor.
+Die angezeigte Höhe kann schwanken, selbst wenn der Sensor ruhig auf deinem Tisch liegt.
+
+- __Der Grund:__ Der Sensor berechnet die Höhe aus dem Luftdruck. Aber auch das Wetter verändert den Luftdruck.
+  - Sonniger Tag (Hochdruck): Der Sensor glaubt, er liegt *tiefer* (näher am Meer).
+  - Stürmischer Tag (Tiefdruck): Der Sensor glaubt, er liegt *höher* (auf einem Berg).
+- __Die Rechnung:__ Die Formel nutzt einen konstanten „Meereshöhendruck“ von ca. `1013.25 hPa`. Ändert sich der Druck um `1 hPa`, ändert sich die Höhe um `~8,5 m`.
+- __Die Lösung:__ Für exakte absolute Höhen übergib den aktuellen Luftdruck einer lokalen Wetterstation an `getBMP280Altitude()`.
+- __Adresse `0x76` vs. `0x77`, BME280 & Singleton:__ Gibt `initBMP280()` `false` zurück, teste `initBMP280(BMP280_ADDR_ALT)` (`0x77`) und prüfe, dass es ein BMP280 ist (Chip-ID `0x58`, kein BME280 `0x60`). Pro Programm ist nur ein BMP280 aktiv.
 
 ## Lab Tasks
 
-1. **Aufgabe 1 — Klima-Monitor (Basis):** Initialisiere den BMP280, gib Temperatur (`°C`) und Luftdruck (`hPa`) sekündlich seriell aus und fange fehlgeschlagene Lesezugriffe mit `isnan()` ab.
-2. **Aufgabe 2 — Relativer Höhenmesser (Erweiterung):** Speichere in `setup()` den Startdruck als Referenz (`Pa / 100.0f`) und übergib ihn an `getBMP280Altitude()`, sodass beim Anheben um 1–2 m die relative Höhenänderung ab `0,0 m` angezeigt wird.
-3. **Aufgabe 3 — Adress-Fallback & Bus-Diagnose (Fehlersuche):** Implementiere eine automatische Erkennung, die zuerst `BMP280_ADDR_DEFAULT` und bei Fehlschlag `BMP280_ADDR_ALT` prüft, die erkannte Adresse meldet und erklärt, warum die Chip-ID-Prüfung ungültige Messwerte verhindert.
+1. **Live-Wetterdaten:** Starte `BMP280_PressureAndAltitude` bei `115200` Baud und prüfe Temperatur (`°C`) sowie Luftdruck (`hPa`).
+2. **Relativer Höhenmesser:** Speichere den Startdruck (`getBMP280Pressure() / 100.0f`) in `setup()` und übergib ihn an `getBMP280Altitude()` für relative Höhenänderungen ab `0,0 m`.
+3. **Adress-Fallback:** Teste zuerst `BMP280_ADDR_DEFAULT` und wechsle automatisch auf `BMP280_ADDR_ALT`, falls kein Sensor antwortet.

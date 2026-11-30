@@ -1,0 +1,293 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "joystick",
+  "componentIds": ["ky023-joystick"],
+  "targets": ["atmega328p"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "avr-only"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_onboard_hardware"
+  },
+  "sramBytes": {
+    "default": 0
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A2", "A1"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "vrx",
+      "requiredCapabilities": ["analog_in"],
+      "fixedPinByMcu": {
+        "atmega328p": "A2"
+      },
+      "noteCode": "onboard_joystick_x"
+    },
+    {
+      "pinId": "vry",
+      "requiredCapabilities": ["analog_in"],
+      "fixedPinByMcu": {
+        "atmega328p": "A1"
+      },
+      "noteCode": "onboard_joystick_y"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "joystick",
+    "pdfPath": "dist/docs/joystick/joystick.{locale}.pdf"
+  },
+  "functions": {
+    "initJoystick": {
+      "phase": "init",
+      "call": "initJoystick()",
+      "blocking": false
+    },
+    "getJoystickXRaw": {
+      "phase": "read",
+      "call": "getJoystickXRaw()",
+      "blocking": false
+    },
+    "getJoystickXValue": {
+      "phase": "read",
+      "call": "getJoystickXValue()",
+      "blocking": false
+    },
+    "getJoystickYRaw": {
+      "phase": "read",
+      "call": "getJoystickYRaw()",
+      "blocking": false
+    },
+    "getJoystickYValue": {
+      "phase": "read",
+      "call": "getJoystickYValue()",
+      "blocking": false
+    },
+    "getJoystickDirection": {
+      "phase": "read",
+      "call": "getJoystickDirection()",
+      "blocking": false
+    },
+    "getJoystickState": {
+      "phase": "read",
+      "call": "getJoystickState()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_joystick.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "initJoystick();"
+      ],
+      "loop": [
+        "JoystickState joy = getJoystickState();",
+        "if (joy.direction == JOYSTICK_UP) {",
+        "  Serial.println(joy.intensity);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Onboard 2-Axis Analog Joystick (KY-023)",
+      "summary": "Zero-SRAM driver for the K-Comp V2 2-axis analog joystick (X on A2, Y on A1) providing raw/centered coordinates, 8-way direction with ±50 deadzone, and integer deflection intensity (0–100%).",
+      "cardinalityNote": "Bound to the onboard 2-axis KY-023 joystick on K-Comp V2 (X on A2, Y on A1).",
+      "loopHint": "No periodic update function is required; read axes or getJoystickState() on demand.",
+      "apiDocs": {
+        "initJoystick": {
+          "desc": "Configures analog pins A2 (X-axis) and A1 (Y-axis) as INPUT.",
+          "returns": "None."
+        },
+        "getJoystickXRaw": {
+          "desc": "Reads the raw 10-bit ADC value of the horizontal X-axis on A2.",
+          "returns": "Unsigned integer from 0 (far left) to 1023 (far right), centered near 512."
+        },
+        "getJoystickXValue": {
+          "desc": "Reads the centered horizontal X-axis position (raw ADC minus 512).",
+          "returns": "Signed integer from -512 (left) through 0 (center) to +511 (right)."
+        },
+        "getJoystickYRaw": {
+          "desc": "Reads the raw 10-bit ADC value of the vertical Y-axis on A1.",
+          "returns": "Unsigned integer from 0 (down) to 1023 (up), centered near 512."
+        },
+        "getJoystickYValue": {
+          "desc": "Reads the centered vertical Y-axis position (raw ADC minus 512).",
+          "returns": "Signed integer from -512 (down) through 0 (center) to +511 (up)."
+        },
+        "getJoystickDirection": {
+          "desc": "Samples X and Y and classifies the stick into JOYSTICK_CENTER or one of 8 compass directions using a ±50 deadzone.",
+          "returns": "JoystickDirection enum value (JOYSTICK_CENTER .. JOYSTICK_DOWN_RIGHT)."
+        },
+        "getJoystickState": {
+          "desc": "Samples both axes once and computes consistent 8-way direction plus integer vector deflection intensity (0–100%).",
+          "returns": "JoystickState struct containing .direction (JoystickDirection) and .intensity (0..100%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "joystick-deadzone-50",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Mechanical springs rarely return to exactly 512. getJoystickDirection() and getJoystickState() automatically apply a ±50 deadzone, whereas getJoystickXValue()/YValue() return raw centered offsets."
+        },
+        {
+          "id": "joystick-single-sample-consistency",
+          "severity": "tip",
+          "category": "api",
+          "text": "Prefer getJoystickState() when you need both direction and intensity: it samples X and Y once so both fields always match."
+        },
+        {
+          "id": "joystick-no-sw-button",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Only the X (A2) and Y (A1) analog axes are wired in this driver; use the onboard START (D3) or SELECT (D4) buttons for click actions."
+        },
+        {
+          "id": "joystick-menu-repeat-rate",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Checking joystick direction directly inside a fast loop() moves menu or grid cursors hundreds of times per second. Add a millis() cooldown or edge check for step-by-step navigation."
+        }
+      ]
+    },
+    "de": {
+      "title": "Onboard 2-Achsen-Analog-Joystick (KY-023)",
+      "summary": "SRAM-freier Treiber für den 2-Achsen-Analog-Joystick des K-Comp V2 (X an A2, Y an A1) mit Roh-/Zentrierwerten, 8-Wege-Richtung inkl. ±50-Totzone und ganzzahliger Auslenkung (0–100 %).",
+      "cardinalityNote": "Fest an den Onboard-KY-023-Joystick des K-Comp V2 gebunden (X an A2, Y an A1).",
+      "loopHint": "Keine periodische Update-Funktion erforderlich; Achsen oder getJoystickState() einfach bei Bedarf auslesen.",
+      "apiDocs": {
+        "initJoystick": {
+          "desc": "Konfiguriert die Analogpins A2 (X-Achse) und A1 (Y-Achse) als INPUT.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getJoystickXRaw": {
+          "desc": "Liest den rohen 10-Bit-ADC-Wert der horizontalen X-Achse an A2.",
+          "returns": "Ganzzahl von 0 (links) bis 1023 (rechts), Mittelstellung nahe 512."
+        },
+        "getJoystickXValue": {
+          "desc": "Liest die zentrierte horizontale X-Position (ADC-Rohwert minus 512).",
+          "returns": "Vorzeichenbehaftete Ganzzahl von -512 (links) über 0 (Mitte) bis +511 (rechts)."
+        },
+        "getJoystickYRaw": {
+          "desc": "Liest den rohen 10-Bit-ADC-Wert der vertikalen Y-Achse an A1.",
+          "returns": "Ganzzahl von 0 (unten) bis 1023 (oben), Mittelstellung nahe 512."
+        },
+        "getJoystickYValue": {
+          "desc": "Liest die zentrierte vertikale Y-Position (ADC-Rohwert minus 512).",
+          "returns": "Vorzeichenbehaftete Ganzzahl von -512 (unten) über 0 (Mitte) bis +511 (oben)."
+        },
+        "getJoystickDirection": {
+          "desc": "Liest X und Y aus und ordnet den Stick mit einer ±50-Totzone JOYSTICK_CENTER oder einer von 8 Richtungen zu.",
+          "returns": "JoystickDirection-Enum-Wert (JOYSTICK_CENTER .. JOYSTICK_DOWN_RIGHT)."
+        },
+        "getJoystickState": {
+          "desc": "Liest beide Achsen einmalig aus und berechnet konsistent 8-Wege-Richtung sowie ganzzahlige Auslenkungsintensität (0–100 %).",
+          "returns": "JoystickState-Struct mit .direction (JoystickDirection) und .intensity (0..100 %)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "joystick-deadzone-50",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Mechanische Rückstellfedern landen selten exakt bei 512. getJoystickDirection() und getJoystickState() wenden automatisch eine ±50-Totzone an, während getJoystickXValue()/YValue() ungefilterte Abweichungen liefern."
+        },
+        {
+          "id": "joystick-single-sample-consistency",
+          "severity": "tip",
+          "category": "api",
+          "text": "Nutze getJoystickState(), wenn Richtung und Intensität zusammen benötigt werden: Beide Achsen werden einmalig abgetastet und bleiben konsistent."
+        },
+        {
+          "id": "joystick-no-sw-button",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "In diesem Treiber sind nur die Analogachsen X (A2) und Y (A1) angebunden; für Klick-Aktionen die Onboard-Taster START (D3) oder SELECT (D4) verwenden."
+        },
+        {
+          "id": "joystick-menu-repeat-rate",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Direktes Abfragen des Joysticks in einer schnellen loop() bewegt Menü- oder Grid-Cursor hunderte Male pro Sekunde. Für schrittweise Navigation eine millis()-Wartezeit oder Flankenerkennung einbauen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Joystick Analog 2-Boshtor i Integruar (KY-023)",
+      "summary": "Drejtues pa përdorim SRAM për joystick-un analog 2-boshtor të K-Comp V2 (X në A2, Y në A1) me koordinata të papërpunuara/të qendërzuara, drejtim në 8 kahje me zonë të vdekur ±50 dhe intensitet (0–100%).",
+      "cardinalityNote": "I lidhur fiks me joystick-un e integruar KY-023 në K-Comp V2 (X në A2, Y në A1).",
+      "loopHint": "Nuk kërkohet funksion periodik përditësimi; lexoni boshtet ose getJoystickState() sipas nevojës.",
+      "apiDocs": {
+        "initJoystick": {
+          "desc": "Konfiguron pinet analoge A2 (boshti X) dhe A1 (boshti Y) si INPUT.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getJoystickXRaw": {
+          "desc": "Lexon vlerën e papërpunuar 10-bitëshe ADC të boshtit horizontal X në A2.",
+          "returns": "Numër i plotë pa shenjë nga 0 (majtas) në 1023 (djathtas), qendra pranë 512."
+        },
+        "getJoystickXValue": {
+          "desc": "Lexon pozicionin e qendërzuar të boshtit X (vlera ADC minus 512).",
+          "returns": "Numër i plotë me shenjë nga -512 (majtas) në 0 (qendër) deri në +511 (djathtas)."
+        },
+        "getJoystickYRaw": {
+          "desc": "Lexon vlerën e papërpunuar 10-bitëshe ADC të boshtit vertikal Y në A1.",
+          "returns": "Numër i plotë pa shenjë nga 0 (poshtë) në 1023 (lart), qendra pranë 512."
+        },
+        "getJoystickYValue": {
+          "desc": "Lexon pozicionin e qendërzuar të boshtit Y (vlera ADC minus 512).",
+          "returns": "Numër i plotë me shenjë nga -512 (poshtë) në 0 (qendër) deri në +511 (lart)."
+        },
+        "getJoystickDirection": {
+          "desc": "Lexon X dhe Y dhe klasifikon levën në JOYSTICK_CENTER ose në një nga 8 drejtimet duke zbatuar një zonë të vdekur ±50.",
+          "returns": "Vlerë enum JoystickDirection (JOYSTICK_CENTER .. JOYSTICK_DOWN_RIGHT)."
+        },
+        "getJoystickState": {
+          "desc": "Lexon të dy boshtet një herë të vetme dhe llogarit në mënyrë konsistente drejtimin 8-kahësh dhe intensitetin e devijimit (0–100%).",
+          "returns": "Strukturë JoystickState me .direction (JoystickDirection) dhe .intensity (0..100%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "joystick-deadzone-50",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Sustat mekanike rrallë kthehen saktësisht në 512. getJoystickDirection() dhe getJoystickState() zbatojnë automatikisht një zonë të vdekur ±50, ndërsa getJoystickXValue()/YValue() kthejnë devijimin e papërpunuar."
+        },
+        {
+          "id": "joystick-single-sample-consistency",
+          "severity": "tip",
+          "category": "api",
+          "text": "Përdorni getJoystickState() kur ju duhen si drejtimi ashtu edhe intensiteti: ajo lexon X dhe Y një herë që të dyja fushat të përputhen."
+        },
+        {
+          "id": "joystick-no-sw-button",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Në këtë drejtues janë lidhur vetëm boshtet analoge X (A2) dhe Y (A1); përdorni butonat e integruar START (D3) ose SELECT (D4) për klikime."
+        },
+        {
+          "id": "joystick-menu-repeat-rate",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Kontrolli i drejtpërdrejtë i joystick-ut në një loop() të shpejtë lëviz kursorin qindra herë në sekondë. Shtoni një pauzë me millis() për navigim hap pas hapi."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "as7331",
+  "componentIds": ["as7331"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 3
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "as7331",
+    "pdfPath": "dist/docs/as7331/as7331.{locale}.pdf"
+  },
+  "functions": {
+    "initAS7331": {
+      "phase": "init",
+      "call": "initAS7331(AS7331_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 45
+    },
+    "setAS7331Gain": {
+      "phase": "config",
+      "call": "setAS7331Gain(AS7331_GAIN_64X)",
+      "blocking": true,
+      "maxBlockingMs": 35
+    },
+    "getAS7331_UVA": {
+      "phase": "read",
+      "call": "getAS7331_UVA()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getAS7331_UVB": {
+      "phase": "read",
+      "call": "getAS7331_UVB()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getAS7331_UVC": {
+      "phase": "read",
+      "call": "getAS7331_UVC()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getAS7331RawUVA": {
+      "phase": "read",
+      "call": "getAS7331RawUVA()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getAS7331RawUVB": {
+      "phase": "read",
+      "call": "getAS7331RawUVB()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getAS7331RawUVC": {
+      "phase": "read",
+      "call": "getAS7331RawUVC()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_as7331.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initAS7331(AS7331_I2C_ADDR)) {",
+        "  Serial.println(\"AS7331 not found on I2C bus\");",
+        "}",
+        "setAS7331Gain(AS7331_GAIN_64X);"
+      ],
+      "loop": [
+        "float uva = getAS7331_UVA();",
+        "float uvb = getAS7331_UVB();",
+        "float uvc = getAS7331_UVC();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "AS7331 UV-A/B/C Irradiance Sensor",
+      "summary": "Zero-heap I2C driver for calibrated UV-A, UV-B, and UV-C irradiance (µW/cm²) and 16-bit raw ADC counts with programmable gain.",
+      "cardinalityNote": "Stores the active I2C address, gain register, and integration-time register in 3 bytes of module-private static state; supports one active AS7331 per project.",
+      "loopHint": "No periodic update call is required; the chip runs in continuous 64 ms conversion mode and UV channels can be read on demand.",
+      "apiDocs": {
+        "initAS7331": {
+          "desc": "Starts the I2C bus, resets the AS7331, configures default 64x gain and 64 ms integration time, and starts continuous measurement mode (~40 ms setup delay).",
+          "params": {
+            "address": "7-bit I2C address (default AS7331_I2C_ADDR = 0x74; hardware supports 0x74..0x77)."
+          },
+          "returns": "true if the sensor acknowledged on I2C and entered measurement mode; false otherwise."
+        },
+        "setAS7331Gain": {
+          "desc": "Temporarily enters configuration mode, updates the CREG1 gain level (clamped to AS7331_GAIN_2048X..AS7331_GAIN_1X), and restarts continuous measurement (~30 ms delay).",
+          "params": {
+            "gainReg": "AS7331Gain enum value from AS7331_GAIN_2048X (0x00, highest) down to AS7331_GAIN_1X (0x0B, lowest)."
+          },
+          "returns": "None."
+        },
+        "getAS7331_UVA": {
+          "desc": "Reads the 16-bit UV-A register and converts it to irradiance using the active gain and integration-time scaling factor.",
+          "returns": "UV-A irradiance in µW/cm² (0.0f if dark or on I2C read failure)."
+        },
+        "getAS7331_UVB": {
+          "desc": "Reads the 16-bit UV-B register and converts it to irradiance using the active gain and integration-time scaling factor.",
+          "returns": "UV-B irradiance in µW/cm² (0.0f if dark or on I2C read failure)."
+        },
+        "getAS7331_UVC": {
+          "desc": "Reads the 16-bit UV-C register and converts it to irradiance using the active gain and integration-time scaling factor.",
+          "returns": "UV-C irradiance in µW/cm² (0.0f if dark or on I2C read failure)."
+        },
+        "getAS7331RawUVA": {
+          "desc": "Reads the uncompensated 16-bit little-endian ADC count from the UV-A output register (0x02).",
+          "returns": "Raw 16-bit UV-A ADC count (0 on I2C read failure)."
+        },
+        "getAS7331RawUVB": {
+          "desc": "Reads the uncompensated 16-bit little-endian ADC count from the UV-B output register (0x03).",
+          "returns": "Raw 16-bit UV-B ADC count (0 on I2C read failure)."
+        },
+        "getAS7331RawUVC": {
+          "desc": "Reads the uncompensated 16-bit little-endian ADC count from the UV-C output register (0x04).",
+          "returns": "Raw 16-bit UV-C ADC count (0 on I2C read failure)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as7331-window-glass-blocks-uv",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Standard window glass blocks nearly 100% of UV-B and UV-C and heavily attenuates UV-A. Indoor readings near 0.05 µW/cm² are normal even in a bright room."
+        },
+        {
+          "id": "as7331-sunlight-spectral-leakage",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Direct sunlight can cause ~10 µW/cm² on UV-C even though Earth's ozone layer blocks solar UV-C; intense visible light leaks slightly through the optical filter. Lower gain (e.g., AS7331_GAIN_16X) outdoors."
+        },
+        {
+          "id": "as7331-gain-switch-delay",
+          "severity": "warning",
+          "category": "timing",
+          "text": "setAS7331Gain() pauses continuous measurement and blocks for ~30 ms while reconfiguring OSR/CREG1. Call it in setup() or only when gain actually changes, not on every loop() iteration."
+        },
+        {
+          "id": "as7331-inverted-gain-enum",
+          "severity": "tip",
+          "category": "api",
+          "text": "AS7331Gain register values are inverted: AS7331_GAIN_2048X is 0x00 (highest sensitivity) and AS7331_GAIN_1X is 0x0B (lowest). Always use the AS7331_GAIN_* enum names."
+        }
+      ]
+    },
+    "de": {
+      "title": "AS7331 UV-A/B/C-Strahlungssensor",
+      "summary": "Heap-freier I2C-Treiber für kalibrierte UV-A-, UV-B- und UV-C-Bestrahlungsstärke (µW/cm²) sowie 16-Bit-Rohwerte mit einstellbarer Verstärkung.",
+      "cardinalityNote": "Speichert I2C-Adresse, Verstärkungs- und Integrationszeit-Register in 3 Byte modulprivatem statischem Zustand; unterstützt einen aktiven AS7331 pro Projekt.",
+      "loopHint": "Kein periodischer Update-Aufruf nötig; der Chip misst kontinuierlich im 64-ms-Takt und UV-Kanäle lassen sich jederzeit direkt auslesen.",
+      "apiDocs": {
+        "initAS7331": {
+          "desc": "Startet den I2C-Bus, führt einen Soft-Reset des AS7331 aus, setzt 64x-Verstärkung und 64 ms Integrationszeit und startet den Dauermessmodus (~40 ms Setup-Dauer).",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard AS7331_I2C_ADDR = 0x74; Hardware unterstützt 0x74..0x77)."
+          },
+          "returns": "true, wenn der Sensor auf I2C antwortet und in den Messmodus wechselt; sonst false."
+        },
+        "setAS7331Gain": {
+          "desc": "Wechselt kurz in den Konfigurationsmodus, aktualisiert die CREG1-Verstärkung (begrenzt auf AS7331_GAIN_2048X..AS7331_GAIN_1X) und startet die Messung neu (~30 ms Blockierzeit).",
+          "params": {
+            "gainReg": "AS7331Gain-Wert von AS7331_GAIN_2048X (0x00, höchste Empfindlichkeit) bis AS7331_GAIN_1X (0x0B, niedrigste)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getAS7331_UVA": {
+          "desc": "Liest das 16-Bit-UV-A-Register und rechnet den Wert anhand von Verstärkung und Integrationszeit in Bestrahlungsstärke um.",
+          "returns": "UV-A-Bestrahlungsstärke in µW/cm² (0.0f bei Dunkelheit oder I2C-Lesefehler)."
+        },
+        "getAS7331_UVB": {
+          "desc": "Liest das 16-Bit-UV-B-Register und rechnet den Wert anhand von Verstärkung und Integrationszeit in Bestrahlungsstärke um.",
+          "returns": "UV-B-Bestrahlungsstärke in µW/cm² (0.0f bei Dunkelheit oder I2C-Lesefehler)."
+        },
+        "getAS7331_UVC": {
+          "desc": "Liest das 16-Bit-UV-C-Register und rechnet den Wert anhand von Verstärkung und Integrationszeit in Bestrahlungsstärke um.",
+          "returns": "UV-C-Bestrahlungsstärke in µW/cm² (0.0f bei Dunkelheit oder I2C-Lesefehler)."
+        },
+        "getAS7331RawUVA": {
+          "desc": "Liest den unkompensierten 16-Bit-ADC-Rohwert (Little-Endian) aus dem UV-A-Register (0x02).",
+          "returns": "16-Bit-UV-A-Rohwert (0 bei I2C-Lesefehler)."
+        },
+        "getAS7331RawUVB": {
+          "desc": "Liest den unkompensierten 16-Bit-ADC-Rohwert (Little-Endian) aus dem UV-B-Register (0x03).",
+          "returns": "16-Bit-UV-B-Rohwert (0 bei I2C-Lesefehler)."
+        },
+        "getAS7331RawUVC": {
+          "desc": "Liest den unkompensierten 16-Bit-ADC-Rohwert (Little-Endian) aus dem UV-C-Register (0x04).",
+          "returns": "16-Bit-UV-C-Rohwert (0 bei I2C-Lesefehler)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as7331-window-glass-blocks-uv",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Fensterglas blockiert fast 100 % von UV-B und UV-C und dämpft UV-A stark. Werte nahe 0,05 µW/cm² sind in Innenräumen selbst bei hellem Licht völlig normal."
+        },
+        {
+          "id": "as7331-sunlight-spectral-leakage",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Direktes Sonnenlicht kann ~10 µW/cm² bei UV-C anzeigen, obwohl die Ozonschicht solares UV-C blockiert: Sehr starkes sichtbares Licht dringt geringfügig durch den Filter (Spectral Leakage). Im Freien Verstärkung senken (z. B. AS7331_GAIN_16X)."
+        },
+        {
+          "id": "as7331-gain-switch-delay",
+          "severity": "warning",
+          "category": "timing",
+          "text": "setAS7331Gain() unterbricht die Dauermessung und blockiert ca. 30 ms beim Umschalten von OSR/CREG1. Nur in setup() oder bei tatsächlichem Wechsel aufrufen, nicht in jedem loop()-Durchlauf."
+        },
+        {
+          "id": "as7331-inverted-gain-enum",
+          "severity": "tip",
+          "category": "api",
+          "text": "Die AS7331Gain-Registerwerte sind invertiert: AS7331_GAIN_2048X ist 0x00 (höchste Empfindlichkeit) und AS7331_GAIN_1X ist 0x0B (niedrigste). Immer die AS7331_GAIN_*-Konstanten verwenden."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Rrezatimit UV-A/B/C AS7331",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për intensitetin e kalibruar UV-A, UV-B dhe UV-C (µW/cm²) dhe vlerat e papërpunuara 16-bitëshe me fitim të programueshëm.",
+      "cardinalityNote": "Ruan adresën I2C, regjistrin e fitimit dhe kohën e integrimit në 3 bajt gjendje statike private; mbështet një AS7331 aktiv për projekt.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi; çipi mat vazhdimisht me cikël 64 ms dhe kanalet UV mund të lexohen sipas nevojës.",
+      "apiDocs": {
+        "initAS7331": {
+          "desc": "Nis linjën I2C, rivendos AS7331, konfiguron fitimin parazgjedhur 64x dhe kohën e integrimit 64 ms, dhe aktivizon matjen e vazhdueshme (~40 ms vonesë nisjeje).",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur AS7331_I2C_ADDR = 0x74; hardueri mbështet 0x74..0x77)."
+          },
+          "returns": "true nëse sensori përgjigjet në I2C dhe kalon në modalitetin e matjes; përndryshe false."
+        },
+        "setAS7331Gain": {
+          "desc": "Kalon përkohësisht në modalitet konfigurimi, përditëson fitimin në CREG1 (kufizuar në AS7331_GAIN_2048X..AS7331_GAIN_1X) dhe rinis matjen (~30 ms vonesë).",
+          "params": {
+            "gainReg": "Vlera enum AS7331Gain nga AS7331_GAIN_2048X (0x00, ndjeshmëria më e lartë) deri te AS7331_GAIN_1X (0x0B, më e ulëta)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getAS7331_UVA": {
+          "desc": "Lexon regjistrin 16-bitësh UV-A dhe e konverton në rrezatim duke përdorur faktorin aktual të fitimit dhe kohës së integrimit.",
+          "returns": "Intensiteti UV-A në µW/cm² (0.0f në errësirë ose në gabim leximi I2C)."
+        },
+        "getAS7331_UVB": {
+          "desc": "Lexon regjistrin 16-bitësh UV-B dhe e konverton në rrezatim duke përdorur faktorin aktual të fitimit dhe kohës së integrimit.",
+          "returns": "Intensiteti UV-B në µW/cm² (0.0f në errësirë ose në gabim leximi I2C)."
+        },
+        "getAS7331_UVC": {
+          "desc": "Lexon regjistrin 16-bitësh UV-C dhe e konverton në rrezatim duke përdorur faktorin aktual të fitimit dhe kohës së integrimit.",
+          "returns": "Intensiteti UV-C në µW/cm² (0.0f në errësirë ose në gabim leximi I2C)."
+        },
+        "getAS7331RawUVA": {
+          "desc": "Lexon vlerën e pakompensuar 16-bitëshe ADC (little-endian) nga regjistri UV-A (0x02).",
+          "returns": "Vlera e papërpunuar 16-bitëshe UV-A (0 në gabim I2C)."
+        },
+        "getAS7331RawUVB": {
+          "desc": "Lexon vlerën e pakompensuar 16-bitëshe ADC (little-endian) nga regjistri UV-B (0x03).",
+          "returns": "Vlera e papërpunuar 16-bitëshe UV-B (0 në gabim I2C)."
+        },
+        "getAS7331RawUVC": {
+          "desc": "Lexon vlerën e pakompensuar 16-bitëshe ADC (little-endian) nga regjistri UV-C (0x04).",
+          "returns": "Vlera e papërpunuar 16-bitëshe UV-C (0 në gabim I2C)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as7331-window-glass-blocks-uv",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Xhami i dritareve bllokon pothuajse 100% të UV-B dhe UV-C dhe zbut fort UV-A. Lexime afër 0.05 µW/cm² brenda dhomës janë krejt normale edhe në dritë të fortë."
+        },
+        {
+          "id": "as7331-sunlight-spectral-leakage",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Drita direkte e diellit mund të japë ~10 µW/cm² në UV-C edhe pse shtresa e ozonit bllokon UV-C natyror: drita e fortë e dukshme rrjedh lehtë përmes filtrit optik. Jashtë ulni fitimin (p.sh. AS7331_GAIN_16X)."
+        },
+        {
+          "id": "as7331-gain-switch-delay",
+          "severity": "warning",
+          "category": "timing",
+          "text": "setAS7331Gain() ndalon matjen dhe bllokon për ~30 ms gjatë rikonfigurimit të OSR/CREG1. Thirreni në setup() ose vetëm kur ndryshon fitimi, jo në çdo cikël të loop()."
+        },
+        {
+          "id": "as7331-inverted-gain-enum",
+          "severity": "tip",
+          "category": "api",
+          "text": "Vlerat e regjistrit AS7331Gain janë të përmbysura: AS7331_GAIN_2048X është 0x00 (ndjeshmëria më e lartë) dhe AS7331_GAIN_1X është 0x0B (më e ulëta). Përdorni gjithmonë konstantet AS7331_GAIN_*."
+        }
+      ]
+    }
+  }
+}

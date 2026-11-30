@@ -1,0 +1,360 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "hx711",
+  "componentIds": ["hx711"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 12
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "dout",
+      "requiredCapabilities": ["digital_in"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "any_digital_pin"
+    },
+    {
+      "pinId": "sck",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "any_digital_pin"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 500,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "hx711",
+    "pdfPath": "dist/docs/hx711/hx711.{locale}.pdf"
+  },
+  "functions": {
+    "initHX711": {
+      "phase": "init",
+      "call": "initHX711(HX711_DT_PIN, HX711_SCK_PIN)",
+      "blocking": true,
+      "maxBlockingMs": 500
+    },
+    "isHX711Ready": {
+      "phase": "read",
+      "call": "isHX711Ready()",
+      "blocking": false
+    },
+    "getHX711Raw": {
+      "phase": "read",
+      "call": "getHX711Raw(1)",
+      "blocking": true,
+      "maxBlockingMs": 500
+    },
+    "tareHX711": {
+      "phase": "config",
+      "call": "tareHX711(10)",
+      "blocking": true,
+      "maxBlockingMs": 1200
+    },
+    "setHX711Scale": {
+      "phase": "config",
+      "call": "setHX711Scale(HX711_SCALE_1KG)",
+      "blocking": false
+    },
+    "calibrateHX711": {
+      "phase": "config",
+      "call": "calibrateHX711(100.0f, 10)",
+      "blocking": true,
+      "maxBlockingMs": 1200
+    },
+    "getHX711Weight_g": {
+      "phase": "read",
+      "call": "getHX711Weight_g(5)",
+      "blocking": true,
+      "maxBlockingMs": 600
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_hx711.h>"],
+      "defines": [
+        "#define HX711_DT_PIN 3",
+        "#define HX711_SCK_PIN 8"
+      ],
+      "globals": [],
+      "setup": [
+        "initHX711(HX711_DT_PIN, HX711_SCK_PIN);",
+        "setHX711Scale(HX711_SCALE_1KG);",
+        "tareHX711(10);"
+      ],
+      "loop": [
+        "if (isHX711Ready()) {",
+        "  float weight_g = getHX711Weight_g(1);",
+        "  Serial.print(weight_g, 1); Serial.println(\" g\");",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "HX711 24-Bit Load Cell Amplifier & Digital Scale",
+      "summary": "Zero-dependency 24-bit ADC driver for Wheatstone bridge load cells with hardware reset, taring, known-weight calibration, and net gram readout.",
+      "cardinalityNote": "Stores DOUT/SCK pins, tare offset, and calibration scale factor in module-private static variables; supports one active HX711 scale per project.",
+      "loopHint": "No mandatory update function; check isHX711Ready() before calling getHX711Weight_g(1) to avoid ~100 ms per-sample conversion blocking in loop().",
+      "apiDocs": {
+        "initHX711": {
+          "desc": "Configures DOUT (INPUT_PULLUP) and SCK (OUTPUT), issues a >60 µs SCK reset pulse, zeros the tare offset, and performs one dummy 25-clock read to latch Channel A (Gain 128).",
+          "params": {
+            "doutPin": "Digital GPIO pin connected to the HX711 DT / DOUT line.",
+            "sckPin": "Digital GPIO pin connected to the HX711 SCK clock line."
+          },
+          "returns": "None."
+        },
+        "isHX711Ready": {
+          "desc": "Non-blocking check testing whether the HX711 DOUT line has pulled LOW to signal a completed 24-bit conversion.",
+          "returns": "true if a fresh sample is ready to read immediately; false while converting or if uninitialized."
+        },
+        "getHX711Raw": {
+          "desc": "Reads and averages one or more signed 24-bit raw ADC conversions (sign-extended to 32-bit int32_t) with a 500 ms per-sample timeout.",
+          "params": {
+            "samples": "Number of consecutive conversions to average (default 1; 0 is treated as 1)."
+          },
+          "returns": "Averaged signed 24-bit raw ADC count (0 if timed out or uninitialized)."
+        },
+        "tareHX711": {
+          "desc": "Measures the empty weighing platform over multiple samples and stores the average as the zero-weight tare offset.",
+          "params": {
+            "samples": "Number of readings to average for the zero offset (default 10)."
+          },
+          "returns": "None."
+        },
+        "setHX711Scale": {
+          "desc": "Sets the calibration division factor (raw ADC counts per gram) manually; ignores zero to prevent division by zero.",
+          "params": {
+            "scaleFactor": "Counts per gram (e.g. HX711_SCALE_1KG, HX711_SCALE_5KG, HX711_SCALE_10KG, HX711_SCALE_20KG, or a custom calibrated value)."
+          },
+          "returns": "None."
+        },
+        "calibrateHX711": {
+          "desc": "Computes and stores the exact scale factor from a known reference mass placed on an already-tared scale.",
+          "params": {
+            "knownWeightGrams": "Known reference weight in grams (must be non-zero).",
+            "samples": "Number of readings to average during calibration (default 10)."
+          },
+          "returns": "None."
+        },
+        "getHX711Weight_g": {
+          "desc": "Reads and averages the specified number of samples, subtracts the tare offset, and divides by the active scale factor.",
+          "params": {
+            "samples": "Number of consecutive readings to average (default 1)."
+          },
+          "returns": "Net weight in grams (g), or 0.0f if the scale factor is zero."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "hx711-default-5kg-scale",
+          "severity": "warning",
+          "category": "api",
+          "text": "The driver starts with HX711_SCALE_5KG (420.0) by default. Always call setHX711Scale() for your specific load cell (e.g. HX711_SCALE_1KG) or calibrate with calibrateHX711() using a known mass."
+        },
+        {
+          "id": "hx711-blocking-multi-sample",
+          "severity": "warning",
+          "category": "timing",
+          "text": "At the default 10 Hz HX711 conversion rate, each averaged sample blocks for ~100 ms (and disconnected wires time out after 500 ms per sample). Poll isHX711Ready() before getHX711Weight_g(1) for non-blocking loops."
+        },
+        {
+          "id": "hx711-z-mounting-spacers",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Mount the aluminum load cell bar with spacers in a Z-shape (fixed to the base on one end, top plate on the other, arrow pointing down) so the center beam can flex freely without rubbing."
+        },
+        {
+          "id": "hx711-interrupt-guard",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Each of the 25 clock pulses briefly disables interrupts (~2 µs) so SCK never stays HIGH >60 µs (which puts the HX711 into power-down mode)."
+        }
+      ]
+    },
+    "de": {
+      "title": "HX711 24-Bit-Wägezellenverstärker & Digitale Waage",
+      "summary": "Abhängigkeitsfreier 24-Bit-ADC-Treiber für Wheatstone-Wägezellen mit Hardware-Reset, Tara-Nullung, Referenzgewicht-Kalibrierung und Nettogewicht in Gramm.",
+      "cardinalityNote": "Speichert DOUT/SCK-Pins, Tara-Offset und Skalierungsfaktor in modulprivaten statischen Variablen; unterstützt genau eine aktive HX711-Waage pro Projekt.",
+      "loopHint": "Keine Pflicht-Update-Funktion; vor getHX711Weight_g(1) erst isHX711Ready() prüfen, um ~100 ms Blockierzeit pro Messung in loop() zu vermeiden.",
+      "apiDocs": {
+        "initHX711": {
+          "desc": "Konfiguriert DOUT (INPUT_PULLUP) und SCK (OUTPUT), sendet einen >60-µs-Reset-Impuls, setzt den Tara-Offset zurück und führt einen Dummy-Read mit 25 Takten für Kanal A (Gain 128) aus.",
+          "params": {
+            "doutPin": "Digitaler GPIO-Pin für die HX711-Datenleitung DT / DOUT.",
+            "sckPin": "Digitaler GPIO-Pin für die HX711-Taktleitung SCK."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "isHX711Ready": {
+          "desc": "Nicht-blockierende Prüfung, ob die DOUT-Leitung des HX711 auf LOW liegt und ein neuer 24-Bit-Messwert bereitsteht.",
+          "returns": "true, wenn sofort ein neuer Messwert gelesen werden kann; sonst false."
+        },
+        "getHX711Raw": {
+          "desc": "Liest und mittelt einen oder mehrere vorzeichenbehaftete 24-Bit-ADC-Rohwerte (vorzeichenerweitert auf int32_t) mit 500 ms Timeout pro Sample.",
+          "params": {
+            "samples": "Anzahl aufeinanderfolgender Messungen zur Mittelung (Standard 1; 0 wird als 1 behandelt)."
+          },
+          "returns": "Gemittelter 24-Bit-Rohwert (0 bei Timeout oder fehlender Initialisierung)."
+        },
+        "tareHX711": {
+          "desc": "Misst die leere Waagschale über mehrere Messwerte und speichert den Mittelwert als Tara-Nullpunkt.",
+          "params": {
+            "samples": "Anzahl der Messungen für den Nullpunkt (Standard 10)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setHX711Scale": {
+          "desc": "Setzt den Kalibrier-Divisionsfaktor (Rohwerte pro Gramm) manuell; ignoriert 0 zum Schutz vor Division durch Null.",
+          "params": {
+            "scaleFactor": "Rohschritte pro Gramm (z. B. HX711_SCALE_1KG, HX711_SCALE_5KG, HX711_SCALE_10KG, HX711_SCALE_20KG oder eigener Wert)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "calibrateHX711": {
+          "desc": "Berechnet und speichert den exakten Skalierungsfaktor mithilfe eines bekannten Referenzgewichts auf einer zuvor tarierten Waage.",
+          "params": {
+            "knownWeightGrams": "Bekanntes Referenzgewicht in Gramm (ungleich 0).",
+            "samples": "Anzahl der Messungen zur Mittelung (Standard 10)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getHX711Weight_g": {
+          "desc": "Liest und mittelt die angegebene Anzahl Messungen, zieht den Tara-Offset ab und teilt durch den Skalierungsfaktor.",
+          "params": {
+            "samples": "Anzahl der zu mittelnden Messungen (Standard 1)."
+          },
+          "returns": "Nettogewicht in Gramm (g) oder 0.0f bei Skalierungsfaktor 0."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "hx711-default-5kg-scale",
+          "severity": "warning",
+          "category": "api",
+          "text": "Der Treiber startet standardmäßig mit HX711_SCALE_5KG (420,0). Immer setHX711Scale() passend zur Wägezelle aufrufen (z. B. HX711_SCALE_1KG) oder mit calibrateHX711() und Referenzgewicht kalibrieren."
+        },
+        {
+          "id": "hx711-blocking-multi-sample",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Bei der Standard-Abtastrate von 10 Hz blockiert jedes gemittelte Sample ca. 100 ms (bei fehlender Verkabelung bis 500 ms Timeout pro Sample). Für nicht-blockierende Schleifen isHX711Ready() vor getHX711Weight_g(1) prüfen."
+        },
+        {
+          "id": "hx711-z-mounting-spacers",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Den Aluminium-Biegebalken mit Distanzhülsen in Z-Form montieren (ein Ende an der Grundplatte, anderes Ende an der Waagschale, Pfeil nach unten), damit der Balken frei biegen kann."
+        },
+        {
+          "id": "hx711-interrupt-guard",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Jeder der 25 Taktpulse sperrt Interrupts kurz (~2 µs), damit SCK nie länger als 60 µs HIGH bleibt (sonst geht der HX711 in den Power-Down-Modus)."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Përforcuesi 24-Bitësh i Qelizës së Peshës HX711 & Peshorja Dixhitale",
+      "summary": "Drejtues 24-bitësh ADC pa varësi për qeliza peshe me urë Wheatstone, me rivendosje harduerike, tarim, kalibrim me peshë të njohur dhe lexim në gramë.",
+      "cardinalityNote": "Ruan pinet DOUT/SCK, ofsetin e tarës dhe faktorin e shkallëzimit në variabla statike private; mbështet një peshore aktive HX711 për projekt.",
+      "loopHint": "Nuk kërkohet funksion i detyrueshëm përditësimi; kontrolloni isHX711Ready() para getHX711Weight_g(1) për të shmangur bllokimin ~100 ms për lexim në loop().",
+      "apiDocs": {
+        "initHX711": {
+          "desc": "Konfiguron DOUT (INPUT_PULLUP) dhe SCK (OUTPUT), dërgon një puls rivendosjeje >60 µs, zeron ofsetin e tarës dhe kryen një lexim fillestar me 25 impulse për Kanalin A (Gain 128).",
+          "params": {
+            "doutPin": "Pini dixhital GPIO i lidhur me linjën DT / DOUT të HX711.",
+            "sckPin": "Pini dixhital GPIO i lidhur me linjën e orës SCK të HX711."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isHX711Ready": {
+          "desc": "Kontroll jobllokues që verifikon nëse linja DOUT e HX711 është në LOW, duke treguar se konvertimi 24-bitësh ka përfunduar.",
+          "returns": "true kur një vlerë e re është gati për lexim të menjëhershëm; përndryshe false."
+        },
+        "getHX711Raw": {
+          "desc": "Lexon dhe mesataron një ose më shumë vlera të papërpunuara 24-bitëshe me shenjë (të zgjeruara në int32_t) me afat kohor 500 ms për kampion.",
+          "params": {
+            "samples": "Numri i leximeve të njëpasnjëshme për mesatarim (parazgjedhur 1; 0 trajtohet si 1)."
+          },
+          "returns": "Vlera mesatare e papërpunuar 24-bitëshe ADC (0 nëse kalon afati kohor ose nuk është inicializuar)."
+        },
+        "tareHX711": {
+          "desc": "Mat platformën boshe mbi disa lexime dhe ruan mesataren si pikë zero (Tara).",
+          "params": {
+            "samples": "Numri i leximeve për mesatarim të pikës zero (parazgjedhur 10)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setHX711Scale": {
+          "desc": "Vendos manualisht faktorin e kalibrimit (njësi të papërpunuara ADC për gram); injoron zeron për të shmangur pjesëtimin me zero.",
+          "params": {
+            "scaleFactor": "Njësi për gram (p.sh. HX711_SCALE_1KG, HX711_SCALE_5KG, HX711_SCALE_10KG, HX711_SCALE_20KG, ose vlerë e kalibruar)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "calibrateHX711": {
+          "desc": "Llogarit dhe ruan faktorin e saktë të shkallëzimit duke përdorur një peshë referuese të njohur mbi peshoren e taruar.",
+          "params": {
+            "knownWeightGrams": "Pesha e njohur referuese në gramë (duhet të jetë e ndryshme nga zero).",
+            "samples": "Numri i leximeve për mesatarim gjatë kalibrimit (parazgjedhur 10)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getHX711Weight_g": {
+          "desc": "Lexon dhe mesataron numrin e dhënë të kampioneve, zbret ofsetin e tarës dhe pjesëton me faktorin aktiv të shkallëzimit.",
+          "params": {
+            "samples": "Numri i leximeve të njëpasnjëshme për mesatarim (parazgjedhur 1)."
+          },
+          "returns": "Pesha neto në gramë (g), ose 0.0f nëse faktori i shkallëzimit është zero."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "hx711-default-5kg-scale",
+          "severity": "warning",
+          "category": "api",
+          "text": "Drejtuesi nis me parazgjedhje me HX711_SCALE_5KG (420.0). Thirrni gjithmonë setHX711Scale() për qelizën tuaj (p.sh. HX711_SCALE_1KG) ose kalibroni me calibrateHX711() me peshë referuese."
+        },
+        {
+          "id": "hx711-blocking-multi-sample",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Në shpejtësinë standarde 10 Hz të HX711, çdo lexim i mesataruar bllokon ~100 ms (dhe telat e shkëputur presin deri 500 ms për kampion). Kontrolloni isHX711Ready() para getHX711Weight_g(1) për cikle jobllokuese."
+        },
+        {
+          "id": "hx711-z-mounting-spacers",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Montoni shufrën e aluminit me distancues në formë Z (njëri skaj në bazë, tjetri në pllakën e sipërme, shigjeta poshtë) që trari të përkulet lirshëm pa u fërkuar."
+        },
+        {
+          "id": "hx711-interrupt-guard",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Secili nga 25 impulset e orës çaktivizon shkurt ndërprerjet (~2 µs) që SCK të mos mbetet kurrë HIGH >60 µs (gjë që e fut HX711 në gjendje fikjeje)."
+        }
+      ]
+    }
+  }
+}

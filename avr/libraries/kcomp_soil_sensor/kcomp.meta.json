@@ -1,0 +1,249 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "soil_sensor",
+  "componentIds": ["soil-moisture"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 5
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "ao",
+      "requiredCapabilities": ["analog_in"],
+      "noteCode": "analog_input_pin"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "soil_sensor",
+    "pdfPath": "dist/docs/soil_sensor/soil_sensor.{locale}.pdf"
+  },
+  "functions": {
+    "initSoilSensor": {
+      "phase": "init",
+      "call": "initSoilSensor(SOIL_PIN)",
+      "blocking": false
+    },
+    "setSoilSensorCalibration": {
+      "phase": "config",
+      "call": "setSoilSensorCalibration(560, 220)",
+      "blocking": false
+    },
+    "getSoilSensorRaw": {
+      "phase": "read",
+      "call": "getSoilSensorRaw()",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "getSoilSensorMoisture": {
+      "phase": "read",
+      "call": "getSoilSensorMoisture()",
+      "blocking": true,
+      "maxBlockingMs": 10
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_soil_sensor.h>"],
+      "defines": ["#define SOIL_PIN A0"],
+      "globals": [],
+      "setup": [
+        "initSoilSensor(SOIL_PIN);",
+        "setSoilSensorCalibration(560, 220);"
+      ],
+      "loop": [
+        "uint16_t rawVal = getSoilSensorRaw();",
+        "uint8_t moisturePct = getSoilSensorMoisture();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Capacitive Soil Moisture Sensor (v1.2)",
+      "summary": "Noise-averaged analog driver with inverted-curve software calibration mapping raw ADC readings to 0..100% soil moisture.",
+      "cardinalityNote": "Stores the active analog pin and dry/wet calibration bounds in static module globals; supports one soil moisture probe per sketch.",
+      "loopHint": "No periodic update call is required; each read averages 5 ADC samples spaced 2 ms apart (~8 ms total).",
+      "apiDocs": {
+        "initSoilSensor": {
+          "desc": "Binds the capacitive soil moisture sensor to an analog input pin and configures it as INPUT.",
+          "params": {
+            "pin": "Analog input pin connected to the sensor's AOUT signal (e.g. A0 or A3)."
+          },
+          "returns": "None."
+        },
+        "setSoilSensorCalibration": {
+          "desc": "Sets the two-point raw ADC reference values corresponding to 0% (dry air) and 100% (submerged probe). Supports both inverted (dryRaw > wetRaw) and direct slopes.",
+          "params": {
+            "dryRaw": "Raw ADC value measured when the probe is clean and dry in air (default 800; typical v1.2 probe ~560).",
+            "wetRaw": "Raw ADC value measured when the sensing prongs are submerged in water (default 300; typical v1.2 probe ~220)."
+          },
+          "returns": "None."
+        },
+        "getSoilSensorRaw": {
+          "desc": "Takes 5 consecutive analog readings spaced 2 ms apart (~8 ms total) and returns their arithmetic mean to suppress electrical noise.",
+          "returns": "Averaged raw ADC value (0..1023 on 10-bit AVR), or 0 if initSoilSensor() was not called."
+        },
+        "getSoilSensorMoisture": {
+          "desc": "Reads the averaged raw ADC value and maps it linearly between dryRaw (0%) and wetRaw (100%), clamped to 0..100.",
+          "returns": "Calibrated soil moisture percentage (0..100%), or 0 if uninitialized or if dryRaw == wetRaw."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "soil-inverted-logic",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Capacitive v1.2 probes output HIGH voltage in dry air and LOW voltage in water. The driver handles this inverted slope automatically as long as dryRaw > wetRaw."
+        },
+        {
+          "id": "soil-calibration-tolerance",
+          "severity": "warning",
+          "category": "api",
+          "text": "Unit-to-unit manufacturing tolerances are wide (built-in defaults are dry=800, wet=300, whereas many v1.2 boards read ~560 dry and ~220 wet). Always measure your exact probe with getSoilSensorRaw() and pass those numbers to setSoilSensorCalibration()."
+        },
+        {
+          "id": "soil-do-not-submerge-electronics",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Only insert the lower coated sensing prongs up to the white line. Submerging the upper 555-timer electronics or connector shorts and corrodes the board."
+        },
+        {
+          "id": "soil-singleton-state",
+          "severity": "tip",
+          "category": "api",
+          "text": "Calling initSoilSensor() a second time replaces the stored static pin and shares one calibration pair; only one soil sensor instance is active per sketch."
+        }
+      ]
+    },
+    "de": {
+      "title": "Kapazitiver Bodenfeuchtesensor (v1.2)",
+      "summary": "Rauschgeglätteter Analogtreiber mit invertierter Software-Kalibrierung zur Umrechnung von ADC-Rohwerten in 0..100% Bodenfeuchte.",
+      "cardinalityNote": "Speichert den aktiven Analogpin sowie die Trocken-/Nass-Kalibrierwerte in statischen Modulvariablen; unterstützt eine Sonde pro Programm.",
+      "loopHint": "Kein periodischer Update-Aufruf nötig; jeder Lesevorgang mittelt 5 ADC-Messungen im 2-ms-Abstand (~8 ms gesamt).",
+      "apiDocs": {
+        "initSoilSensor": {
+          "desc": "Bindet den kapazitiven Bodenfeuchtesensor an einen analogen Eingangspin und konfiguriert ihn als INPUT.",
+          "params": {
+            "pin": "Analoger Eingangspin für das AOUT-Signal des Sensors (z. B. A0 oder A3)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setSoilSensorCalibration": {
+          "desc": "Legt die Zweipunkt-Rohwerte für 0% (trockene Luft) und 100% (im Wasser) fest. Unterstützt sowohl invertierte (dryRaw > wetRaw) als auch steigende Kennlinien.",
+          "params": {
+            "dryRaw": "Gemessener ADC-Rohwert in trockener Luft (Standard 800; typisch bei v1.2 ca. 560).",
+            "wetRaw": "Gemessener ADC-Rohwert im Wasserglas bis zur Markierung (Standard 300; typisch bei v1.2 ca. 220)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getSoilSensorRaw": {
+          "desc": "Erfasst 5 aufeinanderfolgende Analogmessungen mit je 2 ms Pause (~8 ms gesamt) und gibt den Mittelwert zur Rauschunterdrückung zurück.",
+          "returns": "Gemittelter ADC-Rohwert (0..1023 bei 10-Bit-AVR) oder 0 ohne vorheriges initSoilSensor()."
+        },
+        "getSoilSensorMoisture": {
+          "desc": "Liest den gemittelten Rohwert und bildet ihn linear zwischen dryRaw (0%) und wetRaw (100%) auf 0..100% ab.",
+          "returns": "Kalibrierte Bodenfeuchte in Prozent (0..100%) oder 0 bei fehlender Initialisierung bzw. dryRaw == wetRaw."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "soil-inverted-logic",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Kapazitive v1.2-Sensoren liefern in trockener Luft eine HOHE Spannung und im Wasser eine NIEDRIGE Spannung. Der Treiber kehrt diese Kennlinie automatisch um, solange dryRaw > wetRaw gilt."
+        },
+        {
+          "id": "soil-calibration-tolerance",
+          "severity": "warning",
+          "category": "api",
+          "text": "Die Bauteiltoleranzen sind groß (interne Standardwerte sind dry=800, wet=300, viele v1.2-Module liegen aber bei ~560 trocken und ~220 nass). Immer den eigenen Sensor mit getSoilSensorRaw() vermessen und in setSoilSensorCalibration() eintragen."
+        },
+        {
+          "id": "soil-do-not-submerge-electronics",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Nur die untere beschichtete Messfläche bis zur weißen Linie eintauchen. Wasser an der oberen 555-Timer-Elektronik oder am Stecker verursacht Kurzschlüsse und Korrosion."
+        },
+        {
+          "id": "soil-singleton-state",
+          "severity": "tip",
+          "category": "api",
+          "text": "Ein zweiter Aufruf von initSoilSensor() überschreibt den gespeicherten Pin und teilt das Kalibrierpaar; pro Programm ist nur ein Bodenfeuchtesensor aktiv."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Kapacitiv i Lagështisë së Tokës (v1.2)",
+      "summary": "Drejtues analog me mesatarim kundër zhurmës dhe kalibrim softuerik me kurbë të anasjelltë që kthen vlerat ADC në 0..100% lagështi toke.",
+      "cardinalityNote": "Ruan pinin aktiv analog dhe kufijtë e kalibrimit i thatë/i lagur në variabla statike të modulit; mbështet një sondë për program.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi; çdo lexim mesataron 5 mostra ADC me nga 2 ms interval (~8 ms gjithsej).",
+      "apiDocs": {
+        "initSoilSensor": {
+          "desc": "Lidh sensorin kapacitiv të lagështisë së tokës me një pin hyrës analog dhe e konfiguron si INPUT.",
+          "params": {
+            "pin": "Pini hyrës analog i lidhur me daljen AOUT të sensorit (p.sh. A0 ose A3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setSoilSensorCalibration": {
+          "desc": "Vendos dy vlerat referuese ADC për 0% (ajër i thatë) dhe 100% (i zhytur në ujë). Mbështet si kurbën e anasjelltë (dryRaw > wetRaw) ashtu edhe atë direkte.",
+          "params": {
+            "dryRaw": "Vlera ADC e matur kur sonda është e thatë në ajër (parazgjedhur 800; tipike v1.2 ~560).",
+            "wetRaw": "Vlera ADC e matur kur maja matëse është zhytur në ujë (parazgjedhur 300; tipike v1.2 ~220)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getSoilSensorRaw": {
+          "desc": "Merr 5 lexime analoge radhazi me 2 ms distancë (~8 ms gjithsej) dhe kthen mesataren aritmetike për të ulur zhurmën elektrike.",
+          "returns": "Vlera mesatare ADC (0..1023 në AVR 10-bitësh), ose 0 nëse initSoilSensor() nuk është thirrur."
+        },
+        "getSoilSensorMoisture": {
+          "desc": "Lexon vlerën mesatare ADC dhe e harton linearisht midis dryRaw (0%) dhe wetRaw (100%), e kufizuar në 0..100.",
+          "returns": "Përqindja e kalibruar e lagështisë së tokës (0..100%), ose 0 nëse nuk është inicializuar ose dryRaw == wetRaw."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "soil-inverted-logic",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Sondat kapacitive v1.2 japin tension të LARTË në ajër të thatë dhe tension të ULËT në ujë. Drejtuesi e trajton automatikisht këtë logjikë të anasjelltë për sa kohë dryRaw > wetRaw."
+        },
+        {
+          "id": "soil-calibration-tolerance",
+          "severity": "warning",
+          "category": "api",
+          "text": "Tolerancat e prodhimit ndryshojnë shumë (parazgjedhjet janë dry=800, wet=300, por shumë pllaka v1.2 lexojnë ~560 thatë dhe ~220 lagur). Matni gjithmonë sondën tuaj me getSoilSensorRaw() dhe vendosni vlerat te setSoilSensorCalibration()."
+        },
+        {
+          "id": "soil-do-not-submerge-electronics",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Futni në tokë ose ujë vetëm pjesën e poshtme të veshur deri te vija e bardhë. Zhytja e elektronikës së sipërme (tajmeri 555) ose lidhësit shkakton qark të shkurtër dhe korrozion."
+        },
+        {
+          "id": "soil-singleton-state",
+          "severity": "tip",
+          "category": "api",
+          "text": "Një thirrje e dytë e initSoilSensor() zëvendëson pinin statik të ruajtur dhe ndan të njëjtin çift kalibrimi; vetëm një sensor toke mund të jetë aktiv për program."
+        }
+      ]
+    }
+  }
+}

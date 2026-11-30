@@ -1,0 +1,947 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "oled",
+  "componentIds": ["onboard_oled"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_framebuffer_1024b"
+  },
+  "sramBytes": {
+    "default": 1030
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    },
+    "exclusiveGroups": ["kcomp-oled-driver"]
+  },
+  "conflictsWith": ["oled_paged"],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "oled",
+    "pdfPath": "dist/docs/oled/oled.{locale}.pdf"
+  },
+  "functions": {
+    "initDisplay": {
+      "phase": "init",
+      "call": "initDisplay(OLED_I2C_ADDRESS)",
+      "blocking": true,
+      "maxBlockingMs": 230
+    },
+    "clearDisplay": {
+      "phase": "act",
+      "call": "clearDisplay()",
+      "blocking": false
+    },
+    "updateDisplay": {
+      "phase": "act",
+      "call": "updateDisplay()",
+      "blocking": true,
+      "maxBlockingMs": 30
+    },
+    "getDisplayRotation": {
+      "phase": "read",
+      "call": "getDisplayRotation()",
+      "blocking": false
+    },
+    "setDisplayRotation": {
+      "phase": "config",
+      "call": "setDisplayRotation(OLED_ROTATION_0)",
+      "blocking": false
+    },
+    "invertDisplay": {
+      "phase": "config",
+      "call": "invertDisplay(false)",
+      "blocking": false
+    },
+    "dimDisplay": {
+      "phase": "config",
+      "call": "dimDisplay(false)",
+      "blocking": false
+    },
+    "drawPixel": {
+      "phase": "act",
+      "call": "drawPixel(x, y, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "getPixel": {
+      "phase": "read",
+      "call": "getPixel(x, y)",
+      "blocking": false
+    },
+    "drawLine": {
+      "phase": "act",
+      "call": "drawLine(x0, y0, x1, y1, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawFastVLine": {
+      "phase": "act",
+      "call": "drawFastVLine(x, y, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawFastHLine": {
+      "phase": "act",
+      "call": "drawFastHLine(x, y, w, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawRect": {
+      "phase": "act",
+      "call": "drawRect(x, y, w, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "fillRect": {
+      "phase": "act",
+      "call": "fillRect(x, y, w, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawCircle": {
+      "phase": "act",
+      "call": "drawCircle(64, 32, 16, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "fillCircle": {
+      "phase": "act",
+      "call": "fillCircle(64, 32, 16, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawTriangle": {
+      "phase": "act",
+      "call": "drawTriangle(x0, y0, x1, y1, x2, y2, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "fillTriangle": {
+      "phase": "act",
+      "call": "fillTriangle(x0, y0, x1, y1, x2, y2, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "setCursor": {
+      "phase": "config",
+      "call": "setCursor(0, 0)",
+      "blocking": false
+    },
+    "printText": {
+      "phase": "act",
+      "call": "printText(\"HELLO\", OLED_COLOR_WHITE, OLED_TEXT_NORMAL)",
+      "blocking": false
+    },
+    "printChar": {
+      "phase": "act",
+      "call": "printChar('A', OLED_COLOR_WHITE, OLED_TEXT_NORMAL)",
+      "blocking": false
+    },
+    "drawBitmap": {
+      "phase": "act",
+      "call": "drawBitmap(0, 0, bitmap, w, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "startScrollRight": {
+      "phase": "act",
+      "call": "startScrollRight(0, 7)",
+      "blocking": false
+    },
+    "startScrollLeft": {
+      "phase": "act",
+      "call": "startScrollLeft(0, 7)",
+      "blocking": false
+    },
+    "stopScroll": {
+      "phase": "act",
+      "call": "stopScroll()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_oled.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initDisplay()) {",
+        "  Serial.println(\"OLED not found!\");",
+        "}"
+      ],
+      "loop": [
+        "clearDisplay();",
+        "setCursor(OLED_ALIGN_CENTER_X(11, 1), 5);",
+        "printText(\"HELLO WORLD\", OLED_COLOR_WHITE, OLED_TEXT_NORMAL);",
+        "updateDisplay();",
+        "delay(100);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "0.96\" SSD1306 OLED Display (Full Framebuffer)",
+      "summary": "Zero-heap 128x64 monochrome I2C OLED graphics, text, PROGMEM bitmap, and hardware scroll driver using a full 1024-byte shadow framebuffer.",
+      "cardinalityNote": "Allocates one static 1024-byte shadow framebuffer and shares global C symbol names with kcomp_oled_paged; supports one display instance.",
+      "loopHint": "Draw into the shadow buffer after clearDisplay(), then call updateDisplay() once per frame to push pixels over I2C.",
+      "apiDocs": {
+        "initDisplay": {
+          "desc": "Starts I2C, verifies display presence, initializes the SSD1306 charge pump, clears the 1024-byte buffer, and flushes an empty frame.",
+          "params": {
+            "address": "7-bit I2C address (default OLED_I2C_ADDRESS = 0x3C, alternative 0x3D)."
+          },
+          "returns": "true if the OLED responded on I2C; false if missing."
+        },
+        "clearDisplay": {
+          "desc": "Sets all 1024 bytes of the in-RAM shadow framebuffer to black (0) without touching the physical screen yet.",
+          "returns": "None."
+        },
+        "updateDisplay": {
+          "desc": "Streams the entire 1024-byte shadow framebuffer to the SSD1306 over I2C in 16-byte chunks.",
+          "returns": "None."
+        },
+        "getDisplayRotation": {
+          "desc": "Returns the active screen orientation setting.",
+          "returns": "Current rotation constant (0..3: OLED_ROTATION_0/90/180/270)."
+        },
+        "setDisplayRotation": {
+          "desc": "Sets the logical coordinate rotation (masked to 0..3) applied by drawing functions.",
+          "params": {
+            "rotation": "Rotation preset: OLED_ROTATION_0, OLED_ROTATION_90, OLED_ROTATION_180, or OLED_ROTATION_270."
+          },
+          "returns": "None."
+        },
+        "invertDisplay": {
+          "desc": "Sends the SSD1306 hardware invert command to instantly swap lit and dark pixels without modifying the buffer.",
+          "params": {
+            "invert": "true for inverted white background; false for normal black background."
+          },
+          "returns": "None."
+        },
+        "dimDisplay": {
+          "desc": "Adjusts SSD1306 hardware contrast to dim the panel and lower power consumption.",
+          "params": {
+            "dim": "true for minimum contrast (dimmed); false for full brightness (0xCF)."
+          },
+          "returns": "None."
+        },
+        "drawPixel": {
+          "desc": "Sets, clears, or toggles a single pixel in the shadow framebuffer with bounds clipping and rotation.",
+          "params": {
+            "x": "Horizontal coordinate (0..CURRENT_WIDTH-1).",
+            "y": "Vertical coordinate (0..CURRENT_HEIGHT-1).",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "getPixel": {
+          "desc": "Reads the current pixel state from the 1024-byte shadow framebuffer (only available in full-buffer kcomp_oled).",
+          "params": {
+            "x": "Horizontal coordinate (0..CURRENT_WIDTH-1).",
+            "y": "Vertical coordinate (0..CURRENT_HEIGHT-1)."
+          },
+          "returns": "true if the pixel is lit (ON); false if dark or out of bounds."
+        },
+        "drawLine": {
+          "desc": "Draws a straight line between two coordinates using Bresenham's integer algorithm.",
+          "params": {
+            "x0": "Start X coordinate.",
+            "y0": "Start Y coordinate.",
+            "x1": "End X coordinate.",
+            "y1": "End Y coordinate.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawFastVLine": {
+          "desc": "Draws a vertical line downward from (x, y) with height h pixels.",
+          "params": {
+            "x": "Column coordinate.",
+            "y": "Top starting Y coordinate.",
+            "h": "Line height in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawFastHLine": {
+          "desc": "Draws a horizontal line rightward from (x, y) with width w pixels.",
+          "params": {
+            "x": "Left starting X coordinate.",
+            "y": "Row coordinate.",
+            "w": "Line width in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawRect": {
+          "desc": "Draws a hollow rectangle outline.",
+          "params": {
+            "x": "Top-left X coordinate.",
+            "y": "Top-left Y coordinate.",
+            "w": "Rectangle width in pixels.",
+            "h": "Rectangle height in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "fillRect": {
+          "desc": "Draws a solid filled rectangle.",
+          "params": {
+            "x": "Top-left X coordinate.",
+            "y": "Top-left Y coordinate.",
+            "w": "Rectangle width in pixels.",
+            "h": "Rectangle height in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawCircle": {
+          "desc": "Draws a hollow circle outline centered at (x0, y0).",
+          "params": {
+            "x0": "Center X coordinate.",
+            "y0": "Center Y coordinate.",
+            "r": "Radius in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "fillCircle": {
+          "desc": "Draws a solid filled circle centered at (x0, y0).",
+          "params": {
+            "x0": "Center X coordinate.",
+            "y0": "Center Y coordinate.",
+            "r": "Radius in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawTriangle": {
+          "desc": "Draws a hollow triangle outline connecting three vertices.",
+          "params": {
+            "x0": "First vertex X.",
+            "y0": "First vertex Y.",
+            "x1": "Second vertex X.",
+            "y1": "Second vertex Y.",
+            "x2": "Third vertex X.",
+            "y2": "Third vertex Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "fillTriangle": {
+          "desc": "Draws a solid filled triangle using scanline rasterization.",
+          "params": {
+            "x0": "First vertex X.",
+            "y0": "First vertex Y.",
+            "x1": "Second vertex X.",
+            "y1": "Second vertex Y.",
+            "x2": "Third vertex X.",
+            "y2": "Third vertex Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "setCursor": {
+          "desc": "Sets the top-left pixel origin for subsequent printChar() and printText() calls.",
+          "params": {
+            "x": "Horizontal starting pixel.",
+            "y": "Vertical starting pixel."
+          },
+          "returns": "None."
+        },
+        "printText": {
+          "desc": "Renders a null-terminated ASCII string from the 5x7 PROGMEM font with automatic line wrapping and newline handling.",
+          "params": {
+            "text": "Null-terminated C string to render.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT.",
+            "size": "Integer font scale factor (OLED_TEXT_NORMAL = 1, OLED_TEXT_LARGE = 2, OLED_TEXT_HUGE = 3)."
+          },
+          "returns": "None."
+        },
+        "printChar": {
+          "desc": "Renders a single ASCII character at the current cursor and advances cursorX by 6 * size pixels.",
+          "params": {
+            "c": "ASCII character to draw (out-of-range bytes render as '?').",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT.",
+            "size": "Integer font scale factor (1, 2, 3...)."
+          },
+          "returns": "None."
+        },
+        "drawBitmap": {
+          "desc": "Draws a 1-bit monochrome bitmap stored in PROGMEM (MSB-first rows).",
+          "params": {
+            "x": "Top-left X coordinate.",
+            "y": "Top-left Y coordinate.",
+            "bitmap": "Pointer to a PROGMEM byte array.",
+            "w": "Bitmap width in pixels.",
+            "h": "Bitmap height in pixels.",
+            "color": "Color used for set (1) bitmap pixels."
+          },
+          "returns": "None."
+        },
+        "startScrollRight": {
+          "desc": "Starts continuous SSD1306 hardware scrolling to the right across the specified 8-pixel pages.",
+          "params": {
+            "startPage": "First page band (0..7).",
+            "endPage": "Last page band (0..7)."
+          },
+          "returns": "None."
+        },
+        "startScrollLeft": {
+          "desc": "Starts continuous SSD1306 hardware scrolling to the left across the specified 8-pixel pages.",
+          "params": {
+            "startPage": "First page band (0..7).",
+            "endPage": "Last page band (0..7)."
+          },
+          "returns": "None."
+        },
+        "stopScroll": {
+          "desc": "Stops any active SSD1306 hardware scrolling effect.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-missing-update-display",
+          "severity": "critical",
+          "category": "api",
+          "text": "All draw and print calls only modify the in-RAM shadow buffer. Nothing appears on the physical screen until you call updateDisplay()."
+        },
+        {
+          "id": "oled-1024b-sram-ceiling",
+          "severity": "critical",
+          "category": "memory",
+          "text": "The 1024-byte framebuffer consumes 50% of an ATmega328P's 2048 bytes of SRAM. If your project resets randomly or runs out of RAM, switch to kcomp_oled_paged.h (128 bytes, saving 896 bytes)."
+        },
+        {
+          "id": "oled-exclusive-with-paged",
+          "severity": "critical",
+          "category": "api",
+          "text": "Never include both kcomp_oled.h and kcomp_oled_paged.h in the same sketch — they define identical global function names and fail to link."
+        },
+        {
+          "id": "oled-i2c-update-time",
+          "severity": "tip",
+          "category": "timing",
+          "text": "updateDisplay() transfers 1024 bytes over I2C (~25–30 ms at 100 kHz). Avoid calling it unnecessarily inside tight loops when paired with fast button gestures."
+        }
+      ]
+    },
+    "de": {
+      "title": "0,96\" SSD1306 OLED-Display (Vollbild-Framebuffer)",
+      "summary": "Heap-freier 128x64-Monochrom-I2C-OLED-Treiber für Grafik, Text, PROGMEM-Bitmaps und Hardware-Scrolling mit vollem 1024-Byte-Schattenpuffer.",
+      "cardinalityNote": "Belegt einen statischen 1024-Byte-Schattenpuffer und teilt globale C-Funktionsnamen mit kcomp_oled_paged; unterstützt eine Display-Instanz.",
+      "loopHint": "Nach clearDisplay() in den Schattenpuffer zeichnen und einmal pro Frame updateDisplay() aufrufen, um das Bild per I2C zu übertragen.",
+      "apiDocs": {
+        "initDisplay": {
+          "desc": "Startet I2C, prüft die Display-Erreichbarkeit, initialisiert die SSD1306-Ladungspumpe, löscht den 1024-Byte-Puffer und sendet ein leeres Bild.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard OLED_I2C_ADDRESS = 0x3C, alternativ 0x3D)."
+          },
+          "returns": "true, wenn das OLED über I2C antwortet; sonst false."
+        },
+        "clearDisplay": {
+          "desc": "Setzt alle 1024 Bytes des RAM-Schattenpuffers auf Schwarz (0), ohne das physische Display sofort zu ändern.",
+          "returns": "Kein Rückgabewert."
+        },
+        "updateDisplay": {
+          "desc": "Überträgt den kompletten 1024-Byte-Schattenpuffer in 16-Byte-Blöcken per I2C an den SSD1306.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getDisplayRotation": {
+          "desc": "Liefert die aktuell eingestellte Bildschirmausrichtung.",
+          "returns": "Aktuelle Rotationskonstante (0..3: OLED_ROTATION_0/90/180/270)."
+        },
+        "setDisplayRotation": {
+          "desc": "Stellt die logische Koordinatendrehung (0..3) für alle Zeichenfunktionen ein.",
+          "params": {
+            "rotation": "Rotationsmodus: OLED_ROTATION_0, OLED_ROTATION_90, OLED_ROTATION_180 oder OLED_ROTATION_270."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "invertDisplay": {
+          "desc": "Sendet den SSD1306-Hardwarebefehl zum sofortigen Vertauschen von Hell und Dunkel ohne Änderung des Puffers.",
+          "params": {
+            "invert": "true für invertierten hellen Hintergrund; false für normalen schwarzen Hintergrund."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "dimDisplay": {
+          "desc": "Regelt den Hardware-Kontrast des SSD1306 herunter, um das Display zu dimmen und Strom zu sparen.",
+          "params": {
+            "dim": "true für gedimmte Darstellung; false für volle Helligkeit (0xCF)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawPixel": {
+          "desc": "Setzt, löscht oder invertiert ein einzelnes Pixel im Schattenpuffer inklusive Bereichsprüfung und Drehung.",
+          "params": {
+            "x": "Horizontale Koordinate (0..CURRENT_WIDTH-1).",
+            "y": "Vertikale Koordinate (0..CURRENT_HEIGHT-1).",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getPixel": {
+          "desc": "Liest den aktuellen Pixelzustand aus dem 1024-Byte-Schattenpuffer (nur in Vollpuffer-kcomp_oled verfügbar).",
+          "params": {
+            "x": "Horizontale Koordinate (0..CURRENT_WIDTH-1).",
+            "y": "Vertikale Koordinate (0..CURRENT_HEIGHT-1)."
+          },
+          "returns": "true, wenn das Pixel aktiv (AN) ist; false wenn dunkel oder außerhalb."
+        },
+        "drawLine": {
+          "desc": "Zeichnet eine gerade Linie zwischen zwei Punkten nach dem Bresenham-Algorithmus.",
+          "params": {
+            "x0": "Start-X-Koordinate.",
+            "y0": "Start-Y-Koordinate.",
+            "x1": "Ziel-X-Koordinate.",
+            "y1": "Ziel-Y-Koordinate.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawFastVLine": {
+          "desc": "Zeichnet eine schnelle vertikale Linie ab (x, y) mit Höhe h.",
+          "params": {
+            "x": "Spaltenkoordinate.",
+            "y": "Obere Start-Y-Koordinate.",
+            "h": "Linienhöhe in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawFastHLine": {
+          "desc": "Zeichnet eine schnelle horizontale Linie ab (x, y) mit Breite w.",
+          "params": {
+            "x": "Linke Start-X-Koordinate.",
+            "y": "Zeilenkoordinate.",
+            "w": "Linienbreite in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawRect": {
+          "desc": "Zeichnet den Rahmen eines leeren Rechtecks.",
+          "params": {
+            "x": "Linke obere X-Koordinate.",
+            "y": "Linke obere Y-Koordinate.",
+            "w": "Breite in Pixeln.",
+            "h": "Höhe in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fillRect": {
+          "desc": "Zeichnet ein ausgefülltes Rechteck.",
+          "params": {
+            "x": "Linke obere X-Koordinate.",
+            "y": "Linke obere Y-Koordinate.",
+            "w": "Breite in Pixeln.",
+            "h": "Höhe in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawCircle": {
+          "desc": "Zeichnet eine Kreislinie um den Mittelpunkt (x0, y0).",
+          "params": {
+            "x0": "Mittelpunkt X.",
+            "y0": "Mittelpunkt Y.",
+            "r": "Radius in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fillCircle": {
+          "desc": "Zeichnet einen ausgefüllten Kreis um den Mittelpunkt (x0, y0).",
+          "params": {
+            "x0": "Mittelpunkt X.",
+            "y0": "Mittelpunkt Y.",
+            "r": "Radius in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawTriangle": {
+          "desc": "Zeichnet den Umriss eines Dreiecks durch drei Eckpunkte.",
+          "params": {
+            "x0": "Erster Punkt X.",
+            "y0": "Erster Punkt Y.",
+            "x1": "Zweiter Punkt X.",
+            "y1": "Zweiter Punkt Y.",
+            "x2": "Dritter Punkt X.",
+            "y2": "Dritter Punkt Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fillTriangle": {
+          "desc": "Zeichnet ein ausgefülltes Dreieck per Scanline-Verfahren.",
+          "params": {
+            "x0": "Erster Punkt X.",
+            "y0": "Erster Punkt Y.",
+            "x1": "Zweiter Punkt X.",
+            "y1": "Zweiter Punkt Y.",
+            "x2": "Dritter Punkt X.",
+            "y2": "Dritter Punkt Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setCursor": {
+          "desc": "Setzt die linke obere Startkoordinate für folgende printChar()- und printText()-Aufrufe.",
+          "params": {
+            "x": "Horizontale Startposition.",
+            "y": "Vertikale Startposition."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "printText": {
+          "desc": "Gibt eine nullterminierte ASCII-Zeichenkette aus dem 5x7-PROGMEM-Font mit automatischem Zeilenumbruch aus.",
+          "params": {
+            "text": "Nullterminierte C-Zeichenkette.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT.",
+            "size": "Ganzzahliger Skalierungsfaktor (OLED_TEXT_NORMAL = 1, OLED_TEXT_LARGE = 2, OLED_TEXT_HUGE = 3)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "printChar": {
+          "desc": "Zeichnet ein einzelnes ASCII-Zeichen an der Cursorposition und rückt cursorX um 6 * size weiter.",
+          "params": {
+            "c": "Auszugebendes ASCII-Zeichen (ungültige Codes erscheinen als '?').",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT.",
+            "size": "Ganzzahliger Skalierungsfaktor (1, 2, 3...)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawBitmap": {
+          "desc": "Zeichnet eine 1-Bit-Monochrom-Bitmap aus dem PROGMEM (MSB-first zeilenweise).",
+          "params": {
+            "x": "Linke obere X-Koordinate.",
+            "y": "Linke obere Y-Koordinate.",
+            "bitmap": "Zeiger auf ein PROGMEM-Byte-Array.",
+            "w": "Grafikbreite in Pixeln.",
+            "h": "Grafikhöhe in Pixeln.",
+            "color": "Farbe für gesetzte (1) Bitmap-Pixel."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "startScrollRight": {
+          "desc": "Startet fortlaufendes Hardware-Scrolling nach rechts für die angegebenen 8-Pixel-Pages.",
+          "params": {
+            "startPage": "Erste Page (0..7).",
+            "endPage": "Letzte Page (0..7)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "startScrollLeft": {
+          "desc": "Startet fortlaufendes Hardware-Scrolling nach links für die angegebenen 8-Pixel-Pages.",
+          "params": {
+            "startPage": "Erste Page (0..7).",
+            "endPage": "Letzte Page (0..7)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopScroll": {
+          "desc": "Stoppt ein aktives Hardware-Scrolling des SSD1306.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-missing-update-display",
+          "severity": "critical",
+          "category": "api",
+          "text": "Alle Zeichen- und Textfunktionen schreiben nur in den RAM-Schattenpuffer. Auf dem echten Display erscheint erst etwas nach dem Aufruf von updateDisplay()."
+        },
+        {
+          "id": "oled-1024b-sram-ceiling",
+          "severity": "critical",
+          "category": "memory",
+          "text": "Der 1024-Byte-Framebuffer belegt 50 % des 2048-Byte-SRAMs auf dem ATmega328P. Bei zufälligen Resets oder RAM-Knappheit auf kcomp_oled_paged.h wechseln (128 Byte, spart 896 Byte)."
+        },
+        {
+          "id": "oled-exclusive-with-paged",
+          "severity": "critical",
+          "category": "api",
+          "text": "Niemals kcomp_oled.h und kcomp_oled_paged.h gleichzeitig einbinden — beide definieren identische globale Funktionsnamen und führen zu Linker-Fehlern."
+        },
+        {
+          "id": "oled-i2c-update-time",
+          "severity": "tip",
+          "category": "timing",
+          "text": "updateDisplay() überträgt 1024 Byte über I2C (~25–30 ms bei 100 kHz). Bei schnellen Tastergesten das Display nicht unnötig in jedem Schleifendurchlauf neu schreiben."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Ekran OLED 0.96\" SSD1306 (Framebuffer i Plotë)",
+      "summary": "Drejtues pa alokim dinamik për ekranin OLED I2C 128x64 me grafikë, tekst, bitmap PROGMEM dhe lëvizje harduerike duke përdorur bufer të plotë 1024-bajtësh.",
+      "cardinalityNote": "Alokon një bufer statik 1024-bajtësh dhe ndan emra globalë C me kcomp_oled_paged; mbështet një instancë ekrani.",
+      "loopHint": "Vizatoni në buferin e hijes pas clearDisplay(), pastaj thirrni updateDisplay() një herë për kuadër për ta dërguar pamjen nëpërmjet I2C.",
+      "apiDocs": {
+        "initDisplay": {
+          "desc": "Nis I2C, verifikon praninë e ekranit, inicializon pompën e ngarkesës SSD1306, pastron buferin 1024-bajtësh dhe dërgon një kuadër bosh.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhja OLED_I2C_ADDRESS = 0x3C, alternative 0x3D)."
+          },
+          "returns": "true nëse OLED përgjigjet në I2C; përndryshe false."
+        },
+        "clearDisplay": {
+          "desc": "Vendos të gjitha 1024 bajtet e buferit në RAM në të zezë (0) pa prekur ende ekranin fizik.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "updateDisplay": {
+          "desc": "Dërgon të gjithë buferin 1024-bajtësh te SSD1306 nëpërmjet I2C në blloqe 16-bajtëshe.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getDisplayRotation": {
+          "desc": "Kthen orientimin aktiv të ekranit.",
+          "returns": "Konstantja aktuale e rrotullimit (0..3: OLED_ROTATION_0/90/180/270)."
+        },
+        "setDisplayRotation": {
+          "desc": "Vendos rrotullimin logjik të koordinatave (0..3) për funksionet e vizatimit.",
+          "params": {
+            "rotation": "Rrotullimi: OLED_ROTATION_0, OLED_ROTATION_90, OLED_ROTATION_180 ose OLED_ROTATION_270."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "invertDisplay": {
+          "desc": "Dërgon komandën harduerike SSD1306 për të shkëmbyer menjëherë pikselët e ndezur dhe të fikur pa ndryshuar buferin.",
+          "params": {
+            "invert": "true për sfond të bardhë të përmbysur; false për sfond normal të zi."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "dimDisplay": {
+          "desc": "Ul kontrastin harduerik të SSD1306 për ta zbehur ekranin dhe për të kursyer energji.",
+          "params": {
+            "dim": "true për ndriçim të ulët; false për ndriçim të plotë (0xCF)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawPixel": {
+          "desc": "Ndez, fik ose përmbys një piksel të vetëm në bufer me kontroll kufijsh dhe rrotullim.",
+          "params": {
+            "x": "Koordinata horizontale (0..CURRENT_WIDTH-1).",
+            "y": "Koordinata vertikale (0..CURRENT_HEIGHT-1).",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getPixel": {
+          "desc": "Lexon gjendjen aktuale të pikselit nga buferi 1024-bajtësh (vetëm në kcomp_oled).",
+          "params": {
+            "x": "Koordinata horizontale (0..CURRENT_WIDTH-1).",
+            "y": "Koordinata vertikale (0..CURRENT_HEIGHT-1)."
+          },
+          "returns": "true nëse pikseli është i ndezur; false nëse është i fikur ose jashtë kufijve."
+        },
+        "drawLine": {
+          "desc": "Vizaton një vijë të drejtë midis dy koordinatave me algoritmin Bresenham.",
+          "params": {
+            "x0": "Koordinata fillestare X.",
+            "y0": "Koordinata fillestare Y.",
+            "x1": "Koordinata përfundimtare X.",
+            "y1": "Koordinata përfundimtare Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawFastVLine": {
+          "desc": "Vizaton një vijë vertikale nga (x, y) me lartësi h pikselë.",
+          "params": {
+            "x": "Koordinata e kolonës.",
+            "y": "Koordinata fillestare e sipërme Y.",
+            "h": "Lartësia e vijës në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawFastHLine": {
+          "desc": "Vizaton një vijë horizontale nga (x, y) me gjerësi w pikselë.",
+          "params": {
+            "x": "Koordinata fillestare e majtë X.",
+            "y": "Koordinata e rreshtit.",
+            "w": "Gjerësia e vijës në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawRect": {
+          "desc": "Vizaton kornizën e një drejtkëndëshi bosh.",
+          "params": {
+            "x": "Koordinata X e këndit lart-majtas.",
+            "y": "Koordinata Y e këndit lart-majtas.",
+            "w": "Gjerësia në pikselë.",
+            "h": "Lartësia në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fillRect": {
+          "desc": "Vizaton një drejtkëndësh të mbushur.",
+          "params": {
+            "x": "Koordinata X e këndit lart-majtas.",
+            "y": "Koordinata Y e këndit lart-majtas.",
+            "w": "Gjerësia në pikselë.",
+            "h": "Lartësia në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawCircle": {
+          "desc": "Vizaton rrethin bosh me qendër në (x0, y0).",
+          "params": {
+            "x0": "Qendra X.",
+            "y0": "Qendra Y.",
+            "r": "Rrezja në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fillCircle": {
+          "desc": "Vizaton një rreth të mbushur me qendër në (x0, y0).",
+          "params": {
+            "x0": "Qendra X.",
+            "y0": "Qendra Y.",
+            "r": "Rrezja në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawTriangle": {
+          "desc": "Vizaton konturin e një trekëndëshi që lidh tri kulme.",
+          "params": {
+            "x0": "Pika e parë X.",
+            "y0": "Pika e parë Y.",
+            "x1": "Pika e dytë X.",
+            "y1": "Pika e dytë Y.",
+            "x2": "Pika e tretë X.",
+            "y2": "Pika e tretë Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fillTriangle": {
+          "desc": "Vizaton një trekëndësh të mbushur me rasterizim rresht pas rreshti.",
+          "params": {
+            "x0": "Pika e parë X.",
+            "y0": "Pika e parë Y.",
+            "x1": "Pika e dytë X.",
+            "y1": "Pika e dytë Y.",
+            "x2": "Pika e tretë X.",
+            "y2": "Pika e tretë Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setCursor": {
+          "desc": "Vendos pikën fillestare lart-majtas për thirrjet pasuese printChar() dhe printText().",
+          "params": {
+            "x": "Pozicioni horizontal fillestar.",
+            "y": "Pozicioni vertikal fillestar."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "printText": {
+          "desc": "Shkruan një varg ASCII nga fonti 5x7 në PROGMEM me thyerje automatike rreshti dhe mbështetje për '\\n'.",
+          "params": {
+            "text": "Vargu C i mbyllur me null.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT.",
+            "size": "Shkallëzimi i tekstit (OLED_TEXT_NORMAL = 1, OLED_TEXT_LARGE = 2, OLED_TEXT_HUGE = 3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "printChar": {
+          "desc": "Vizaton një karakter të vetëm ASCII në pozicionin e kursorit dhe lëviz cursorX me 6 * size pikselë.",
+          "params": {
+            "c": "Karakteri ASCII për t'u shfaqur (kodet jashtë kufijve shfaqen si '?').",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT.",
+            "size": "Faktori i shkallëzimit (1, 2, 3...)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawBitmap": {
+          "desc": "Vizaton një imazh monokrom 1-bit të ruajtur në PROGMEM (rreshta MSB-first).",
+          "params": {
+            "x": "Koordinata X lart-majtas.",
+            "y": "Koordinata Y lart-majtas.",
+            "bitmap": "Tregues drejt vargut të bajteve në PROGMEM.",
+            "w": "Gjerësia e grafikës në pikselë.",
+            "h": "Lartësia e grafikës në pikselë.",
+            "color": "Ngjyra për pikselët e ndezur (1)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "startScrollRight": {
+          "desc": "Nis lëvizjen e vazhdueshme harduerike djathtas për faqet 8-pikselëshe të zgjedhura.",
+          "params": {
+            "startPage": "Faqja e parë (0..7).",
+            "endPage": "Faqja e fundit (0..7)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "startScrollLeft": {
+          "desc": "Nis lëvizjen e vazhdueshme harduerike majtas për faqet 8-pikselëshe të zgjedhura.",
+          "params": {
+            "startPage": "Faqja e parë (0..7).",
+            "endPage": "Faqja e fundit (0..7)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopScroll": {
+          "desc": "Ndalon çdo lëvizje harduerike aktive të ekranit SSD1306.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-missing-update-display",
+          "severity": "critical",
+          "category": "api",
+          "text": "Të gjitha funksionet e vizatimit shkruajnë vetëm në buferin e hijes në RAM. Asgjë nuk shfaqet në ekranin fizik derisa të thirrni updateDisplay()."
+        },
+        {
+          "id": "oled-1024b-sram-ceiling",
+          "severity": "critical",
+          "category": "memory",
+          "text": "Buferi 1024-bajtësh konsumon 50% të SRAM-it 2048-bajtësh në ATmega328P. Nëse programi riniset rastësisht ose mbaron RAM-i, kaloni te kcomp_oled_paged.h (128 bajt, kursen 896 bajt)."
+        },
+        {
+          "id": "oled-exclusive-with-paged",
+          "severity": "critical",
+          "category": "api",
+          "text": "Mos përfshini kurrë kcomp_oled.h dhe kcomp_oled_paged.h së bashku — të dyja përcaktojnë emra identikë globalë dhe dështojnë në lidhje (linker)."
+        },
+        {
+          "id": "oled-i2c-update-time",
+          "severity": "tip",
+          "category": "timing",
+          "text": "updateDisplay() transferon 1024 bajt nëpërmjet I2C (~25–30 ms në 100 kHz). Shmangni thirrjen e panevojshme në çdo cikël kur kombinohet me gjeste të shpejta butonash."
+        }
+      ]
+    }
+  }
+}

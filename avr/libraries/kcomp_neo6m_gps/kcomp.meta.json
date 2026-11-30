@@ -1,0 +1,426 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "neo6m_gps",
+  "componentIds": ["neo6m-gps"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_uart_and_nmea_buffer"
+  },
+  "sramBytes": {
+    "default": 242
+  },
+  "mcuResources": {
+    "uarts": 1,
+    "interrupts": ["PCINT"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "rx",
+      "requiredCapabilities": ["digital_in"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_rx_to_gps_tx"
+    },
+    {
+      "pinId": "tx",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_tx_to_gps_rx"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateGPS()",
+    "maxPeriodMs": 50,
+    "minCallHz": 20,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "neo6m_gps",
+    "pdfPath": "dist/docs/neo6m_gps/neo6m_gps.{locale}.pdf"
+  },
+  "functions": {
+    "initGPS": {
+      "phase": "init",
+      "call": "initGPS(GPS_RX_PIN, GPS_TX_PIN, 9600)",
+      "blocking": true,
+      "maxBlockingMs": 2500
+    },
+    "updateGPS": {
+      "phase": "update",
+      "call": "updateGPS()",
+      "blocking": false
+    },
+    "getGPSData": {
+      "phase": "read",
+      "call": "getGPSData()",
+      "blocking": false
+    },
+    "setGPSTimezoneOffset": {
+      "phase": "config",
+      "call": "setGPSTimezoneOffset(1)",
+      "blocking": false
+    },
+    "setGPSDST": {
+      "phase": "config",
+      "call": "setGPSDST(false)",
+      "blocking": false
+    },
+    "setGPSAutoTimezone": {
+      "phase": "config",
+      "call": "setGPSAutoTimezone(true)",
+      "blocking": false
+    },
+    "getGPSDistanceMeters": {
+      "phase": "read",
+      "call": "getGPSDistanceMeters(gps.latitude, gps.longitude, destLat, destLon)",
+      "blocking": false
+    },
+    "getGPSCourseDeg": {
+      "phase": "read",
+      "call": "getGPSCourseDeg(gps.latitude, gps.longitude, destLat, destLon)",
+      "blocking": false
+    },
+    "getGPSCardinal": {
+      "phase": "read",
+      "call": "getGPSCardinal(gps.courseDeg)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_neo6m_gps.h>"],
+      "defines": [
+        "#define GPS_RX_PIN 6",
+        "#define GPS_TX_PIN 7"
+      ],
+      "globals": [],
+      "setup": [
+        "if (!initGPS(GPS_RX_PIN, GPS_TX_PIN, 9600)) {",
+        "  Serial.println(\"GPS Error: Check wiring!\");",
+        "}",
+        "setGPSTimezoneOffset(1);",
+        "setGPSDST(false);"
+      ],
+      "loop": [
+        "if (updateGPS()) {",
+        "  GPSData gps = getGPSData();",
+        "  Serial.print(gps.latitude, 6);",
+        "  Serial.print(\", \");",
+        "  Serial.println(gps.longitude, 6);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "NEO-6M GPS Receiver (NMEA 0183)",
+      "summary": "Zero-heap UART NMEA parser ($GPRMC/$GPGGA) providing coordinates, altitude, speed, timezone-adjusted date/time, and Haversine distance/bearing math.",
+      "cardinalityNote": "Uses static placement-new SoftwareSerial storage (ATmega328P) or Serial1 (ESP32-S3), a 100-byte NMEA line buffer, and one GPSData snapshot; supports one GPS receiver per sketch.",
+      "loopHint": "Call updateGPS() continuously in loop() without blocking delay() calls (at 9600 baud the 64-byte AVR RX buffer overflows in ~66 ms).",
+      "apiDocs": {
+        "initGPS": {
+          "desc": "Opens UART communication, resets timezone settings, and waits up to 2.5 seconds for one checksum-verified NMEA sentence ($G...*XX) to confirm wiring even indoors.",
+          "params": {
+            "rxPin": "MCU digital pin connected to the GPS TX line (e.g. D6).",
+            "txPin": "MCU digital pin connected to the GPS RX line (e.g. D7).",
+            "baudRate": "UART speed in bits per second (default 9600UL)."
+          },
+          "returns": "true if a valid checksum-verified NMEA sentence was received; false if wiring or power failed."
+        },
+        "updateGPS": {
+          "desc": "Drains incoming UART bytes and parses $GPRMC (position, speed, course, time/date) and $GPGGA (satellites, HDOP, altitude) sentences.",
+          "returns": "true when a complete $GPRMC sentence with active satellite fix ('A') was parsed; false otherwise."
+        },
+        "getGPSData": {
+          "desc": "Returns a copy of the latest parsed GPSData snapshot (latitude, longitude, altitude, speedKmh, courseDeg, local date/time, satellites, hdop, valid, updated).",
+          "returns": "GPSData struct containing the most recent navigation and time values."
+        },
+        "setGPSTimezoneOffset": {
+          "desc": "Sets a manual UTC timezone offset in hours and disables solar auto-timezone estimation (call after initGPS()).",
+          "params": {
+            "hours": "Signed UTC offset in hours (e.g. 1 for CET, -5 for EST)."
+          },
+          "returns": "None."
+        },
+        "setGPSDST": {
+          "desc": "Enables or disables +1 hour Daylight Saving Time offset on top of the configured timezone.",
+          "params": {
+            "enabled": "true to add +1 hour for summer time, false for standard time."
+          },
+          "returns": "None."
+        },
+        "setGPSAutoTimezone": {
+          "desc": "Enables or disables automatic solar timezone estimation from the current longitude (round(longitude / 15)).",
+          "params": {
+            "enable": "true to estimate timezone from longitude, false to use manual offset."
+          },
+          "returns": "None."
+        },
+        "getGPSDistanceMeters": {
+          "desc": "Computes the great-circle surface distance between two latitude/longitude points using the Haversine formula.",
+          "params": {
+            "lat1": "Start latitude in decimal degrees.",
+            "lon1": "Start longitude in decimal degrees.",
+            "lat2": "Destination latitude in decimal degrees.",
+            "lon2": "Destination longitude in decimal degrees."
+          },
+          "returns": "Distance between the two coordinates in meters (m)."
+        },
+        "getGPSCourseDeg": {
+          "desc": "Computes the initial compass bearing from point 1 to point 2.",
+          "params": {
+            "lat1": "Start latitude in decimal degrees.",
+            "lon1": "Start longitude in decimal degrees.",
+            "lat2": "Destination latitude in decimal degrees.",
+            "lon2": "Destination longitude in decimal degrees."
+          },
+          "returns": "Bearing in degrees clockwise from true North (0.0 to 360.0)."
+        },
+        "getGPSCardinal": {
+          "desc": "Maps a compass heading in degrees (0..360) to one of the 8 cardinal/intercardinal enum values.",
+          "params": {
+            "courseDeg": "Heading angle in degrees (negative values return CARDINAL_UNKNOWN)."
+          },
+          "returns": "GPSCardinal enum value (CARDINAL_N .. CARDINAL_NW, or CARDINAL_UNKNOWN)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "gps-cold-start-indoors",
+          "severity": "warning",
+          "category": "physics",
+          "text": "After power-up, a cold start takes 1 to 5 minutes to acquire a satellite fix (gps.valid == true). GPS radio signals do not penetrate roofs well — place the ceramic antenna outdoors or next to a window."
+        },
+        {
+          "id": "gps-delay-overflows-buffer",
+          "severity": "critical",
+          "category": "timing",
+          "text": "The NEO-6M streams NMEA sentences continuously at 9600 baud (~960 B/s), overflowing AVR SoftwareSerial's 64-byte buffer in ~66 ms. Never use delay() in loop() — keep calling updateGPS() in a millis() loop."
+        },
+        {
+          "id": "gps-rx-tx-crossover",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "UART lines must be crossed: GPS TX connects to MCU RX (e.g. D6) and GPS RX connects to MCU TX (e.g. D7). initGPS() verifies checksum-valid NMEA data even indoors to confirm wiring."
+        },
+        {
+          "id": "gps-timezone-after-init",
+          "severity": "tip",
+          "category": "api",
+          "text": "initGPS() resets timezone offset and DST flags to 0/false. Always call setGPSTimezoneOffset() and setGPSDST() after initGPS()."
+        }
+      ]
+    },
+    "de": {
+      "title": "NEO-6M GPS-Empfänger (NMEA 0183)",
+      "summary": "Heap-freier UART-NMEA-Parser ($GPRMC/$GPGGA) für Koordinaten, Höhe, Geschwindigkeit, lokale Uhrzeit/Datum und Haversine-Distanz-/Kursberechnung.",
+      "cardinalityNote": "Nutzt statischen Placement-new-Speicher für SoftwareSerial (ATmega328P) bzw. Serial1 (ESP32-S3), einen 100-Byte-NMEA-Puffer und eine GPSData-Struktur; unterstützt ein GPS-Modul pro Programm.",
+      "loopHint": "updateGPS() in loop() kontinuierlich ohne delay() aufrufen (bei 9600 Baud läuft der 64-Byte-AVR-Empfangspuffer nach ~66 ms über).",
+      "apiDocs": {
+        "initGPS": {
+          "desc": "Öffnet UART, setzt Zeitzonen zurück und wartet bis zu 2,5 Sekunden auf einen prüfsummengültigen NMEA-Satz ($G...*XX), um die Verkabelung auch in Innenräumen zu prüfen.",
+          "params": {
+            "rxPin": "Digitaler MCU-Pin an der TX-Leitung des GPS-Moduls (z. B. D6).",
+            "txPin": "Digitaler MCU-Pin an der RX-Leitung des GPS-Moduls (z. B. D7).",
+            "baudRate": "UART-Baudrate in Bit/s (Standard 9600UL)."
+          },
+          "returns": "true bei gültigem NMEA-Datensatz mit korrekter Prüfsumme; false bei Verkabelungs- oder Stromfehler."
+        },
+        "updateGPS": {
+          "desc": "Liest eingehende UART-Bytes aus und parst $GPRMC (Position, Tempo, Kurs, Zeit/Datum) sowie $GPGGA (Satelliten, HDOP, Höhe).",
+          "returns": "true, sobald ein vollständiger $GPRMC-Satz mit aktivem Satelliten-Fix ('A') geparst wurde; sonst false."
+        },
+        "getGPSData": {
+          "desc": "Gibt eine Kopie der zuletzt geparsten GPSData-Struktur zurück (Breiten-/Längengrad, Höhe, Tempo, Kurs, lokale Zeit/Datum, Satelliten, HDOP, valid, updated).",
+          "returns": "GPSData-Struct mit den aktuellsten Navigations- und Zeitdaten."
+        },
+        "setGPSTimezoneOffset": {
+          "desc": "Setzt den manuellen UTC-Zeitzonenversatz in Stunden und deaktiviert die automatische Längengrad-Schätzung (nach initGPS() aufrufen).",
+          "params": {
+            "hours": "Vorzeichenbehafteter UTC-Versatz in Stunden (z. B. 1 für MEZ, -5 für EST)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setGPSDST": {
+          "desc": "Aktiviert oder deaktiviert +1 Stunde Sommerzeit zusätzlich zur eingestellten Zeitzone.",
+          "params": {
+            "enabled": "true für +1 Stunde Sommerzeit, false für Normalzeit."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setGPSAutoTimezone": {
+          "desc": "Aktiviert oder deaktiviert die automatische Zeitzonen-Schätzung aus dem aktuellen Längengrad (round(longitude / 15)).",
+          "params": {
+            "enable": "true für automatische Schätzung, false für manuellen Versatz."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getGPSDistanceMeters": {
+          "desc": "Berechnet die Großkreis-Entfernung zwischen zwei Koordinaten mittels Haversine-Formel.",
+          "params": {
+            "lat1": "Start-Breitengrad in Dezimalgrad.",
+            "lon1": "Start-Längengrad in Dezimalgrad.",
+            "lat2": "Ziel-Breitengrad in Dezimalgrad.",
+            "lon2": "Ziel-Längengrad in Dezimalgrad."
+          },
+          "returns": "Distanz zwischen beiden Punkten in Metern (m)."
+        },
+        "getGPSCourseDeg": {
+          "desc": "Berechnet den Anfangskurs (Peilung) von Punkt 1 zu Punkt 2.",
+          "params": {
+            "lat1": "Start-Breitengrad in Dezimalgrad.",
+            "lon1": "Start-Längengrad in Dezimalgrad.",
+            "lat2": "Ziel-Breitengrad in Dezimalgrad.",
+            "lon2": "Ziel-Längengrad in Dezimalgrad."
+          },
+          "returns": "Kurswinkel in Grad im Uhrzeigersinn ab Nord (0,0 bis 360,0)."
+        },
+        "getGPSCardinal": {
+          "desc": "Wandelt einen Kurswinkel (0..360°) in eine der 8 Himmelsrichtungen um.",
+          "params": {
+            "courseDeg": "Kurswinkel in Grad (negative Werte liefern CARDINAL_UNKNOWN)."
+          },
+          "returns": "GPSCardinal-Enumwert (CARDINAL_N .. CARDINAL_NW oder CARDINAL_UNKNOWN)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "gps-cold-start-indoors",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Nach dem Einschalten dauert ein Kaltstart 1 bis 5 Minuten bis zum ersten Satelliten-Fix (gps.valid == true). GPS-Signale durchdringen Gebäude kaum — Antenne ans Fenster oder ins Freie legen."
+        },
+        {
+          "id": "gps-delay-overflows-buffer",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Der NEO-6M sendet laufend NMEA-Sätze bei 9600 Baud (~960 B/s) und füllt den 64-Byte-SoftwareSerial-Puffer in ~66 ms. Niemals delay() in loop() nutzen — updateGPS() ständig in einer millis()-Schleife aufrufen."
+        },
+        {
+          "id": "gps-rx-tx-crossover",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "UART-Leitungen über Kreuz anschließen: GPS TX an MCU RX (z. B. D6) und GPS RX an MCU TX (z. B. D7). initGPS() prüft bereits drinnen eine gültige NMEA-Prüfsumme zur Verkabelungskontrolle."
+        },
+        {
+          "id": "gps-timezone-after-init",
+          "severity": "tip",
+          "category": "api",
+          "text": "initGPS() setzt Zeitzonenversatz und Sommerzeit auf 0/false zurück. setGPSTimezoneOffset() und setGPSDST() daher immer erst nach initGPS() aufrufen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Marrësi GPS NEO-6M (NMEA 0183)",
+      "summary": "Analizues UART NMEA pa alokim dinamik ($GPRMC/$GPGGA) për koordinata, lartësi, shpejtësi, orë/datë lokale dhe llogaritje distance/drejtimi Haversine.",
+      "cardinalityNote": "Përdor memorie statike për SoftwareSerial (ATmega328P) ose Serial1 (ESP32-S3), një bufer NMEA 100-bajtësh dhe një strukturë GPSData; mbështet një marrës GPS për program.",
+      "loopHint": "Thirrni updateGPS() vazhdimisht në loop() pa delay() bllokuese (në 9600 baud buferi 64-bajtësh i AVR mbushet për ~66 ms).",
+      "apiDocs": {
+        "initGPS": {
+          "desc": "Hap UART, rivendos cilësimet e zonës kohore dhe pret deri në 2.5 sekonda për një fjali NMEA me shumë kontrolli të vlefshme ($G...*XX) për të konfirmuar lidhjen edhe brenda.",
+          "params": {
+            "rxPin": "Pini dixhital i MCU i lidhur me linjën TX të GPS (p.sh. D6).",
+            "txPin": "Pini dixhital i MCU i lidhur me linjën RX të GPS (p.sh. D7).",
+            "baudRate": "Shpejtësia UART në bit/s (parazgjedhur 9600UL)."
+          },
+          "returns": "true nëse merret një fjali NMEA me checksum të saktë; false në rast gabimi lidhjeje ose energjie."
+        },
+        "updateGPS": {
+          "desc": "Lexon bajtet hyrëse UART dhe analizon fjalitë $GPRMC (pozicion, shpejtësi, drejtim, orë/datë) dhe $GPGGA (satelitë, HDOP, lartësi).",
+          "returns": "true kur analizohet një fjali e plotë $GPRMC me fiks aktiv satelitor ('A'); përndryshe false."
+        },
+        "getGPSData": {
+          "desc": "Kthen një kopje të strukturës më të fundit GPSData (gjerësi, gjatësi, lartësi, speedKmh, courseDeg, datë/orë lokale, satelitë, hdop, valid, updated).",
+          "returns": "Strukturë GPSData me vlerat më të fundit të navigimit dhe kohës."
+        },
+        "setGPSTimezoneOffset": {
+          "desc": "Vendos zhvendosjen manuale të zonës kohore nga UTC në orë dhe çaktivizon vlerësimin automatik (thirrni pas initGPS()).",
+          "params": {
+            "hours": "Zhvendosja me shenjë nga UTC në orë (p.sh. 1 për CET, -5 për EST)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setGPSDST": {
+          "desc": "Aktivizon ose çaktivizon +1 orë për orën verore (DST) mbi zonën kohore të konfiguruar.",
+          "params": {
+            "enabled": "true për +1 orë verore, false për orën standarde."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setGPSAutoTimezone": {
+          "desc": "Aktivizon ose çaktivizon vlerësimin automatik të zonës kohore nga gjatësia gjeografike (round(longitude / 15)).",
+          "params": {
+            "enable": "true për vlerësim automatik, false për zhvendosje manuale."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getGPSDistanceMeters": {
+          "desc": "Llogarit distancën sipërfaqësore midis dy koordinatave gjeografike me formulën Haversine.",
+          "params": {
+            "lat1": "Gjerësia gjeografike e nisjes në gradë dhjetore.",
+            "lon1": "Gjatësia gjeografike e nisjes në gradë dhjetore.",
+            "lat2": "Gjerësia gjeografike e destinacionit në gradë dhjetore.",
+            "lon2": "Gjatësia gjeografike e destinacionit në gradë dhjetore."
+          },
+          "returns": "Distanca midis dy koordinatave në metra (m)."
+        },
+        "getGPSCourseDeg": {
+          "desc": "Llogarit këndin fillestar të busullës (drejtimin) nga pika 1 te pika 2.",
+          "params": {
+            "lat1": "Gjerësia gjeografike e nisjes në gradë dhjetore.",
+            "lon1": "Gjatësia gjeografike e nisjes në gradë dhjetore.",
+            "lat2": "Gjerësia gjeografike e destinacionit në gradë dhjetore.",
+            "lon2": "Gjatësia gjeografike e destinacionit në gradë dhjetore."
+          },
+          "returns": "Drejtimi në gradë në kah orar nga Veriu i vërtetë (0.0 deri 360.0)."
+        },
+        "getGPSCardinal": {
+          "desc": "Kthen një kënd busulle (0..360°) në njërën nga 8 pikat kardinale.",
+          "params": {
+            "courseDeg": "Këndi i drejtimit në gradë (vlerat negative kthejnë CARDINAL_UNKNOWN)."
+          },
+          "returns": "Vlerë enum GPSCardinal (CARDINAL_N .. CARDINAL_NW ose CARDINAL_UNKNOWN)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "gps-cold-start-indoors",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Pas ndezjes, nisja e ftohtë kërkon 1 deri në 5 minuta për fiksim satelitor (gps.valid == true). Sinjalet GPS nuk depërtojnë mirë në ndërtesa — vendosni antenën jashtë ose pranë dritares."
+        },
+        {
+          "id": "gps-delay-overflows-buffer",
+          "severity": "critical",
+          "category": "timing",
+          "text": "NEO-6M transmeton vazhdimisht NMEA në 9600 baud (~960 B/s), duke mbushur buferin 64-bajtësh të SoftwareSerial për ~66 ms. Mos përdorni kurrë delay() në loop() — thirrni updateGPS() në një lak millis()."
+        },
+        {
+          "id": "gps-rx-tx-crossover",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Lidhni UART kryq: GPS TX te MCU RX (p.sh. D6) dhe GPS RX te MCU TX (p.sh. D7). initGPS() verifikon fjalinë NMEA edhe brenda për të konfirmuar lidhjen."
+        },
+        {
+          "id": "gps-timezone-after-init",
+          "severity": "tip",
+          "category": "api",
+          "text": "initGPS() rivendos zonën kohore dhe DST në 0/false. Thirrni gjithmonë setGPSTimezoneOffset() dhe setGPSDST() pas initGPS()."
+        }
+      ]
+    }
+  }
+}

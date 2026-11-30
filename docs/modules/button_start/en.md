@@ -2,98 +2,142 @@
 slug: button_start
 driverId: button_start
 componentId: onboard_start
+icon: "🔘"
 locale: en
-title: "Onboard START Tactile Button"
-subtitle: "Active-HIGH tactile switch with external pull-down, software debounce, and gesture callbacks"
-electrical: "5 V active-HIGH tactile switch with 10 kΩ external pull-down resistor and 220 Ω series protection resistor"
+title: "Start & Select Buttons"
+runningHeader: "K-Comp V2 – Buttons and kcomp_button_start.h / kcomp_button_select.h"
+pitfallsHeading: "⚠️ Pitfall: \"Bouncing\""
+electrical: "Active HIGH tactile switch with external 10kΩ pull-down & 220Ω series resistor (D3, DIP S1-4 ON)"
 flowDir: in
 flow:
-  - "5 V supply"
-  - "Tactile switch"
-  - "220 Ω series & 10 kΩ pull-down"
-  - "Digital input"
+  - "5V"
+  - "Switch"
+  - "10kΩ Pull-down & 220Ω"
   - "MCU"
 flowNote: "External 10 kΩ pull-down keeps the idle input firmly at 0 V (LOW); pressing connects +5 V (HIGH)."
 hardwarePitfalls:
   - id: button-hw-bounce
     severity: warning
     category: physics
-    text: "Mechanical switch contacts vibrate for 5–20 ms on each press and release, creating multiple false edges unless debounced."
+    text: "When pressing a button, contacts vibrate — a single press might look like 10 clicks unless debounced."
   - id: button-hw-pulldown
     severity: critical
     category: wiring
-    text: "An active-HIGH button requires a pull-down resistor to GND so the input never floats when released."
+    text: "External 10 kΩ pull-down keeps the Active-HIGH input firmly at 0 V (LOW) when released."
 ---
 
 ## Hardware & Physics
 
-A **tactile pushbutton** is a momentary single-pole switch that closes an electrical contact only while held down. Because a disconnected digital input would pick up ambient electromagnetic noise (floating state), this circuit uses an **active-HIGH topology with an external 10 kΩ pull-down resistor** to GND and a **220 Ω series protection resistor** in the signal path to the **MCU**.
+### 🔘 What are they?
 
-- **Released (idle):** Switch open — the 10 kΩ pull-down holds the signal at **0 V (`LOW`)**.
-- **Pressed:** Switch closed — the signal rises to **5 V (`HIGH`)**.
+The **START (`S2_B`)** and **SELECT (`S3_B`)** buttons are simple tactile switches. They are __Digital Inputs__.
 
-### Mechanical Contact Bounce
+[(Note: These two buttons work exactly the same way. In this documentation, we focus on the **Start Button**, but everything applies to the **Select Button** too - just replace the word 'start' with 'select' in your code!)]{.note-accent}
 
-When metal contacts snap together, they physically bounce open and closed several times within **5–20 ms**. A fast digital input can read a single human press as 5–15 transitions unless filtered in hardware or software.
+### ⚡ Electrical Explanation
 
-| State | Electrical Level | Logical Value |
-| :--- | :--- | :--- |
-| Idle (released) | 0 V via 10 kΩ pull-down | `LOW` (`false`) |
-| Pressed | 5 V via 220 Ω series resistor | `HIGH` (`true`) |
+Buttons seem simple, but electrically they need help to be reliable. On the K-Comp, these buttons are wired as **`Active HIGH`** (with an external `10kΩ` pull-down resistor and `220Ω` series resistor).
+
+1. **Idle (Not Pressed):** The button is open. The **MCU** reads **`0V` (`LOW`)**.
+2. **Pressed:** The switch closes. The **MCU** reads **`5V` (`HIGH`)**.
+
+### Key Hardware Facts:
+
+- **Start Connection:** Wired to **Digital Pin `D3`** (requires **DIP switch `S1-4` = ON**).
+- **Signal Flow:** **5V ➔ Switch ➔ 10kΩ Pull-down & 220Ω Resistor ➔ MCU**
 
 ## Driver & API
 
-Include `#include <kcomp_button_start.h>` (which also includes shared timing constants and `ButtonCallback` from `kcomp_button.h`). On the K-Comp V2 board, the START button connects to **`D3`** (`BUTTON_START_PIN`) when **DIP switch S1-4 is ON**.
+### 📚 `kcomp_button_start.h` [(for the Select button, use `kcomp_button_select.h`)]{.note-accent}
 
-The driver supports two operating styles:
-1. **Direct polling (`isButtonStartPressed()`):** Immediate raw state, useful for hold-to-act controls.
-2. **Non-blocking gesture callbacks (`updateButtonStart()`):** 25 ms software debounce (`BUTTON_DEBOUNCE_MS`), 200 ms double-click window (`BUTTON_CLICK_MS`), and 600 ms long-press threshold (`BUTTON_LONG_PRESS_MS`). **Call `updateButtonStart()` at least every 20 ms (≥ 50 Hz) in `loop()`.**
+#### Method A: "Polling" (The Simple Check)
 
-### Public Symbols & Functions
+This is the easiest way. You simply ask the K-Comp: *'Is the button pressed right now?'*
 
-| Symbol | Phase | Behavior |
-| :--- | :--- | :--- |
-| `BUTTON_START_PIN` | Macro | Fixed pin `3` (`D3`, DIP S1-4 ON) |
-| `typedef void (*ButtonCallback)(void)` | Type | Callback function pointer signature (from `kcomp_button.h`) |
-| `void initButtonStart()` | `init` | Configures `D3` as `INPUT` and resets debounce & gesture FSM |
-| `bool isButtonStartPressed()` | `read` | Returns immediate raw contact state (`true` while `HIGH`, no debounce) |
-| `void updateButtonStart()` | `update` | Advances 25 ms debouncer and gesture FSM; call every ≤ 20 ms |
-| `void attachButtonStartClick(ButtonCallback callback)` | `callback` | Registers single-click handler (pass `NULL` to detach) |
-| `void attachButtonStartDoubleClick(ButtonCallback callback)` | `callback` | Registers double-click handler (within 200 ms) |
-| `void attachButtonStartLongPressed(ButtonCallback callback)` | `callback` | Registers handler fired after holding ≥ 600 ms |
-| `void attachButtonStartLongReleased(ButtonCallback callback)` | `callback` | Registers handler fired when releasing after a long press |
+- **Best for:** checking if a button is held down (like an accelerator pedal).
+- **Downside:** It might miss fast clicks or count one click as many (bouncing).
 
-### Minimal Event-Driven Example
+#### Method B: "Event-Driven" (The Advanced Manager)
+
+Instead of checking constantly, you say: __*'Here is a function. Run it ONLY when you detect a click.'*__
+
+- **Best for:** Menu navigation, shooting, or toggles.
+
+### Function Reference
+
+| Function Name | Description & Parameters |
+| :--- | :--- |
+| `void initButtonStart()` | **Setup:** Configures Pin `D3`. Call once in **`setup()`**. |
+| `bool isButtonStartPressed()` | **Polling Method:** Returns `true` if the button is currently held down, `false` otherwise. |
+| `void updateButtonStart()` | **The Manager:** Checks hardware, filters noise (`25ms`), and triggers events. **Must be called continuously in `loop()` (every `<= 20ms`) for Method B to work.** |
+| `void attachButtonStartClick(ButtonCallback callback)` | **Event Setup:** Registers `callback` to run on a Single Click. |
+| `void attachButtonStartDoubleClick(ButtonCallback callback)` | **Event Setup:** Registers `callback` to run on a Double Click (`200ms` window). |
+| `void attachButtonStartLongPressed(ButtonCallback callback)` | **Event Setup:** Registers `callback` to run when the button is held down (`>= 600ms`). |
+| `void attachButtonStartLongReleased(ButtonCallback callback)` | **Event Setup:** Registers `callback` to run when a long press is released. |
+
+### 🚀 Implementation Guide: Using Events
+
+Method B (Events) requires 3 steps. Then your code can react to inputs without freezing.
+
+- __Step 1 (Define the Action):__ Create a `void` function that contains the code you want to run.
+  ```c
+  void myJumpAction() { Serial.println("JUMP!"); }
+  ```
+- __Step 2 (Attach the Action):__ In `setup()`, tell the button manager to use your function.
+  ```c
+  void setup() {
+    initButtonStart();
+    // Connect the "myJumpAction" function to the Click event
+    attachButtonStartClick(myJumpAction);
+  }
+  ```
+- __Step 3 (Run the Manager):__ In `loop()`, keep the manager running so it can watch the hardware. __Make sure that `updateButtonStart()` is called at least every `20ms` (no long `delay()`).__
+  ```c
+  void loop() { updateButtonStart(); }
+  ```
+
+### 📝 Sample Program
+
+This program demonstrates the Event-Driven approach. It handles Single Clicks.
 
 ```c
 #include <kcomp_button_start.h>
 
-void onStartClick()       { Serial.println("Single click"); }
-void onStartDoubleClick() { Serial.println("Double click"); }
-void onStartLongPress()   { Serial.println("Long press"); }
+// --- Step 1: Define Your Action Functions ---
+void onSingleClick() { Serial.println("Action: Single Click!"); }
 
 void setup() {
   Serial.begin(115200);
-  initButtonStart();
-  attachButtonStartClick(onStartClick);
-  attachButtonStartDoubleClick(onStartDoubleClick);
-  attachButtonStartLongPressed(onStartLongPress);
+  initButtonStart(); // Initialize Hardware (make sure DIP S1-4 is ON!)
+
+  // --- Step 2: Attach Functions to Events ---
+  // Note: Write the function name WITHOUT "()" brackets here!
+  attachButtonStartClick(onSingleClick);
+
+  Serial.println("System Ready. Click the button!");
 }
 
 void loop() {
-  updateButtonStart(); // Keep loop period <= 20 ms
+  // --- Step 3: Run the Manager ---
+  // You must call this frequently (at least every 20ms)!
+  updateButtonStart();
+
+  // You can do other work here, and the button will still respond.
+  delay(10);
 }
 ```
 
+💡 **Try it out:** You can find the full sample programs **ButtonStart_Polling**, **ButtonStart_EventCallbacks**, **ButtonSelect_Polling**, and **ButtonSelect_EventCallbacks** in the K-Comp examples folder!
+
 ## Pitfalls
 
-- **DIP switch S1-4 OFF:** On K-Comp V2, the START button is isolated from `D3` unless DIP S1-4 is switched ON.
-- **Blocking `delay()` starves gesture detection:** Calls like `delay(200)` prevent `updateButtonStart()` from sampling the 25 ms debounce and 200 ms double-click windows. Keep `loop()` non-blocking (≤ 20 ms per iteration).
-- **Writing `()` when attaching callbacks:** Use `attachButtonStartClick(onStartClick)`, never `attachButtonStartClick(onStartClick())`.
-- **Contact bounce in raw polling:** `isButtonStartPressed()` is intentionally unfiltered; count events via `attachButtonStartClick()` instead of polling raw edges.
+When pressing a button, contacts vibrate. A single press might look like 10 clicks to the **MCU**.
+
+- **Method A (Polling)** sees all the noise — **Method B (Events)** filters it ("Debouncing", `25ms`).
+- **DIP Switch `S1-4` & `delay()`:** Make sure DIP `S1-4` is ON, avoid `delay()` longer than `20ms` in `loop()`, and write callback names *without* `()`.
 
 ## Lab Tasks
 
-1. **Task 1 — Gesture Console (Basic):** Verify DIP S1-4 is ON, attach all four callbacks (`Click`, `DoubleClick`, `LongPressed`, `LongReleased`), and confirm each gesture prints cleanly on Serial.
-2. **Task 2 — Mode Switcher with Counter (Intermediate):** Build a state counter where a single click increments a mode (`0..3`), a double click resets to `0`, and a long press toggles an active/paused flag without using `delay()`.
-3. **Task 3 — Bounce & Timing Analysis (Troubleshooting):** Add a temporary `delay(250)` inside `loop()` and observe why short clicks and double clicks drop; then compare raw edge counting via `isButtonStartPressed()` against debounced `attachButtonStartClick()`.
+1. **Gesture Console:** Attach Click, DoubleClick, LongPressed, and LongReleased callbacks and verify each event over Serial.
+2. **Mode Counter:** Increment mode `0..3` on Click, reset on DoubleClick, and toggle pause on LongPress without `delay()`.
+3. **Bounce & Timing Check:** Compare raw polling edges against debounced callbacks and observe what happens with `delay(250)`.

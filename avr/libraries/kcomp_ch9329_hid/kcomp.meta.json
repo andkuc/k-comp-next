@@ -1,0 +1,467 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ch9329_hid",
+  "componentIds": ["ch9329-hid"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_uart_state"
+  },
+  "sramBytes": {
+    "default": 110
+  },
+  "mcuResources": {
+    "uarts": 1,
+    "interrupts": ["PCINT"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "rx",
+      "requiredCapabilities": ["digital_in"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_rx_to_module_tx"
+    },
+    {
+      "pinId": "tx",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_tx_to_module_rx"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 60,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ch9329_hid",
+    "pdfPath": "dist/docs/ch9329_hid/ch9329_hid.{locale}.pdf"
+  },
+  "functions": {
+    "initCH9329": {
+      "phase": "init",
+      "call": "initCH9329(CH9329_RX_PIN, CH9329_TX_PIN)",
+      "blocking": true,
+      "maxBlockingMs": 500
+    },
+    "resetCH9329Mode": {
+      "phase": "config",
+      "call": "resetCH9329Mode()",
+      "blocking": true,
+      "maxBlockingMs": 120
+    },
+    "moveCH9329Mouse": {
+      "phase": "act",
+      "call": "moveCH9329Mouse(10, 0)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "clickCH9329Mouse": {
+      "phase": "act",
+      "call": "clickCH9329Mouse(CH9329_MOUSE_LEFT)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "scrollCH9329Mouse": {
+      "phase": "act",
+      "call": "scrollCH9329Mouse(1)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "moveCH9329MouseAbsolute": {
+      "phase": "act",
+      "call": "moveCH9329MouseAbsolute(2048, 2048)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "pressCH9329Key": {
+      "phase": "act",
+      "call": "pressCH9329Key(KEY_LEFT_CTRL)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "releaseCH9329Key": {
+      "phase": "act",
+      "call": "releaseCH9329Key(KEY_LEFT_CTRL)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "releaseCH9329AllKeys": {
+      "phase": "act",
+      "call": "releaseCH9329AllKeys()",
+      "blocking": true,
+      "maxBlockingMs": 30
+    },
+    "writeCH9329Key": {
+      "phase": "act",
+      "call": "writeCH9329Key(KEY_RETURN)",
+      "blocking": true,
+      "maxBlockingMs": 60
+    },
+    "typeCH9329Text": {
+      "phase": "act",
+      "call": "typeCH9329Text(\"Hello\")",
+      "blocking": true,
+      "maxBlockingMs": 500
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ch9329_hid.h>"],
+      "defines": [
+        "#define CH9329_RX_PIN 6",
+        "#define CH9329_TX_PIN 7"
+      ],
+      "globals": [],
+      "setup": [
+        "initCH9329(CH9329_RX_PIN, CH9329_TX_PIN);"
+      ],
+      "loop": [
+        "typeCH9329Text(\"Hello from K-Comp\");",
+        "writeCH9329Key(KEY_RETURN);",
+        "delay(3000);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "CH9329 USB HID Mouse & Keyboard Emulator",
+      "summary": "Zero-heap UART-to-USB-HID driver that emulates a standard USB keyboard and relative/absolute mouse on a host computer.",
+      "cardinalityNote": "Uses static placement-new SoftwareSerial storage (ATmega328P) or Serial1 (ESP32-S3) and a single 8-byte key report buffer; supports one CH9329 module per sketch.",
+      "loopHint": "No periodic loop update is required; call keyboard or mouse action functions whenever you want to send HID events.",
+      "apiDocs": {
+        "initCH9329": {
+          "desc": "Opens UART communication with the CH9329 module, clears the internal 8-byte key report, and waits 500 ms for the bridge to settle.",
+          "params": {
+            "rxPin": "MCU digital pin connected to the CH9329 TX line (e.g. D6).",
+            "txPin": "MCU digital pin connected to the CH9329 RX line (e.g. D7).",
+            "baudRate": "UART speed in bits per second (default CH9329_BAUD_DEFAULT = 9600)."
+          },
+          "returns": "None."
+        },
+        "resetCH9329Mode": {
+          "desc": "Sends a 50-byte configuration frame forcing Mode 0 (combined USB keyboard + mouse at 9600 baud). Wait 3 seconds and replug USB afterwards.",
+          "returns": "None."
+        },
+        "moveCH9329Mouse": {
+          "desc": "Moves the host mouse cursor relative to its current position.",
+          "params": {
+            "dx": "Horizontal delta from -128 (left) to +127 (right).",
+            "dy": "Vertical delta from -128 (up) to +127 (down)."
+          },
+          "returns": "None."
+        },
+        "clickCH9329Mouse": {
+          "desc": "Sets the pressed mouse button bitmask (follow with clickCH9329Mouse(0) to release).",
+          "params": {
+            "buttons": "Bitmask: CH9329_MOUSE_LEFT (1), CH9329_MOUSE_RIGHT (2), CH9329_MOUSE_MIDDLE (4), or 0 to release all buttons."
+          },
+          "returns": "None."
+        },
+        "scrollCH9329Mouse": {
+          "desc": "Sends a mouse scroll-wheel step packet.",
+          "params": {
+            "wheel": "Signed scroll step: positive values scroll up (e.g. 1), negative values scroll down (e.g. -1)."
+          },
+          "returns": "None."
+        },
+        "moveCH9329MouseAbsolute": {
+          "desc": "Moves the host mouse cursor to an absolute screen coordinate in the 0..4096 range.",
+          "params": {
+            "x": "Horizontal target coordinate (clamped to 0..4096; (0,0) maps to (1,1)).",
+            "y": "Vertical target coordinate (clamped to 0..4096; (0,0) maps to (1,1))."
+          },
+          "returns": "None."
+        },
+        "pressCH9329Key": {
+          "desc": "Adds a modifier or key usage code to the active HID report and holds it pressed until released.",
+          "params": {
+            "key": "ASCII alphanumeric/whitespace character or KEY_* macro (e.g. KEY_LEFT_CTRL, KEY_RETURN)."
+          },
+          "returns": "1 if the key was mapped and transmitted, or 0 if unmapped."
+        },
+        "releaseCH9329Key": {
+          "desc": "Removes a specific held modifier or key code from the active HID report and sends the updated state.",
+          "params": {
+            "key": "Character or KEY_* macro previously pressed with pressCH9329Key()."
+          },
+          "returns": "Always returns 1."
+        },
+        "releaseCH9329AllKeys": {
+          "desc": "Clears all held keyboard keys, modifiers, and mouse buttons immediately.",
+          "returns": "None."
+        },
+        "writeCH9329Key": {
+          "desc": "Presses and releases a single key (automatically wraps uppercase A–Z with Left Shift).",
+          "params": {
+            "key": "Character or KEY_* macro to tap once."
+          },
+          "returns": "Always returns 1."
+        },
+        "typeCH9329Text": {
+          "desc": "Types a null-terminated C string character by character with a 20 ms pause between keys.",
+          "params": {
+            "text": "Null-terminated string containing letters, digits, spaces, tabs, or newlines."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ch9329-stuck-keys",
+          "severity": "critical",
+          "category": "api",
+          "text": "If you hold a modifier with pressCH9329Key(KEY_LEFT_CTRL) and forget to call releaseCH9329AllKeys(), the host computer keeps treating Ctrl as permanently pressed."
+        },
+        {
+          "id": "ch9329-mode-baud-mismatch",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The CH9329 must be in Mode 0 at 9600 baud. If the host reports 'USB Device Not Recognized', call resetCH9329Mode() once, wait 3 seconds, and replug the USB cable."
+        },
+        {
+          "id": "ch9329-key-map-limits",
+          "severity": "warning",
+          "category": "api",
+          "text": "typeCH9329Text() maps letters (A–Z, a–z), digits (0–9), space, tab, newline, and core KEY_* navigation/F1–F12 macros; punctuation symbols (such as !, @, .) are skipped by the built-in HID lookup table."
+        },
+        {
+          "id": "ch9329-uart-crossover-5v",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Cross UART lines (MCU RX to CH9329 TX, MCU TX to CH9329 RX) and power the module at 5V with shared GND."
+        }
+      ]
+    },
+    "de": {
+      "title": "CH9329 USB-HID Maus- & Tastatur-Emulator",
+      "summary": "Heap-freier UART-zu-USB-HID-Treiber, der eine Standard-USB-Tastatur sowie eine relative/absolute Maus am Zielcomputer emuliert.",
+      "cardinalityNote": "Nutzt statischen Placement-new-Speicher für SoftwareSerial (ATmega328P) bzw. Serial1 (ESP32-S3) und einen 8-Byte-Tastenreport; unterstützt ein CH9329-Modul pro Programm.",
+      "loopHint": "Kein periodischer Update-Aufruf in loop() nötig; Tastatur- und Mausfunktionen einfach bei Bedarf aufrufen.",
+      "apiDocs": {
+        "initCH9329": {
+          "desc": "Öffnet die UART-Verbindung zum CH9329-Modul, leert den 8-Byte-Tastenreport und wartet 500 ms zur Initialisierung.",
+          "params": {
+            "rxPin": "Digitaler MCU-Pin an der TX-Leitung des CH9329 (z. B. D6).",
+            "txPin": "Digitaler MCU-Pin an der RX-Leitung des CH9329 (z. B. D7).",
+            "baudRate": "UART-Baudrate in Bit/s (Standard CH9329_BAUD_DEFAULT = 9600)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "resetCH9329Mode": {
+          "desc": "Sendet ein 50-Byte-Konfigurationspaket für Modus 0 (kombinierte USB-Tastatur + Maus bei 9600 Baud). Danach 3 Sekunden warten und USB neu anstecken.",
+          "returns": "Kein Rückgabewert."
+        },
+        "moveCH9329Mouse": {
+          "desc": "Bewegt den Mauszeiger relativ zur aktuellen Position.",
+          "params": {
+            "dx": "Horizontale Bewegung von -128 (links) bis +127 (rechts).",
+            "dy": "Vertikale Bewegung von -128 (oben) bis +127 (unten)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "clickCH9329Mouse": {
+          "desc": "Setzt die gedrückten Maustasten als Bitmaske (anschließend clickCH9329Mouse(0) zum Loslassen aufrufen).",
+          "params": {
+            "buttons": "Bitmaske: CH9329_MOUSE_LEFT (1), CH9329_MOUSE_RIGHT (2), CH9329_MOUSE_MIDDLE (4) oder 0 zum Loslassen."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "scrollCH9329Mouse": {
+          "desc": "Sendet einen Mausrad-Scrollschritt.",
+          "params": {
+            "wheel": "Vorzeichenbehafteter Scrollwert: positiv scrollt nach oben (z. B. 1), negativ nach unten (z. B. -1)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "moveCH9329MouseAbsolute": {
+          "desc": "Setzt den Mauszeiger auf eine absolute Bildschirmkoordinate im Bereich 0..4096.",
+          "params": {
+            "x": "Horizontale Zielkoordinate (begrenzt auf 0..4096; (0,0) wird auf (1,1) abgebildet).",
+            "y": "Vertikale Zielkoordinate (begrenzt auf 0..4096; (0,0) wird auf (1,1) abgebildet)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "pressCH9329Key": {
+          "desc": "Fügt einen Modifier oder Tastencode zum aktiven HID-Report hinzu und hält ihn gedrückt.",
+          "params": {
+            "key": "ASCII-Zeichen (Buchstaben/Ziffern/Leerzeichen) oder KEY_*-Makro (z. B. KEY_LEFT_CTRL, KEY_RETURN)."
+          },
+          "returns": "1, wenn die Taste abgebildet und gesendet wurde, sonst 0."
+        },
+        "releaseCH9329Key": {
+          "desc": "Entfernt einen gehaltenen Modifier oder Tastencode aus dem aktiven HID-Report und sendet den neuen Zustand.",
+          "params": {
+            "key": "Zuvor mit pressCH9329Key() gedrücktes Zeichen oder KEY_*-Makro."
+          },
+          "returns": "Gibt immer 1 zurück."
+        },
+        "releaseCH9329AllKeys": {
+          "desc": "Lässt sofort alle gehaltenen Tastaturtasten, Modifier und Maustasten los.",
+          "returns": "Kein Rückgabewert."
+        },
+        "writeCH9329Key": {
+          "desc": "Drückt eine einzelne Taste und lässt sie wieder los (Großbuchstaben A–Z nutzen automatisch Left Shift).",
+          "params": {
+            "key": "Zeichen oder KEY_*-Makro für einen einzelnen Tastendruck."
+          },
+          "returns": "Gibt immer 1 zurück."
+        },
+        "typeCH9329Text": {
+          "desc": "Tippt eine nullterminierte Zeichenkette Zeichen für Zeichen mit 20 ms Pause zwischen den Tasten.",
+          "params": {
+            "text": "Nullterminierte Zeichenkette aus Buchstaben, Ziffern, Leerzeichen, Tab oder Zeilenumbruch."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ch9329-stuck-keys",
+          "severity": "critical",
+          "category": "api",
+          "text": "Wenn du eine Taste wie pressCH9329Key(KEY_LEFT_CTRL) hältst und releaseCH9329AllKeys() vergisst, bleibt Strg am Zielcomputer dauerhaft gedrückt."
+        },
+        {
+          "id": "ch9329-mode-baud-mismatch",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Der CH9329 benötigt Modus 0 mit 9600 Baud. Meldet der PC 'USB-Gerät nicht erkannt', einmal resetCH9329Mode() ausführen, 3 Sekunden warten und USB neu anstecken."
+        },
+        {
+          "id": "ch9329-key-map-limits",
+          "severity": "warning",
+          "category": "api",
+          "text": "typeCH9329Text() unterstützt Buchstaben (A–Z, a–z), Ziffern (0–9), Leerzeichen, Tab, Enter sowie die wichtigsten KEY_*-Navigations-/F1–F12-Makros; Sonderzeichen wie !, @ oder . werden von der internen HID-Tabelle übersprungen."
+        },
+        {
+          "id": "ch9329-uart-crossover-5v",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "UART-Leitungen über Kreuz verbinden (MCU RX an CH9329 TX, MCU TX an CH9329 RX) und das Modul mit 5 V sowie gemeinsamem GND betreiben."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Emulatori USB HID për Maus dhe Tastierë CH9329",
+      "summary": "Drejtues UART-në-USB-HID pa alokim dinamik memorieje që emulon një tastierë dhe maus standard USB (relativ dhe absolut) në një kompjuter.",
+      "cardinalityNote": "Përdor memorie statike për SoftwareSerial (ATmega328P) ose Serial1 (ESP32-S3) dhe një raport 8-bajtësh të tasteve; mbështet një modul CH9329 për program.",
+      "loopHint": "Nuk kërkohet thirrje periodike në loop(); thirrni funksionet e tastierës ose mausit kur dëshironi të dërgoni ngjarje HID.",
+      "apiDocs": {
+        "initCH9329": {
+          "desc": "Hap komunikimin UART me modulin CH9329, pastron raportin 8-bajtësh të tasteve dhe pret 500 ms për stabilizim.",
+          "params": {
+            "rxPin": "Pini dixhital i MCU i lidhur me linjën TX të CH9329 (p.sh. D6).",
+            "txPin": "Pini dixhital i MCU i lidhur me linjën RX të CH9329 (p.sh. D7).",
+            "baudRate": "Shpejtësia UART në bit/s (parazgjedhur CH9329_BAUD_DEFAULT = 9600)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "resetCH9329Mode": {
+          "desc": "Dërgon një kornizë konfigurimi 50-bajtëshe për Modalitetin 0 (tastierë + maus USB në 9600 baud). Prisni 3 sekonda dhe rilidhni kabllon USB.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "moveCH9329Mouse": {
+          "desc": "Lëviz kursorin e mausit relativisht nga pozicioni aktual.",
+          "params": {
+            "dx": "Lëvizja horizontale nga -128 (majtas) në +127 (djathtas).",
+            "dy": "Lëvizja vertikale nga -128 (lart) në +127 (poshtë)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "clickCH9329Mouse": {
+          "desc": "Vendos maskën e biteve për butonat e mausit (thirrni clickCH9329Mouse(0) për t'i lëshuar).",
+          "params": {
+            "buttons": "Maska: CH9329_MOUSE_LEFT (1), CH9329_MOUSE_RIGHT (2), CH9329_MOUSE_MIDDLE (4) ose 0 për t'i lëshuar të gjithë."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "scrollCH9329Mouse": {
+          "desc": "Dërgon një hap rrotullimi të rrotës së mausit.",
+          "params": {
+            "wheel": "Vlera me shenjë: pozitive rrotullon lart (p.sh. 1), negative rrotullon poshtë (p.sh. -1)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "moveCH9329MouseAbsolute": {
+          "desc": "Lëviz kursorin e mausit në një koordinatë absolute të ekranit në intervalin 0..4096.",
+          "params": {
+            "x": "Koordinata horizontale (kufizuar në 0..4096; (0,0) kthehet në (1,1)).",
+            "y": "Koordinata vertikale (kufizuar në 0..4096; (0,0) kthehet në (1,1))."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "pressCH9329Key": {
+          "desc": "Shton një modifikues ose tast në raportin aktiv HID dhe e mban të shtypur derisa të lëshohet.",
+          "params": {
+            "key": "Karakter ASCII (shkronja/shifra/hapësirë) ose makro KEY_* (p.sh. KEY_LEFT_CTRL, KEY_RETURN)."
+          },
+          "returns": "1 nëse tasti u hartua dhe u dërgua, ose 0 nëse nuk njihet."
+        },
+        "releaseCH9329Key": {
+          "desc": "Heq një modifikues ose tast të mbajtur nga raporti aktiv HID dhe dërgon gjendjen e re.",
+          "params": {
+            "key": "Karakteri ose makro KEY_* e shtypur më parë me pressCH9329Key()."
+          },
+          "returns": "Kthen gjithmonë 1."
+        },
+        "releaseCH9329AllKeys": {
+          "desc": "Lëshon menjëherë të gjithë tastet, modifikuesit dhe butonat e mausit.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "writeCH9329Key": {
+          "desc": "Shtyp dhe lëshon një tast të vetëm (shkronjat e mëdha A–Z përdorin automatikisht Left Shift).",
+          "params": {
+            "key": "Karakteri ose makro KEY_* për t'u shtypur një herë."
+          },
+          "returns": "Kthen gjithmonë 1."
+        },
+        "typeCH9329Text": {
+          "desc": "Shkruan një varg karakteresh C një nga një me 20 ms pauzë midis tasteve.",
+          "params": {
+            "text": "Varg teksti me shkronja, shifra, hapësira, tab ose rresht të ri."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ch9329-stuck-keys",
+          "severity": "critical",
+          "category": "api",
+          "text": "Nëse mbani shtypur një tast si pressCH9329Key(KEY_LEFT_CTRL) dhe harroni të thirrni releaseCH9329AllKeys(), kompjuteri do ta konsiderojë Ctrl të shtypur vazhdimisht."
+        },
+        {
+          "id": "ch9329-mode-baud-mismatch",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "CH9329 duhet të jetë në Modalitetin 0 me 9600 baud. Nëse kompjuteri shfaq 'USB Device Not Recognized', thirrni resetCH9329Mode() një herë, prisni 3 sekonda dhe rilidhni kabllon USB."
+        },
+        {
+          "id": "ch9329-key-map-limits",
+          "severity": "warning",
+          "category": "api",
+          "text": "typeCH9329Text() harton shkronja (A–Z, a–z), shifra (0–9), hapësirë, tab, Enter dhe makrot kryesore KEY_* (shigjeta, F1–F12); shenjat e pikësimit si !, @ ose . anashkalohen nga tabela e brendshme HID."
+        },
+        {
+          "id": "ch9329-uart-crossover-5v",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Lidhni linjat UART kryq (MCU RX me CH9329 TX, MCU TX me CH9329 RX) dhe furnizoni modulin me 5 V dhe GND të përbashkët."
+        }
+      ]
+    }
+  }
+}

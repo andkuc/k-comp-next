@@ -1,0 +1,184 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "potentiometer",
+  "componentIds": ["onboard_pot"],
+  "targets": ["atmega328p"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "avr-only"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_onboard_hardware"
+  },
+  "sramBytes": {
+    "default": 0
+  },
+  "mcuResources": {
+    "dips": [3],
+    "fixedPinsByMcu": {
+      "atmega328p": ["A0"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "wiper",
+      "requiredCapabilities": ["analog_in"],
+      "fixedPinByMcu": {
+        "atmega328p": "A0"
+      },
+      "noteCode": "onboard_dip_s1_3_analog"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "potentiometer",
+    "pdfPath": "dist/docs/potentiometer/potentiometer.{locale}.pdf"
+  },
+  "functions": {
+    "initPotentiometer": {
+      "phase": "init",
+      "call": "initPotentiometer()",
+      "blocking": false
+    },
+    "getPotentiometerRaw": {
+      "phase": "read",
+      "call": "getPotentiometerRaw()",
+      "blocking": false
+    },
+    "getPotentiometerValue": {
+      "phase": "read",
+      "call": "getPotentiometerValue()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_potentiometer.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "initPotentiometer();"
+      ],
+      "loop": [
+        "uint16_t raw = getPotentiometerRaw();",
+        "uint8_t percent = getPotentiometerValue();",
+        "Serial.print(raw);",
+        "Serial.print(\" | \");",
+        "Serial.println(percent);",
+        "delay(200);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Onboard Rotary Potentiometer",
+      "summary": "Zero-SRAM analog driver for the K-Comp V2 onboard rotary potentiometer on A0 (DIP S1-3) providing clockwise-increasing raw ADC (0–1023) and rounded percentage (0–100%).",
+      "cardinalityNote": "Bound to the single onboard rotary potentiometer on K-Comp V2 (A0, DIP S1-3).",
+      "loopHint": "No periodic update function is required; read raw or percentage values on demand.",
+      "apiDocs": {
+        "initPotentiometer": {
+          "desc": "Configures analog pin A0 as INPUT.",
+          "returns": "None."
+        },
+        "getPotentiometerRaw": {
+          "desc": "Reads the 10-bit ADC voltage divider on A0 and inverts it (1023 - sample) so clockwise rotation increases the value on the K-Comp V2 PCB.",
+          "returns": "Unsigned integer from 0 (far left) to 1023 (far right)."
+        },
+        "getPotentiometerValue": {
+          "desc": "Reads the potentiometer and scales the 10-bit value with integer rounding into a percentage.",
+          "returns": "Unsigned integer from 0 to 100 (%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "pot-dip-s1-3",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "DIP switch S1-3 must be switched ON to connect the onboard potentiometer wiper to A0. If S1-3 is OFF, A0 floats and returns random noise."
+        },
+        {
+          "id": "pot-adc-jitter",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Analog ADC readings naturally jitter by ±1–2 counts even when untouched. Ignore tiny deltas (e.g. abs(newVal - oldVal) > 2) or average multiple samples for rock-steady displays."
+        }
+      ]
+    },
+    "de": {
+      "title": "Onboard Dreh-Potentiometer",
+      "summary": "SRAM-freier Analogtreiber für das Onboard-Drehpotentiometer des K-Comp V2 an A0 (DIP S1-3) mit im Uhrzeigersinn steigendem Rohwert (0–1023) und gerundetem Prozentwert (0–100 %).",
+      "cardinalityNote": "Fest an das einzelne Onboard-Potentiometer des K-Comp V2 (A0, DIP S1-3) gebunden.",
+      "loopHint": "Keine periodische Update-Funktion erforderlich; Roh- oder Prozentwerte einfach bei Bedarf auslesen.",
+      "apiDocs": {
+        "initPotentiometer": {
+          "desc": "Konfiguriert den Analogpin A0 als INPUT.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getPotentiometerRaw": {
+          "desc": "Liest den 10-Bit-ADC-Spannungsteiler an A0 und invertiert ihn (1023 - sample), sodass Rechtsdrehen auf dem K-Comp V2 den Wert erhöht.",
+          "returns": "Ganzzahl von 0 (ganz links) bis 1023 (ganz rechts)."
+        },
+        "getPotentiometerValue": {
+          "desc": "Liest das Potentiometer aus und skaliert den 10-Bit-Wert ganzzahlig gerundet in Prozent.",
+          "returns": "Ganzzahl von 0 bis 100 (%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "pot-dip-s1-3",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der DIP-Schalter S1-3 muss auf ON stehen, damit der Schleifer des Onboard-Potentiometers mit A0 verbunden ist. Bei OFF hängt A0 offen und liefert zufälliges Rauschen."
+        },
+        {
+          "id": "pot-adc-jitter",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Analoge ADC-Messungen schwanken auch ohne Berührung um ±1–2 Schritte (Jitter). Für ruhige Anzeigen kleine Änderungen (z. B. Differenz <= 2) ignorieren oder mehrere Messwerte mitteln."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Potenciometri Rrotullues i Integruar",
+      "summary": "Drejtues analog pa përdorim SRAM për potenciometrin rrotullues të integruar në K-Comp V2 në A0 (DIP S1-3) me vlerë ADC (0–1023) dhe përqindje (0–100%) që rritet në drejtim orar.",
+      "cardinalityNote": "I lidhur fiks me potenciometrin e vetëm të integruar në K-Comp V2 (A0, DIP S1-3).",
+      "loopHint": "Nuk kërkohet funksion periodik përditësimi; lexoni vlerën e papërpunuar ose përqindjen sipas nevojës.",
+      "apiDocs": {
+        "initPotentiometer": {
+          "desc": "Konfiguron pinin analog A0 si INPUT.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getPotentiometerRaw": {
+          "desc": "Lexon ndarësin e tensionit 10-bitësh ADC në A0 dhe e përmbys (1023 - sample) që rrotullimi në drejtim orar të rrisë vlerën në K-Comp V2.",
+          "returns": "Numër i plotë pa shenjë nga 0 (skaji i majtë) deri në 1023 (skaji i djathtë)."
+        },
+        "getPotentiometerValue": {
+          "desc": "Lexon potenciometrin dhe e shkallëzon vlerën 10-bitëshe me rrumbullakim në përqindje.",
+          "returns": "Numër i plotë pa shenjë nga 0 në 100 (%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "pot-dip-s1-3",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Çelësi DIP S1-3 duhet të jetë ON që rrëshqitësi i potenciometrit të lidhet me A0. Nëse S1-3 është OFF, A0 mbetet pezull dhe jep zhurmë të rastësishme."
+        },
+        {
+          "id": "pot-adc-jitter",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Leximet analoge ADC lëkunden natyrshëm me ±1–2 hapa edhe pa e prekur çelësin. Injoroni ndryshime të vogla (p.sh. diferenca <= 2) ose mesatarizoni disa lexime për shfaqje të qëndrueshme."
+        }
+      ]
+    }
+  }
+}

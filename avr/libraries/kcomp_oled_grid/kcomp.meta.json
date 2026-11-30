@@ -1,0 +1,500 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "oled_grid",
+  "componentIds": ["oled_grid"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_grid_state"
+  },
+  "sramBytes": {
+    "default": 20
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "oled_grid",
+    "pdfPath": "dist/docs/oled_grid/oled_grid.{locale}.pdf"
+  },
+  "functions": {
+    "initGrid": {
+      "phase": "init",
+      "call": "initGrid(3, 3, 20, 20, 34, 2, gridMem)",
+      "blocking": false
+    },
+    "attachGridRender": {
+      "phase": "callback",
+      "call": "attachGridRender(drawPieces)",
+      "blocking": false
+    },
+    "attachGridCursorRender": {
+      "phase": "callback",
+      "call": "attachGridCursorRender(drawCursor)",
+      "blocking": false
+    },
+    "clearGrid": {
+      "phase": "act",
+      "call": "clearGrid()",
+      "blocking": false
+    },
+    "setGridCell": {
+      "phase": "act",
+      "call": "setGridCell(0, 0, 1)",
+      "blocking": false
+    },
+    "getGridCell": {
+      "phase": "read",
+      "call": "getGridCell(0, 0)",
+      "blocking": false
+    },
+    "setGridCursorEnabled": {
+      "phase": "config",
+      "call": "setGridCursorEnabled(true)",
+      "blocking": false
+    },
+    "setGridCursor": {
+      "phase": "act",
+      "call": "setGridCursor(0, 0)",
+      "blocking": false
+    },
+    "moveGridCursor": {
+      "phase": "act",
+      "call": "moveGridCursor(0, 1)",
+      "blocking": false
+    },
+    "getGridCursorRow": {
+      "phase": "read",
+      "call": "getGridCursorRow()",
+      "blocking": false
+    },
+    "getGridCursorCol": {
+      "phase": "read",
+      "call": "getGridCursorCol()",
+      "blocking": false
+    },
+    "drawGridFramework": {
+      "phase": "act",
+      "call": "drawGridFramework()",
+      "blocking": false
+    },
+    "renderGrid": {
+      "phase": "act",
+      "call": "renderGrid()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": [
+        "#include <kcomp_oled_paged.h>",
+        "#include <kcomp_oled_grid.h>"
+      ],
+      "defines": [],
+      "globals": [
+        "uint8_t myGameMemory[GRID_MEM_SIZE(3, 3)] = {0};"
+      ],
+      "helpers": [
+        "void drawPieces(int16_t anchorX, int16_t anchorY, int16_t w, int16_t h, uint8_t state) {",
+        "  if (state == 1) {",
+        "    drawLine(anchorX, anchorY, anchorX + w, anchorY + h, OLED_COLOR_WHITE);",
+        "    drawLine(anchorX + w, anchorY, anchorX, anchorY + h, OLED_COLOR_WHITE);",
+        "  }",
+        "}",
+        "void drawMyCursor(int16_t anchorX, int16_t anchorY, int16_t w, int16_t h) {",
+        "  drawRect(anchorX, anchorY, w, h, OLED_COLOR_INVERT);",
+        "}"
+      ],
+      "setup": [
+        "initDisplay();",
+        "initGrid(3, 3, 20, 20, 34, 2, myGameMemory);",
+        "attachGridRender(drawPieces);",
+        "attachGridCursorRender(drawMyCursor);",
+        "setGridCursorEnabled(true);",
+        "setGridCell(0, 0, 1);"
+      ],
+      "loop": [
+        "firstPage();",
+        "do {",
+        "  renderGrid();",
+        "} while (nextPage());"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "OLED 2D Grid & Cursor Engine",
+      "summary": "Platform-independent bit-packed 2D board and spatial cursor engine (2 cells per byte, 4-bit states 0..15) linking cleanly with either kcomp_oled or kcomp_oled_paged.",
+      "cardinalityNote": "Stores grid dimensions, cursor coordinates, data pointer, and render callbacks in static globals (~20 bytes SRAM plus caller's GRID_MEM_SIZE array); supports one active grid.",
+      "loopHint": "Call renderGrid() inside your display render block (between clearDisplay()/updateDisplay() for kcomp_oled or inside firstPage()/nextPage() for kcomp_oled_paged).",
+      "apiDocs": {
+        "initGrid": {
+          "desc": "Configures grid dimensions, cell pixel size, top-left screen offset, and binds the caller-allocated bit-packed memory array.",
+          "params": {
+            "rows": "Number of grid rows.",
+            "cols": "Number of grid columns.",
+            "cellW": "Width of a single cell in pixels.",
+            "cellH": "Height of a single cell in pixels.",
+            "offsetX": "Absolute top-left X pixel coordinate of the grid on the OLED.",
+            "offsetY": "Absolute top-left Y pixel coordinate of the grid on the OLED.",
+            "memoryPointer": "Pointer to a global byte array sized with GRID_MEM_SIZE(rows, cols)."
+          },
+          "returns": "None."
+        },
+        "attachGridRender": {
+          "desc": "Registers the custom callback invoked by renderGrid() for every non-empty cell (state > 0).",
+          "params": {
+            "callback": "Function pointer of type GridRenderCallback(anchorX, anchorY, cellWidth, cellHeight, cellState)."
+          },
+          "returns": "None."
+        },
+        "attachGridCursorRender": {
+          "desc": "Registers the custom callback invoked by renderGrid() to draw the selection cursor overlay when enabled.",
+          "params": {
+            "callback": "Function pointer of type GridCursorCallback(anchorX, anchorY, cellWidth, cellHeight)."
+          },
+          "returns": "None."
+        },
+        "clearGrid": {
+          "desc": "Resets every cell in the bound memory array to state 0 (empty).",
+          "returns": "None."
+        },
+        "setGridCell": {
+          "desc": "Writes a 4-bit state (0..15) into the bit-packed nibble for the specified cell (out-of-bounds or state > 15 ignored).",
+          "params": {
+            "row": "Target row index (0..rows-1).",
+            "col": "Target column index (0..cols-1).",
+            "state": "4-bit cell state from 0 (empty) to 15."
+          },
+          "returns": "None."
+        },
+        "getGridCell": {
+          "desc": "Reads the 4-bit state stored in the specified cell.",
+          "params": {
+            "row": "Target row index (0..rows-1).",
+            "col": "Target column index (0..cols-1)."
+          },
+          "returns": "Cell state (0..15), or 0 if out of bounds or uninitialized."
+        },
+        "setGridCursorEnabled": {
+          "desc": "Enables or disables drawing of the spatial cursor overlay in renderGrid().",
+          "params": {
+            "enable": "true to draw the cursor; false to hide it."
+          },
+          "returns": "None."
+        },
+        "setGridCursor": {
+          "desc": "Moves the cursor immediately to an absolute (row, col) cell inside the grid bounds.",
+          "params": {
+            "row": "Target row index (0..rows-1).",
+            "col": "Target column index (0..cols-1)."
+          },
+          "returns": "None."
+        },
+        "moveGridCursor": {
+          "desc": "Moves the cursor by a signed relative offset and automatically clamps it to the grid edges.",
+          "params": {
+            "deltaRow": "Signed vertical step (e.g. -1 up, +1 down).",
+            "deltaCol": "Signed horizontal step (e.g. -1 left, +1 right)."
+          },
+          "returns": "None."
+        },
+        "getGridCursorRow": {
+          "desc": "Returns the cursor's current row index.",
+          "returns": "Current row index (0..rows-1)."
+        },
+        "getGridCursorCol": {
+          "desc": "Returns the cursor's current column index.",
+          "returns": "Current column index (0..cols-1)."
+        },
+        "drawGridFramework": {
+          "desc": "Draws the white horizontal and vertical grid border lines using drawFastHLine() and drawFastVLine().",
+          "returns": "None."
+        },
+        "renderGrid": {
+          "desc": "Draws the grid borders, invokes the render callback for every cell with state > 0, and draws the cursor callback on top if enabled.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-grid-requires-one-oled-lib",
+          "severity": "critical",
+          "category": "api",
+          "text": "kcomp_oled_grid links against drawFastVLine() and drawFastHLine(). You must include exactly one display driver (either kcomp_oled.h or kcomp_oled_paged.h) before kcomp_oled_grid.h."
+        },
+        {
+          "id": "oled-grid-missing-memory-array",
+          "severity": "critical",
+          "category": "memory",
+          "text": "The grid does not allocate RAM itself. Declare a global array using uint8_t gridMem[GRID_MEM_SIZE(rows, cols)] = {0}; and pass it to initGrid(), otherwise setGridCell() and renderGrid() do nothing."
+        },
+        {
+          "id": "oled-grid-anchor-offset",
+          "severity": "warning",
+          "category": "api",
+          "text": "anchorX and anchorY are absolute OLED screen coordinates of each cell's top-left corner. Always compute your piece coordinates relative to anchorX and anchorY."
+        },
+        {
+          "id": "oled-grid-4bit-state-limit",
+          "severity": "tip",
+          "category": "api",
+          "text": "Each cell uses 4 bits (0..15). Values above 15 are ignored by setGridCell(), and state 0 is treated as empty so your render callback is skipped for empty cells."
+        }
+      ]
+    },
+    "de": {
+      "title": "OLED 2D-Grid- & Cursor-Engine",
+      "summary": "Plattformunabhängige, bitgepackte 2D-Spielfeld- und Cursor-Engine (2 Zellen pro Byte, 4-Bit-Zustände 0..15) für kcomp_oled oder kcomp_oled_paged.",
+      "cardinalityNote": "Speichert Grid-Maße, Cursor-Koordinaten, Speicherzeiger und Callbacks in statischen Variablen (~20 Byte SRAM zzgl. eigenem GRID_MEM_SIZE-Array); unterstützt ein aktives Grid.",
+      "loopHint": "renderGrid() im Zeichenblock aufrufen (zwischen clearDisplay()/updateDisplay() bei kcomp_oled oder innerhalb von firstPage()/nextPage() bei kcomp_oled_paged).",
+      "apiDocs": {
+        "initGrid": {
+          "desc": "Konfiguriert Grid-Dimensionen, Zellgröße in Pixeln, oberen linken Offset und bindet das selbst angelegte bitgepackte Speicherarray ein.",
+          "params": {
+            "rows": "Anzahl der Zeilen.",
+            "cols": "Anzahl der Spalten.",
+            "cellW": "Breite einer einzelnen Zelle in Pixeln.",
+            "cellH": "Höhe einer einzelnen Zelle in Pixeln.",
+            "offsetX": "Absolute linke X-Startkoordinate des Grids auf dem OLED.",
+            "offsetY": "Absolute obere Y-Startkoordinate des Grids auf dem OLED.",
+            "memoryPointer": "Zeiger auf ein globales Byte-Array mit Größe GRID_MEM_SIZE(rows, cols)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachGridRender": {
+          "desc": "Registriert die eigene Zeichenfunktion, die renderGrid() für jede nicht-leere Zelle (state > 0) aufruft.",
+          "params": {
+            "callback": "Funktionszeiger vom Typ GridRenderCallback(anchorX, anchorY, cellWidth, cellHeight, cellState)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachGridCursorRender": {
+          "desc": "Registriert die eigene Cursor-Zeichenfunktion, die renderGrid() bei aktivem Cursor über die Zelle zeichnet.",
+          "params": {
+            "callback": "Funktionszeiger vom Typ GridCursorCallback(anchorX, anchorY, cellWidth, cellHeight)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "clearGrid": {
+          "desc": "Setzt alle Zellen im gebundenen Speicherarray auf Zustand 0 (leer) zurück.",
+          "returns": "Kein Rückgabewert."
+        },
+        "setGridCell": {
+          "desc": "Schreibt einen 4-Bit-Zustand (0..15) in das gepackte Nibble der Zielzelle (ungültige Indizes oder state > 15 werden ignoriert).",
+          "params": {
+            "row": "Zielzeile (0..rows-1).",
+            "col": "Zielspalte (0..cols-1).",
+            "state": "4-Bit-Zellzustand von 0 (leer) bis 15."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getGridCell": {
+          "desc": "Liest den gespeicherten 4-Bit-Zustand einer Zelle aus.",
+          "params": {
+            "row": "Zielzeile (0..rows-1).",
+            "col": "Zielspalte (0..cols-1)."
+          },
+          "returns": "Zellzustand (0..15) oder 0 bei Bereichsüberschreitung."
+        },
+        "setGridCursorEnabled": {
+          "desc": "Aktiviert oder deaktiviert das Zeichnen des Auswahlcursors in renderGrid().",
+          "params": {
+            "enable": "true zum Anzeigen des Cursors; false zum Ausblenden."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setGridCursor": {
+          "desc": "Setzt den Cursor sofort auf eine absolute Zelle (row, col) innerhalb des Grids.",
+          "params": {
+            "row": "Zielzeile (0..rows-1).",
+            "col": "Zielspalte (0..cols-1)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "moveGridCursor": {
+          "desc": "Verschiebt den Cursor relativ zur aktuellen Position und begrenzt ihn automatisch an den Grid-Rändern.",
+          "params": {
+            "deltaRow": "Vorzeichenbehafteter vertikaler Schritt (z. B. -1 hoch, +1 runter).",
+            "deltaCol": "Vorzeichenbehafteter horizontaler Schritt (z. B. -1 links, +1 rechts)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getGridCursorRow": {
+          "desc": "Liefert die aktuelle Zeilenposition des Cursors.",
+          "returns": "Aktuelle Zeile (0..rows-1)."
+        },
+        "getGridCursorCol": {
+          "desc": "Liefert die aktuelle Spaltenposition des Cursors.",
+          "returns": "Aktuelle Spalte (0..cols-1)."
+        },
+        "drawGridFramework": {
+          "desc": "Zeichnet die weißen horizontalen und vertikalen Trennlinien des Grids über drawFastHLine() und drawFastVLine().",
+          "returns": "Kein Rückgabewert."
+        },
+        "renderGrid": {
+          "desc": "Zeichnet den Grid-Rahmen, ruft den Render-Callback für alle Zellen mit state > 0 auf und zeichnet bei aktivem Cursor den Cursor-Callback darüber.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-grid-requires-one-oled-lib",
+          "severity": "critical",
+          "category": "api",
+          "text": "kcomp_oled_grid benötigt drawFastVLine() und drawFastHLine(). Vor kcomp_oled_grid.h muss genau ein OLED-Treiber eingebunden werden (entweder kcomp_oled.h oder kcomp_oled_paged.h)."
+        },
+        {
+          "id": "oled-grid-missing-memory-array",
+          "severity": "critical",
+          "category": "memory",
+          "text": "Die Grid-Engine reserviert keinen eigenen Speicher. Immer ein globales Array uint8_t gridMem[GRID_MEM_SIZE(rows, cols)] = {0}; anlegen und an initGrid() übergeben, sonst bleiben Zeichnungen leer."
+        },
+        {
+          "id": "oled-grid-anchor-offset",
+          "severity": "warning",
+          "category": "api",
+          "text": "anchorX und anchorY sind die absoluten OLED-Koordinaten der oberen linken Zellecke. Alle Spielfigur-Koordinaten immer relativ zu anchorX und anchorY berechnen."
+        },
+        {
+          "id": "oled-grid-4bit-state-limit",
+          "severity": "tip",
+          "category": "api",
+          "text": "Jede Zelle speichert 4 Bit (0..15). Werte über 15 werden von setGridCell() ignoriert, und Zustand 0 gilt als leer (Render-Callback wird übersprungen)."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Motori i Rrjetës 2D dhe Kursorit OLED",
+      "summary": "Motor i pavarur nga platforma për rrjeta lojërash 2D me paketim bitësh (2 qeliza për bajt, gjendje 4-bitëshe 0..15) dhe kursor hapësinor për kcomp_oled ose kcomp_oled_paged.",
+      "cardinalityNote": "Ruan dimensionet, kursorin, treguesin e memories dhe callbacks në variabla statike (~20 bajt SRAM plus vargun GRID_MEM_SIZE); mbështet një rrjetë aktive.",
+      "loopHint": "Thirrni renderGrid() brenda bllokut tuaj të vizatimit (midis clearDisplay()/updateDisplay() për kcomp_oled ose brenda firstPage()/nextPage() për kcomp_oled_paged).",
+      "apiDocs": {
+        "initGrid": {
+          "desc": "Konfiguron dimensionet e rrjetës, madhësinë e qelizës në pikselë, pozicionin lart-majtas dhe lidh vargun e memories të alokuar nga përdoruesi.",
+          "params": {
+            "rows": "Numri i rreshtave.",
+            "cols": "Numri i kolonave.",
+            "cellW": "Gjerësia e një qelize në pikselë.",
+            "cellH": "Lartësia e një qelize në pikselë.",
+            "offsetX": "Koordinata absolute X lart-majtas e rrjetës në OLED.",
+            "offsetY": "Koordinata absolute Y lart-majtas e rrjetës në OLED.",
+            "memoryPointer": "Tregues drejt një vargu global bajtesh me madhësi GRID_MEM_SIZE(rows, cols)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachGridRender": {
+          "desc": "Regjistron funksionin tuaj të vizatimit që thirret nga renderGrid() për çdo qelizë jo-boshe (state > 0).",
+          "params": {
+            "callback": "Tregues funksioni i tipit GridRenderCallback(anchorX, anchorY, cellWidth, cellHeight, cellState)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachGridCursorRender": {
+          "desc": "Regjistron funksionin tuaj të vizatimit të kursorit që thirret nga renderGrid() kur kursori është aktiv.",
+          "params": {
+            "callback": "Tregues funksioni i tipit GridCursorCallback(anchorX, anchorY, cellWidth, cellHeight)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "clearGrid": {
+          "desc": "Rivendos çdo qelizë në vargun e lidhur në gjendjen 0 (bosh).",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setGridCell": {
+          "desc": "Shkruan një gjendje 4-bitëshe (0..15) në gjysmë-bajtin e qelizës së zgjedhur (indekset jashtë kufirit ose state > 15 injorohen).",
+          "params": {
+            "row": "Indeksi i rreshtit (0..rows-1).",
+            "col": "Indeksi i kolonës (0..cols-1).",
+            "state": "Gjendja 4-bitëshe nga 0 (bosh) në 15."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getGridCell": {
+          "desc": "Lexon gjendjen 4-bitëshe të ruajtur në qelizën e zgjedhur.",
+          "params": {
+            "row": "Indeksi i rreshtit (0..rows-1).",
+            "col": "Indeksi i kolonës (0..cols-1)."
+          },
+          "returns": "Gjendja e qelizës (0..15), ose 0 nëse jashtë kufijve."
+        },
+        "setGridCursorEnabled": {
+          "desc": "Aktivizon ose çaktivizon shfaqjen e kursorit në renderGrid().",
+          "params": {
+            "enable": "true për ta shfaqur kursorin; false për ta fshehur."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setGridCursor": {
+          "desc": "Zhvendos menjëherë kursorin në një qelizë absolute (row, col) brenda kufijve të rrjetës.",
+          "params": {
+            "row": "Rreshti i synuar (0..rows-1).",
+            "col": "Kolona e synuar (0..cols-1)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "moveGridCursor": {
+          "desc": "Lëviz kursorin relativisht nga pozicioni aktual dhe e kufizon automatikisht brenda skajeve të rrjetës.",
+          "params": {
+            "deltaRow": "Hapi vertikal me shenjë (p.sh. -1 lart, +1 poshtë).",
+            "deltaCol": "Hapi horizontal me shenjë (p.sh. -1 majtas, +1 djathtas)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getGridCursorRow": {
+          "desc": "Kthen indeksin aktual të rreshtit të kursorit.",
+          "returns": "Rreshti aktual (0..rows-1)."
+        },
+        "getGridCursorCol": {
+          "desc": "Kthen indeksin aktual të kolonës së kursorit.",
+          "returns": "Kolona aktuale (0..cols-1)."
+        },
+        "drawGridFramework": {
+          "desc": "Vizaton vijat e bardha horizontale dhe vertikale ndarëse të rrjetës me drawFastHLine() dhe drawFastVLine().",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "renderGrid": {
+          "desc": "Vizaton kufijtë e rrjetës, thërret callback-un e vizatimit për çdo qelizë me state > 0 dhe vizaton kursorin sipër nëse është aktiv.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-grid-requires-one-oled-lib",
+          "severity": "critical",
+          "category": "api",
+          "text": "kcomp_oled_grid lidhet me drawFastVLine() dhe drawFastHLine(). Para kcomp_oled_grid.h duhet të përfshini saktësisht një drejtues ekrani (ose kcomp_oled.h ose kcomp_oled_paged.h)."
+        },
+        {
+          "id": "oled-grid-missing-memory-array",
+          "severity": "critical",
+          "category": "memory",
+          "text": "Rrjeta nuk alokon vetë RAM. Deklaroni një varg global uint8_t gridMem[GRID_MEM_SIZE(rows, cols)] = {0}; dhe kalojeni te initGrid(), përndryshe setGridCell() dhe renderGrid() nuk bëjnë asgjë."
+        },
+        {
+          "id": "oled-grid-anchor-offset",
+          "severity": "warning",
+          "category": "api",
+          "text": "anchorX dhe anchorY janë koordinatat absolute në OLED të këndit lart-majtas të qelizës. Llogaritni gjithmonë pozicionet e figurave në lidhje me anchorX dhe anchorY."
+        },
+        {
+          "id": "oled-grid-4bit-state-limit",
+          "severity": "tip",
+          "category": "api",
+          "text": "Çdo qelizë përdor 4 bit (0..15). Vlerat mbi 15 injorohen nga setGridCell() dhe gjendja 0 konsiderohet bosh (callback-u anashkalohet)."
+        }
+      ]
+    }
+  }
+}

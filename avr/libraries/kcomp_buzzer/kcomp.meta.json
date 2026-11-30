@@ -1,0 +1,402 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "buzzer",
+  "componentIds": ["onboard_buzzer"],
+  "targets": ["atmega328p"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "avr-only"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_onboard_hardware"
+  },
+  "sramBytes": {
+    "default": 16
+  },
+  "mcuResources": {
+    "timers": ["timer2"],
+    "disablesPwmOnTimers": ["timer2"],
+    "dips": [6],
+    "fixedPinsByMcu": {
+      "atmega328p": ["D9"]
+    },
+    "exclusiveGroups": ["avr-timer2-tone"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["digital_out"],
+      "fixedPinByMcu": {
+        "atmega328p": "D9"
+      },
+      "noteCode": "onboard_dip_s1_6_npn_driver"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateBuzzer()",
+    "maxPeriodMs": 20,
+    "minCallHz": 50,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "buzzer",
+    "pdfPath": "dist/docs/buzzer/buzzer.{locale}.pdf"
+  },
+  "functions": {
+    "initBuzzer": {
+      "phase": "init",
+      "call": "initBuzzer()",
+      "blocking": false
+    },
+    "stopBuzzer": {
+      "phase": "act",
+      "call": "stopBuzzer()",
+      "blocking": false
+    },
+    "updateBuzzer": {
+      "phase": "update",
+      "call": "updateBuzzer()",
+      "blocking": false
+    },
+    "playBuzzerTone": {
+      "phase": "act",
+      "call": "playBuzzerTone(NOTE_A4)",
+      "blocking": false
+    },
+    "playBuzzerBeep": {
+      "phase": "act",
+      "call": "playBuzzerBeep(NOTE_E6, 200)",
+      "blocking": false
+    },
+    "playBuzzerBeepBlocking": {
+      "phase": "act",
+      "call": "playBuzzerBeepBlocking(NOTE_A4, 250)",
+      "blocking": true,
+      "maxBlockingMs": 5000
+    },
+    "playBuzzerMelodyBlocking": {
+      "phase": "act",
+      "call": "playBuzzerMelodyBlocking(melody, durations, 4)",
+      "blocking": true,
+      "maxBlockingMs": 30000
+    },
+    "playBuzzerMelody": {
+      "phase": "act",
+      "call": "playBuzzerMelody(melody, durations, 4)",
+      "blocking": false
+    },
+    "isBuzzerPlaying": {
+      "phase": "read",
+      "call": "isBuzzerPlaying()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_buzzer.h>"],
+      "defines": [],
+      "globals": [
+        "const uint16_t melody[] = { NOTE_C4, NOTE_E4, NOTE_G4, NOTE_C5 };",
+        "const uint16_t durations[] = { 8, 8, 8, 4 };"
+      ],
+      "setup": [
+        "initBuzzer();",
+        "playBuzzerMelody(melody, durations, 4);"
+      ],
+      "loop": [
+        "updateBuzzer();"
+      ]
+    },
+    "beep": {
+      "includes": ["#include <kcomp_buzzer.h>"],
+      "setup": [
+        "initBuzzer();",
+        "playBuzzerBeep(NOTE_E6, 200);"
+      ],
+      "loop": [
+        "updateBuzzer();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Onboard Passive Buzzer",
+      "summary": "Zero-heap tone, beep, and blocking/non-blocking musical melody driver for the K-Comp V2 passive piezo buzzer on D9 (DIP S1-6, AVR Timer2).",
+      "cardinalityNote": "Bound to the single onboard passive buzzer driven via NPN transistor T1_Z on D9 (DIP S1-6).",
+      "loopHint": "Call updateBuzzer() regularly in loop() (every <= 20 ms) without long delay() calls to advance non-blocking melodies and clear finished beeps.",
+      "apiDocs": {
+        "initBuzzer": {
+          "desc": "Configures pin D9 as OUTPUT, pulls it LOW, and resets internal playback state.",
+          "returns": "None."
+        },
+        "stopBuzzer": {
+          "desc": "Immediately stops tone generation on D9, pulls the pin LOW, and cancels any active beep or melody.",
+          "returns": "None."
+        },
+        "updateBuzzer": {
+          "desc": "Advances non-blocking melody note timing (including 30% articulation pause) and cleanly finishes timed beeps.",
+          "returns": "None."
+        },
+        "playBuzzerTone": {
+          "desc": "Starts a continuous square-wave tone until stopBuzzer() is called (passing NOTE_REST / 0 silences the buzzer).",
+          "params": {
+            "frequency": "Pitch in Hertz (e.g. 440 or NOTE_A4), or NOTE_REST (0) for silence."
+          },
+          "returns": "None."
+        },
+        "playBuzzerBeep": {
+          "desc": "Starts a timed non-blocking beep in the background and returns immediately.",
+          "params": {
+            "frequency": "Pitch in Hertz (e.g. NOTE_E6), or NOTE_REST (0) to silence.",
+            "durationMs": "Beep duration in milliseconds."
+          },
+          "returns": "None."
+        },
+        "playBuzzerBeepBlocking": {
+          "desc": "Plays a timed beep and blocks the CPU with delay() until the duration elapses.",
+          "params": {
+            "frequency": "Pitch in Hertz, or NOTE_REST (0) for a timed pause.",
+            "durationMs": "Beep duration in milliseconds."
+          },
+          "returns": "None."
+        },
+        "playBuzzerMelodyBlocking": {
+          "desc": "Plays a full melody synchronously, blocking the CPU until all notes and 30% inter-note pauses finish.",
+          "params": {
+            "notes": "Pointer to an array of note frequencies in Hz (NOTE_C4..NOTE_DS8 or NOTE_REST).",
+            "durations": "Pointer to an array of musical note divisors (e.g. 4 = quarter note = 250 ms, 8 = eighth note = 125 ms).",
+            "length": "Number of entries in the notes and durations arrays."
+          },
+          "returns": "None."
+        },
+        "playBuzzerMelody": {
+          "desc": "Starts a non-blocking background melody driven by updateBuzzer() in loop(). Arrays must stay in memory for the full playback.",
+          "params": {
+            "notes": "Pointer to a global or static array of note frequencies in Hz (or NOTE_REST).",
+            "durations": "Pointer to a global or static array of musical note divisors (4 = quarter, 8 = eighth).",
+            "length": "Number of entries in the notes and durations arrays."
+          },
+          "returns": "None."
+        },
+        "isBuzzerPlaying": {
+          "desc": "Reports whether a continuous tone, non-blocking beep, or background melody is currently active.",
+          "returns": "true while playback is active; false when idle."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "buzzer-dip-s1-6",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "DIP switch S1-6 must be switched ON to connect the passive buzzer transistor driver (T1_Z) to D9. If S1-6 is OFF, no sound is produced."
+        },
+        {
+          "id": "buzzer-timer2-pwm-conflict",
+          "severity": "critical",
+          "category": "timing",
+          "text": "On ATmega328P, tone() claims Timer2 exclusively, which disables analogWrite() PWM on pins D3 and D11 and conflicts with other Timer2 libraries."
+        },
+        {
+          "id": "buzzer-melody-array-lifetime",
+          "severity": "critical",
+          "category": "memory",
+          "text": "playBuzzerMelody() stores raw pointers to notes and durations without copying them. Always declare melody arrays as global or static — local arrays on the stack become corrupted as soon as the function returns."
+        },
+        {
+          "id": "buzzer-blocking-vs-update",
+          "severity": "warning",
+          "category": "timing",
+          "text": "playBuzzerBeepBlocking() and playBuzzerMelodyBlocking() freeze the CPU until finished. For responsive buttons or games, use playBuzzerMelody() and call updateBuzzer() frequently in loop()."
+        }
+      ]
+    },
+    "de": {
+      "title": "Onboard Passiver Buzzer",
+      "summary": "Heap-freier Treiber für Töne, Beeps sowie blockierende und nicht-blockierende Melodien am passiven Piezo-Buzzer auf D9 (DIP S1-6, AVR Timer2).",
+      "cardinalityNote": "Fest an den einzelnen passiven Onboard-Buzzer über NPN-Transistor T1_Z an D9 (DIP S1-6) gebunden.",
+      "loopHint": "updateBuzzer() regelmäßig in loop() (alle <= 20 ms) ohne langes delay() aufrufen, um Hintergrundmelodien weiterzuschalten und Beeps sauber zu beenden.",
+      "apiDocs": {
+        "initBuzzer": {
+          "desc": "Konfiguriert Pin D9 als OUTPUT, zieht ihn auf LOW und setzt den internen Wiedergabezustand zurück.",
+          "returns": "Kein Rückgabewert."
+        },
+        "stopBuzzer": {
+          "desc": "Stoppt sofort die Tonerzeugung auf D9, setzt den Pin auf LOW und bricht aktive Beeps oder Melodien ab.",
+          "returns": "Kein Rückgabewert."
+        },
+        "updateBuzzer": {
+          "desc": "Steuert die zeitliche Abfolge nicht-blockierender Melodien (inkl. 30 % Artikulationspause) und beendet abgelaufene Beeps.",
+          "returns": "Kein Rückgabewert."
+        },
+        "playBuzzerTone": {
+          "desc": "Startet einen Dauerton bis zum Aufruf von stopBuzzer() (NOTE_REST / 0 schaltet den Buzzer stumm).",
+          "params": {
+            "frequency": "Tonhöhe in Hertz (z. B. 440 oder NOTE_A4) oder NOTE_REST (0) für Stille."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "playBuzzerBeep": {
+          "desc": "Startet einen zeitbegrenzten, nicht-blockierenden Piepton im Hintergrund und kehrt sofort zurück.",
+          "params": {
+            "frequency": "Tonhöhe in Hertz (z. B. NOTE_E6) oder NOTE_REST (0) für Stille.",
+            "durationMs": "Tondauer in Millisekunden."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "playBuzzerBeepBlocking": {
+          "desc": "Spielt einen Piepton für durationMs Millisekunden und blockiert die CPU bis zum Ende.",
+          "params": {
+            "frequency": "Tonhöhe in Hertz oder NOTE_REST (0) für eine Pause.",
+            "durationMs": "Tondauer in Millisekunden."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "playBuzzerMelodyBlocking": {
+          "desc": "Spielt eine gesamte Melodie synchron ab und blockiert die CPU bis alle Noten und 30-%-Pausen fertig sind.",
+          "params": {
+            "notes": "Zeiger auf ein Array von Notenfrequenzen in Hz (NOTE_C4..NOTE_DS8 oder NOTE_REST).",
+            "durations": "Zeiger auf ein Array von Notenteilern (z. B. 4 = Viertelnote = 250 ms, 8 = Achtelnote = 125 ms).",
+            "length": "Anzahl der Einträge in den Arrays notes und durations."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "playBuzzerMelody": {
+          "desc": "Startet eine nicht-blockierende Hintergrundmelodie, die durch updateBuzzer() in loop() weitergeschaltet wird. Die Arrays müssen während der gesamten Wiedergabe gültig bleiben.",
+          "params": {
+            "notes": "Zeiger auf ein globales oder statisches Array von Notenfrequenzen in Hz (oder NOTE_REST).",
+            "durations": "Zeiger auf ein globales oder statisches Array von Notenteilern (4 = Viertel, 8 = Achtel).",
+            "length": "Anzahl der Einträge in den Arrays notes und durations."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "isBuzzerPlaying": {
+          "desc": "Prüft, ob gerade ein Dauerton, ein nicht-blockierender Beep oder eine Hintergrundmelodie aktiv ist.",
+          "returns": "true während der Wiedergabe; false im Ruhezustand."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "buzzer-dip-s1-6",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der DIP-Schalter S1-6 muss auf ON stehen, damit die Transistor-Treiberstufe (T1_Z) des Buzzers mit D9 verbunden ist. Bei OFF bleibt der Buzzer stumm."
+        },
+        {
+          "id": "buzzer-timer2-pwm-conflict",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Auf dem ATmega328P belegt tone() Timer2 exklusiv. Dadurch ist analogWrite()-PWM auf den Pins D3 und D11 deaktiviert und kollidiert mit anderen Timer2-Treibern."
+        },
+        {
+          "id": "buzzer-melody-array-lifetime",
+          "severity": "critical",
+          "category": "memory",
+          "text": "playBuzzerMelody() speichert nur die Zeiger auf notes und durations ohne Kopie. Melodie-Arrays immer global oder static deklarieren — lokale Stack-Arrays werden nach Funktionsende ungültig."
+        },
+        {
+          "id": "buzzer-blocking-vs-update",
+          "severity": "warning",
+          "category": "timing",
+          "text": "playBuzzerBeepBlocking() und playBuzzerMelodyBlocking() frieren die CPU bis zum Ende ein. Für reaktionsschnelle Taster oder Spiele playBuzzerMelody() mit regelmäßigem updateBuzzer() in loop() nutzen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Buzzer Pasiv i Integruar",
+      "summary": "Drejtues pa alokim dinamik për tone, sinjale të shkurtra dhe melodi bllokuese/jobllokuese në buzzer-in pasiv piezo në D9 (DIP S1-6, AVR Timer2).",
+      "cardinalityNote": "I lidhur fiks me buzzer-in e vetëm pasiv të integruar përmes transistorit NPN T1_Z në D9 (DIP S1-6).",
+      "loopHint": "Thirrni updateBuzzer() rregullisht në loop() (çdo <= 20 ms) pa delay() të gjata për të avancuar meloditë në sfond dhe për të mbyllur sinjalet e kohëzuara.",
+      "apiDocs": {
+        "initBuzzer": {
+          "desc": "Konfiguron pinin D9 si OUTPUT, e vendos në LOW dhe rivendos gjendjen e brendshme të luajtjes.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopBuzzer": {
+          "desc": "Ndërpret menjëherë gjenerimin e tonit në D9, e vendos pinin në LOW dhe anulon çdo sinjal apo melodi aktive.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "updateBuzzer": {
+          "desc": "Avancon kohëzimin e melodive jobllokuese (përfshirë pauzën e artikulimit 30%) dhe mbyll pastër sinjalet e kohëzuara.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "playBuzzerTone": {
+          "desc": "Nis një ton të vazhdueshëm derisa të thirret stopBuzzer() (NOTE_REST / 0 e hesht buzzer-in).",
+          "params": {
+            "frequency": "Frekuenca në Hertz (p.sh. 440 ose NOTE_A4), ose NOTE_REST (0) për heshtje."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "playBuzzerBeep": {
+          "desc": "Nis një sinjal të kohëzuar jobllokues në sfond dhe kthehet menjëherë.",
+          "params": {
+            "frequency": "Frekuenca në Hertz (p.sh. NOTE_E6), ose NOTE_REST (0) për heshtje.",
+            "durationMs": "Kohëzgjatja e sinjalit në milisekonda."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "playBuzzerBeepBlocking": {
+          "desc": "Luan një sinjal të kohëzuar dhe bllokon procesorin derisa të përfundojë kohëzgjatja.",
+          "params": {
+            "frequency": "Frekuenca në Hertz, ose NOTE_REST (0) për pauzë të kohëzuar.",
+            "durationMs": "Kohëzgjatja e sinjalit në milisekonda."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "playBuzzerMelodyBlocking": {
+          "desc": "Luan një melodi të plotë në mënyrë sinkrone, duke bllokuar procesorin derisa të mbarojnë të gjitha notat dhe pauzat 30%.",
+          "params": {
+            "notes": "Tregues drejt një vargu frekuencash notash në Hz (NOTE_C4..NOTE_DS8 ose NOTE_REST).",
+            "durations": "Tregues drejt një vargu pjesëtuesish kohorë (p.sh. 4 = çerek note = 250 ms, 8 = tetëshe = 125 ms).",
+            "length": "Numri i elementeve në vargjet notes dhe durations."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "playBuzzerMelody": {
+          "desc": "Nis një melodi jobllokuese në sfond të drejtuar nga updateBuzzer() në loop(). Vargjet duhet të mbeten të vlefshme gjatë gjithë luajtjes.",
+          "params": {
+            "notes": "Tregues drejt një vargu global ose static frekuencash notash në Hz (ose NOTE_REST).",
+            "durations": "Tregues drejt një vargu global ose static pjesëtuesish notash (4 = çerek, 8 = tetëshe).",
+            "length": "Numri i elementeve në vargjet notes dhe durations."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isBuzzerPlaying": {
+          "desc": "Tregon nëse aktualisht po luhet një ton i vazhdueshëm, një sinjal jobllokues ose një melodi në sfond.",
+          "returns": "true gjatë luajtjes; false në qetësi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "buzzer-dip-s1-6",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Çelësi DIP S1-6 duhet të jetë ON që tranzistori drejtues (T1_Z) i buzzer-it të lidhet me D9. Nëse S1-6 është OFF, nuk prodhohet zë."
+        },
+        {
+          "id": "buzzer-timer2-pwm-conflict",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Në ATmega328P, tone() merr ekskluzivisht Timer2, gjë që çaktivizon analogWrite() PWM në pinet D3 dhe D11 dhe bie ndesh me biblioteka të tjera Timer2."
+        },
+        {
+          "id": "buzzer-melody-array-lifetime",
+          "severity": "critical",
+          "category": "memory",
+          "text": "playBuzzerMelody() ruan tregues të drejtpërdrejtë drejt notes dhe durations pa i kopjuar. Deklaroni gjithmonë vargjet e melodisë si globale ose static — vargjet lokale në stack korruptohen sapo kthehet funksioni."
+        },
+        {
+          "id": "buzzer-blocking-vs-update",
+          "severity": "warning",
+          "category": "timing",
+          "text": "playBuzzerBeepBlocking() dhe playBuzzerMelodyBlocking() ngrijnë procesorin deri në përfundim. Për butona ose lojëra reaktive, përdorni playBuzzerMelody() me thirrje të shpeshta updateBuzzer() në loop()."
+        }
+      ]
+    }
+  }
+}

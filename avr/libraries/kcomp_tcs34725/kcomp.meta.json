@@ -1,0 +1,540 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "tcs34725",
+  "componentIds": ["tcs34725"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 30
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateColorSensor()",
+    "maxPeriodMs": 120,
+    "minCallHz": 10,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "tcs34725",
+    "pdfPath": "dist/docs/tcs34725/tcs34725.{locale}.pdf"
+  },
+  "functions": {
+    "initColorSensor": {
+      "phase": "init",
+      "call": "initColorSensor(TCS34725_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 5
+    },
+    "setColorIntegrationTime": {
+      "phase": "config",
+      "call": "setColorIntegrationTime(COLOR_TIME_101MS)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "setColorGain": {
+      "phase": "config",
+      "call": "setColorGain(COLOR_GAIN_4X)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "updateColorSensor": {
+      "phase": "update",
+      "call": "updateColorSensor()",
+      "blocking": true,
+      "maxBlockingMs": 165
+    },
+    "calibrateColorEngine": {
+      "phase": "config",
+      "call": "calibrateColorEngine(250, 10000)",
+      "blocking": false
+    },
+    "calibrateWhiteBalance": {
+      "phase": "config",
+      "call": "calibrateWhiteBalance()",
+      "blocking": true,
+      "maxBlockingMs": 260
+    },
+    "calibrateBlackLevel": {
+      "phase": "config",
+      "call": "calibrateBlackLevel()",
+      "blocking": true,
+      "maxBlockingMs": 260
+    },
+    "getColorRed": {
+      "phase": "read",
+      "call": "getColorRed()",
+      "blocking": false
+    },
+    "getColorGreen": {
+      "phase": "read",
+      "call": "getColorGreen()",
+      "blocking": false
+    },
+    "getColorBlue": {
+      "phase": "read",
+      "call": "getColorBlue()",
+      "blocking": false
+    },
+    "getColorClear": {
+      "phase": "read",
+      "call": "getColorClear()",
+      "blocking": false
+    },
+    "getColorLux": {
+      "phase": "read",
+      "call": "getColorLux()",
+      "blocking": false
+    },
+    "getColorTemperature": {
+      "phase": "read",
+      "call": "getColorTemperature()",
+      "blocking": false
+    },
+    "getColorHue": {
+      "phase": "read",
+      "call": "getColorHue()",
+      "blocking": false
+    },
+    "getColorSaturation": {
+      "phase": "read",
+      "call": "getColorSaturation()",
+      "blocking": false
+    },
+    "getColorBrightness": {
+      "phase": "read",
+      "call": "getColorBrightness()",
+      "blocking": false
+    },
+    "estimateColor": {
+      "phase": "read",
+      "call": "estimateColor()",
+      "blocking": false
+    },
+    "getColorName": {
+      "phase": "read",
+      "call": "getColorName(COLOR_RED)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_tcs34725.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initColorSensor(TCS34725_I2C_ADDR)) {",
+        "  Serial.println(\"TCS34725 not found on I2C bus\");",
+        "}",
+        "setColorIntegrationTime(COLOR_TIME_101MS);",
+        "calibrateColorEngine(250, 10000);"
+      ],
+      "loop": [
+        "updateColorSensor();",
+        "uint8_t code = estimateColor();",
+        "Serial.println(getColorName(code));"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "TCS34725 RGB Color & Light Sensor",
+      "summary": "Zero-heap I2C driver for raw RGBC counts, Lux, color temperature (K), perceptual HSV, white/black calibration, and 18-class color name estimation.",
+      "cardinalityNote": "Stores the I2C address, smoothed RGBC channels, HSV values, and white/black calibration parameters in 30 bytes of static SRAM; supports one active TCS34725 at fixed address 0x29.",
+      "loopHint": "Call updateColorSensor() continuously in loop() (non-blocking ~1 ms once running; waits up to 160 ms on the very first read after init or timing/gain changes), then query getters and estimateColor().",
+      "apiDocs": {
+        "initColorSensor": {
+          "desc": "Starts I2C, verifies chip ID 0x44 (TCS34725) or 0x4D (TCS34727), sets 101 ms integration time and 4x gain, and enables the RGBC oscillator and ADC.",
+          "params": {
+            "address": "7-bit I2C address (default TCS34725_I2C_ADDR = 0x29)."
+          },
+          "returns": "true if a valid TCS34725/TCS34727 responded and accepted configuration; false otherwise."
+        },
+        "setColorIntegrationTime": {
+          "desc": "Configures the ATIME shutter register and invalidates the current cached sample so the next updateColorSensor() captures a fresh frame.",
+          "params": {
+            "timeSetting": "COLOR_TIME_* register macro (2_4MS, 24MS, 50MS, 101MS, 154MS, or 700MS)."
+          },
+          "returns": "None."
+        },
+        "setColorGain": {
+          "desc": "Configures the analog gain in the CONTROL register (masked to 2 bits) and invalidates the cached sample.",
+          "params": {
+            "gainSetting": "COLOR_GAIN_* macro: COLOR_GAIN_1X, COLOR_GAIN_4X, COLOR_GAIN_16X, or COLOR_GAIN_60X."
+          },
+          "returns": "None."
+        },
+        "updateColorSensor": {
+          "desc": "Checks hardware status bit AVALID; when ready, reads RGBC registers, applies a 2-sample smoothing filter, and recomputes perceptual HSV. Blocks up to 160 ms only on the very first read after init or configuration change.",
+          "returns": "None."
+        },
+        "calibrateColorEngine": {
+          "desc": "Sets the raw clear-channel thresholds used to classify black darkness and bright white glare (enforces whiteThreshold > blackThreshold).",
+          "params": {
+            "blackThreshold": "Clear-channel count below which readings classify as COLOR_BLACK (e.g., 250).",
+            "whiteThreshold": "Clear-channel count at or above which low-saturation readings classify as COLOR_WHITE (e.g., 10000)."
+          },
+          "returns": "None."
+        },
+        "calibrateWhiteBalance": {
+          "desc": "Averages 4 readings of a white reference surface (~90–250 ms blocking) to compute RGB white-balance weights and update the white threshold.",
+          "returns": "None."
+        },
+        "calibrateBlackLevel": {
+          "desc": "Averages 4 readings of a dark/black surface (~90–250 ms blocking) to store per-channel dark offsets and update the black threshold.",
+          "returns": "None."
+        },
+        "getColorRed": {
+          "desc": "Returns the smoothed 16-bit raw red channel count from the last updateColorSensor() cycle.",
+          "returns": "Raw 16-bit red count."
+        },
+        "getColorGreen": {
+          "desc": "Returns the smoothed 16-bit raw green channel count from the last updateColorSensor() cycle.",
+          "returns": "Raw 16-bit green count."
+        },
+        "getColorBlue": {
+          "desc": "Returns the smoothed 16-bit raw blue channel count from the last updateColorSensor() cycle.",
+          "returns": "Raw 16-bit blue count."
+        },
+        "getColorClear": {
+          "desc": "Returns the smoothed 16-bit unfiltered clear channel count representing total brightness.",
+          "returns": "Raw 16-bit clear count."
+        },
+        "getColorLux": {
+          "desc": "Computes approximate human-perceived illuminance in Lux from the cached RGB channels.",
+          "returns": "Estimated illuminance in Lux (0 if negative or dark)."
+        },
+        "getColorTemperature": {
+          "desc": "Computes correlated color temperature (CCT) in Kelvin using McCamy's cubic approximation from CIE chromaticity coordinates.",
+          "returns": "Estimated color temperature in Kelvin (K), or 0 if intensity is too low."
+        },
+        "getColorHue": {
+          "desc": "Returns the white-balanced perceptual HSV hue angle computed during updateColorSensor().",
+          "returns": "Hue angle in degrees (0..359)."
+        },
+        "getColorSaturation": {
+          "desc": "Returns the perceptual HSV color saturation percentage computed during updateColorSensor().",
+          "returns": "Saturation percentage (0..100)."
+        },
+        "getColorBrightness": {
+          "desc": "Returns the gamma-corrected perceptual HSV brightness (Value) percentage computed during updateColorSensor().",
+          "returns": "Perceived brightness percentage (0..100)."
+        },
+        "estimateColor": {
+          "desc": "Classifies the current RGB/HSV reading into one of 18 named color buckets (triggers updateColorSensor() first if no reading exists yet).",
+          "returns": "ColorCode enum value (COLOR_UNKNOWN = 0 through COLOR_CYAN = 18)."
+        },
+        "getColorName": {
+          "desc": "Maps a ColorCode value returned by estimateColor() to a static English label string.",
+          "params": {
+            "colorCode": "ColorCode value (0..18, e.g., COLOR_RED)."
+          },
+          "returns": "Null-terminated constant string (e.g., \"Red\", \"Lime Green\", or \"Unknown\")."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "tcs34725-working-distance",
+          "severity": "warning",
+          "category": "physics",
+          "text": "If color readings look random or hover near zero, the target is too far away. Hold objects 5–15 mm above the lens so the onboard white LED illuminates them evenly."
+        },
+        {
+          "id": "tcs34725-ambient-calibration",
+          "severity": "tip",
+          "category": "api",
+          "text": "Ambient room lighting shifts RGB ratios. Run calibrateBlackLevel() and calibrateWhiteBalance() (or tune calibrateColorEngine()) under your actual lighting for reliable color names."
+        },
+        {
+          "id": "tcs34725-700ms-first-read-timeout",
+          "severity": "warning",
+          "category": "timing",
+          "text": "The first updateColorSensor() call after init or setting changes waits up to 160 ms. When using COLOR_TIME_700MS, discard the first frame or wait ~700 ms before trusting the reading."
+        },
+        {
+          "id": "tcs34725-fixed-address",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The TCS34725 uses fixed I2C address 0x29. Watch for address conflicts with ToF laser sensors that also default to 0x29 on the same I2C bus."
+        }
+      ]
+    },
+    "de": {
+      "title": "TCS34725 RGB-Farb- & Lichtsensor",
+      "summary": "Heap-freier I2C-Treiber für RGBC-Rohwerte, Lux, Farbtemperatur (K), perzeptives HSV, Weiß-/Schwarzabgleich sowie 18-Klassen-Farberkennung.",
+      "cardinalityNote": "Speichert I2C-Adresse, geglättete RGBC-Kanäle, HSV-Werte und Weiß-/Schwarzkalibrierung in 30 Byte statischem SRAM; unterstützt einen aktiven TCS34725 auf der festen Adresse 0x29.",
+      "loopHint": "Rufe updateColorSensor() laufend in loop() auf (~1 ms nicht-blockierend im Betrieb; wartet beim allerersten Lesen nach Init/Umstellung bis zu 160 ms) und lies danach Getter und estimateColor().",
+      "apiDocs": {
+        "initColorSensor": {
+          "desc": "Startet I2C, prüft Chip-ID 0x44 (TCS34725) oder 0x4D (TCS34727), setzt 101 ms Integrationszeit sowie 4x-Verstärkung und aktiviert Oszillator und RGBC-ADC.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard TCS34725_I2C_ADDR = 0x29)."
+          },
+          "returns": "true, wenn ein TCS34725/TCS34727 erkannt und konfiguriert wurde; sonst false."
+        },
+        "setColorIntegrationTime": {
+          "desc": "Setzt das ATIME-Belichtungsregister und markiert den aktuellen Cache als ungültig, sodass der nächste updateColorSensor()-Aufruf neu misst.",
+          "params": {
+            "timeSetting": "COLOR_TIME_*-Makro (2_4MS, 24MS, 50MS, 101MS, 154MS oder 700MS)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setColorGain": {
+          "desc": "Konfiguriert die analoge Verstärkung im CONTROL-Register (auf 2 Bit maskiert) und markiert den Cache als ungültig.",
+          "params": {
+            "gainSetting": "COLOR_GAIN_*-Makro: COLOR_GAIN_1X, COLOR_GAIN_4X, COLOR_GAIN_16X oder COLOR_GAIN_60X."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "updateColorSensor": {
+          "desc": "Prüft das Hardware-Bit AVALID; bei fertiger Messung werden RGBC ausgelesen, über 2 Samples geglättet und HSV neu berechnet. Blockiert nur beim ersten Lesen nach Init/Änderung bis zu 160 ms.",
+          "returns": "Kein Rückgabewert."
+        },
+        "calibrateColorEngine": {
+          "desc": "Legt die Clear-Kanal-Schwellwerte für Dunkelheit (Schwarz) und Blendung (Weiß) fest (erzwingt whiteThreshold > blackThreshold).",
+          "params": {
+            "blackThreshold": "Clear-Wert, unterhalb dessen COLOR_BLACK erkannt wird (z. B. 250).",
+            "whiteThreshold": "Clear-Wert, ab dem schwach gesättigte Flächen als COLOR_WHITE gelten (z. B. 10000)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "calibrateWhiteBalance": {
+          "desc": "Mittelt 4 Messungen auf einer weißen Referenzfläche (~90–250 ms blockierend), berechnet RGB-Weißabgleichsfaktoren und passt den Weiß-Schwellwert an.",
+          "returns": "Kein Rückgabewert."
+        },
+        "calibrateBlackLevel": {
+          "desc": "Mittelt 4 Messungen auf einer schwarzen Fläche (~90–250 ms blockierend), speichert Dunkel-Offsets pro Kanal und aktualisiert den Schwarz-Schwellwert.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getColorRed": {
+          "desc": "Gibt den geglätteten 16-Bit-Rohwert des Rot-Kanals aus dem letzten updateColorSensor()-Zyklus zurück.",
+          "returns": "16-Bit-Rot-Rohwert."
+        },
+        "getColorGreen": {
+          "desc": "Gibt den geglätteten 16-Bit-Rohwert des Grün-Kanals aus dem letzten updateColorSensor()-Zyklus zurück.",
+          "returns": "16-Bit-Grün-Rohwert."
+        },
+        "getColorBlue": {
+          "desc": "Gibt den geglätteten 16-Bit-Rohwert des Blau-Kanals aus dem letzten updateColorSensor()-Zyklus zurück.",
+          "returns": "16-Bit-Blau-Rohwert."
+        },
+        "getColorClear": {
+          "desc": "Gibt den geglätteten 16-Bit-Rohwert des ungefilterten Clear-Kanals (Gesamthelligkeit) zurück.",
+          "returns": "16-Bit-Clear-Rohwert."
+        },
+        "getColorLux": {
+          "desc": "Berechnet die näherungsweise menschlich wahrgenommene Beleuchtungsstärke in Lux aus den gespeicherten RGB-Werten.",
+          "returns": "Geschätzte Beleuchtungsstärke in Lux (0 bei Dunkelheit oder negativem Wert)."
+        },
+        "getColorTemperature": {
+          "desc": "Berechnet die Farbtemperatur (CCT) in Kelvin per McCamy-Näherung aus den CIE-Farbkoordinaten.",
+          "returns": "Geschätzte Farbtemperatur in Kelvin (K) oder 0 bei zu geringer Helligkeit."
+        },
+        "getColorHue": {
+          "desc": "Liefert den weißabgeglichenen HSV-Farbtonwinkel aus dem letzten updateColorSensor()-Lauf.",
+          "returns": "Farbtonwinkel in Grad (0..359)."
+        },
+        "getColorSaturation": {
+          "desc": "Liefert die perzeptive HSV-Farbsättigung in Prozent aus dem letzten updateColorSensor()-Lauf.",
+          "returns": "Sättigung in Prozent (0..100)."
+        },
+        "getColorBrightness": {
+          "desc": "Liefert die gammakorrigierte perzeptive HSV-Helligkeit (Value) in Prozent aus dem letzten updateColorSensor()-Lauf.",
+          "returns": "Wahrgenommene Helligkeit in Prozent (0..100)."
+        },
+        "estimateColor": {
+          "desc": "Ordnet die aktuelle RGB/HSV-Messung einer von 18 Farbklassen zu (ruft bei Bedarf einmal updateColorSensor() auf).",
+          "returns": "ColorCode-Wert (COLOR_UNKNOWN = 0 bis COLOR_CYAN = 18)."
+        },
+        "getColorName": {
+          "desc": "Übersetzt einen von estimateColor() gelieferten ColorCode in eine englische Zeichenkette.",
+          "params": {
+            "colorCode": "ColorCode-Wert (0..18, z. B. COLOR_RED)."
+          },
+          "returns": "Konstante Zeichenkette (z. B. \"Red\", \"Lime Green\" oder \"Unknown\")."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "tcs34725-working-distance",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Wenn Farbwerte zufällig schwanken oder nahe Null bleiben, ist das Objekt zu weit entfernt. Halte Objekte 5–15 mm über der Linse, damit die weiße LED gleichmäßig ausleuchtet."
+        },
+        {
+          "id": "tcs34725-ambient-calibration",
+          "severity": "tip",
+          "category": "api",
+          "text": "Umgebungslicht verschiebt das RGB-Verhältnis. Führe calibrateBlackLevel() und calibrateWhiteBalance() (oder calibrateColorEngine()) unter den realen Lichtbedingungen aus."
+        },
+        {
+          "id": "tcs34725-700ms-first-read-timeout",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Der erste Aufruf von updateColorSensor() nach Init oder Einstellungswechsel wartet bis zu 160 ms. Bei COLOR_TIME_700MS den ersten Frame verwerfen oder ~700 ms warten."
+        },
+        {
+          "id": "tcs34725-fixed-address",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Der TCS34725 nutzt die feste I2C-Adresse 0x29. Achte auf mögliche Adresskonflikte mit ToF-Lasersensoren, die ebenfalls standardmäßig auf 0x29 liegen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Ngjyrave RGB dhe Dritës TCS34725",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për vlera RGBC, Lux, temperaturë ngjyre (K), HSV perceptues, kalibrim bardhë/zi dhe njohje të 18 ngjyrave.",
+      "cardinalityNote": "Ruan adresën I2C, kanalet e lëmuara RGBC, vlerat HSV dhe parametrat e kalibrimit në 30 bajt SRAM statik; mbështet një TCS34725 aktiv në adresën fikse 0x29.",
+      "loopHint": "Thirrni updateColorSensor() vazhdimisht në loop() (~1 ms jobllokues pasi nis; pret deri 160 ms vetëm në leximin e parë pas init/ndryshimit), pastaj lexoni getter-ët dhe estimateColor().",
+      "apiDocs": {
+        "initColorSensor": {
+          "desc": "Nis I2C, verifikon ID-në 0x44 (TCS34725) ose 0x4D (TCS34727), vendos kohën e integrimit 101 ms me fitim 4x dhe aktivizon oscilatorin e ADC-në RGBC.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur TCS34725_I2C_ADDR = 0x29)."
+          },
+          "returns": "true nëse zbulohet dhe konfigurohet një TCS34725/TCS34727 i vlefshëm; përndryshe false."
+        },
+        "setColorIntegrationTime": {
+          "desc": "Konfiguron regjistrin e ekspozimit ATIME dhe rivendos gjendjen e leximit në mënyrë që thirrja tjetër updateColorSensor() të kapë kuadër të ri.",
+          "params": {
+            "timeSetting": "Makro regjistri COLOR_TIME_* (2_4MS, 24MS, 50MS, 101MS, 154MS ose 700MS)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setColorGain": {
+          "desc": "Konfiguron fitimin analog në regjistrin CONTROL (maskuar në 2 bit) dhe rivendos leximin e ruajtur.",
+          "params": {
+            "gainSetting": "Makro COLOR_GAIN_*: COLOR_GAIN_1X, COLOR_GAIN_4X, COLOR_GAIN_16X ose COLOR_GAIN_60X."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "updateColorSensor": {
+          "desc": "Kontrollon bitin AVALID; kur është gati, lexon RGBC, zbaton filtër lëmues 2-mostrash dhe rillogarit HSV perceptues. Bllokon deri 160 ms vetëm në leximin e parë pas init/konfigurimit.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "calibrateColorEngine": {
+          "desc": "Vendos pragjet e kanalit Clear për klasifikimin e errësirës (e zezë) dhe shkëlqimit (e bardhë), duke siguruar whiteThreshold > blackThreshold.",
+          "params": {
+            "blackThreshold": "Pragu i kanalit Clear nën të cilin leximet klasifikohen si COLOR_BLACK (p.sh. 250).",
+            "whiteThreshold": "Pragu i kanalit Clear mbi të cilin ngjyrat me ngopje të ulët klasifikohen si COLOR_WHITE (p.sh. 10000)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "calibrateWhiteBalance": {
+          "desc": "Mesataron 4 lexime të një sipërfaqeje të bardhë (~90–250 ms bllokues) për të llogaritur peshat e balancimit të së bardhës RGB dhe pragun e së bardhës.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "calibrateBlackLevel": {
+          "desc": "Mesataron 4 lexime të një sipërfaqeje të zezë (~90–250 ms bllokues) për të ruajtur offset-et e errësirës dhe për të përditësuar pragun e së zezës.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getColorRed": {
+          "desc": "Kthen vlerën e lëmuar 16-bitëshe të kanalit të kuq nga cikli i fundit updateColorSensor().",
+          "returns": "Vlera e papërpunuar 16-bitëshe e kuqes."
+        },
+        "getColorGreen": {
+          "desc": "Kthen vlerën e lëmuar 16-bitëshe të kanalit të gjelbër nga cikli i fundit updateColorSensor().",
+          "returns": "Vlera e papërpunuar 16-bitëshe e gjelbërt."
+        },
+        "getColorBlue": {
+          "desc": "Kthen vlerën e lëmuar 16-bitëshe të kanalit blu nga cikli i fundit updateColorSensor().",
+          "returns": "Vlera e papërpunuar 16-bitëshe e blusë."
+        },
+        "getColorClear": {
+          "desc": "Kthen vlerën e lëmuar 16-bitëshe të kanalit të pafiltruar Clear (ndriçimi total).",
+          "returns": "Vlera e papërpunuar 16-bitëshe Clear."
+        },
+        "getColorLux": {
+          "desc": "Llogarit ndriçimin e përafërt të perceptuar nga syri i njeriut në Lux nga kanalet e ruajtura RGB.",
+          "returns": "Ndriçimi i vlerësuar në Lux (0 nëse është negativ ose errësirë)."
+        },
+        "getColorTemperature": {
+          "desc": "Llogarit temperaturën e korreluar të ngjyrës (CCT) në Kelvin me përafrimin e McCamy nga koordinatat CIE.",
+          "returns": "Temperatura e vlerësuar e ngjyrës në Kelvin (K), ose 0 kur drita është shumë e dobët."
+        },
+        "getColorHue": {
+          "desc": "Kthen këndin e tonit HSV të balancuar për të bardhën nga cikli i fundit updateColorSensor().",
+          "returns": "Këndi i tonit në gradë (0..359)."
+        },
+        "getColorSaturation": {
+          "desc": "Kthen përqindjen e ngopjes së ngjyrës HSV nga cikli i fundit updateColorSensor().",
+          "returns": "Përqindja e ngopjes (0..100)."
+        },
+        "getColorBrightness": {
+          "desc": "Kthen përqindjen e ndriçimit perceptues HSV (Value) të korrigjuar me gama nga cikli i fundit updateColorSensor().",
+          "returns": "Përqindja e ndriçimit të perceptuar (0..100)."
+        },
+        "estimateColor": {
+          "desc": "Klasifikon leximin aktual RGB/HSV në njërën nga 18 kategoritë e ngjyrave (thërret updateColorSensor() nëse mungon leximi i parë).",
+          "returns": "Vlera enum ColorCode (COLOR_UNKNOWN = 0 deri te COLOR_CYAN = 18)."
+        },
+        "getColorName": {
+          "desc": "Përkthen një vlerë ColorCode të kthyer nga estimateColor() në emrin përkatës në anglisht.",
+          "params": {
+            "colorCode": "Vlera ColorCode (0..18, p.sh. COLOR_RED)."
+          },
+          "returns": "Varg konstant karakteresh (p.sh. \"Red\", \"Lime Green\" ose \"Unknown\")."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "tcs34725-working-distance",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Nëse vlerat e ngjyrës janë të rastësishme ose afër zeros, objekti është shumë larg. Mbajeni objektin 5–15 mm mbi lenten që LED-i i bardhë ta ndriçojë njëtrajtshëm."
+        },
+        {
+          "id": "tcs34725-ambient-calibration",
+          "severity": "tip",
+          "category": "api",
+          "text": "Drita e ambientit zhvendos raportet RGB. Ekzekutoni calibrateBlackLevel() dhe calibrateWhiteBalance() (ose rregulloni calibrateColorEngine()) në kushtet reale të ndriçimit."
+        },
+        {
+          "id": "tcs34725-700ms-first-read-timeout",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Thirrja e parë updateColorSensor() pas init ose ndryshimit të konfigurimit pret deri në 160 ms. Me COLOR_TIME_700MS shpërfillni kuadrin e parë ose prisni ~700 ms."
+        },
+        {
+          "id": "tcs34725-fixed-address",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "TCS34725 përdor adresën fikse I2C 0x29. Kujdes nga përplasjet e adresës me sensorët lazer ToF që gjithashtu përdorin 0x29 në të njëjtën linjë I2C."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "led",
+  "componentIds": ["onboard_led"],
+  "targets": ["atmega328p"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "avr-only"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_onboard_hardware"
+  },
+  "sramBytes": {
+    "default": 0
+  },
+  "mcuResources": {
+    "timers": ["timer0"],
+    "dips": [2],
+    "fixedPinsByMcu": {
+      "atmega328p": ["D5"]
+    },
+    "usesAnalogWritePwm": true
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["digital_out", "pwm"],
+      "fixedPinByMcu": {
+        "atmega328p": "D5"
+      },
+      "noteCode": "onboard_dip_s1_2_pwm_timer0"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "led",
+    "pdfPath": "dist/docs/led/led.{locale}.pdf"
+  },
+  "functions": {
+    "initLed": {
+      "phase": "init",
+      "call": "initLed()",
+      "blocking": false
+    },
+    "setLed": {
+      "phase": "act",
+      "call": "setLed(50)",
+      "blocking": false
+    },
+    "setLedOff": {
+      "phase": "act",
+      "call": "setLedOff()",
+      "blocking": false
+    },
+    "fadeLedInBlocking": {
+      "phase": "act",
+      "call": "fadeLedInBlocking(100, 1000)",
+      "blocking": true,
+      "maxBlockingMs": 5000
+    },
+    "fadeLedOutBlocking": {
+      "phase": "act",
+      "call": "fadeLedOutBlocking(100, 1000)",
+      "blocking": true,
+      "maxBlockingMs": 5000
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_led.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "initLed();"
+      ],
+      "loop": [
+        "setLed(50);",
+        "delay(500);",
+        "setLedOff();",
+        "delay(500);"
+      ]
+    },
+    "fade": {
+      "includes": ["#include <kcomp_led.h>"],
+      "setup": [
+        "initLed();"
+      ],
+      "loop": [
+        "fadeLedInBlocking(100, 1000);",
+        "fadeLedOutBlocking(100, 1000);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Onboard Red LED (PWM)",
+      "summary": "Zero-SRAM PWM brightness control (0–100%) and smooth quadratic ease-in/ease-out fade animations for the K-Comp V2 onboard red LED on D5 (DIP S1-2, Timer0).",
+      "cardinalityNote": "Bound to the single onboard red status LED on K-Comp V2 (D5, DIP S1-2).",
+      "loopHint": "No periodic update function is required; setLed() applies hardware PWM immediately via Timer0.",
+      "apiDocs": {
+        "initLed": {
+          "desc": "Configures pin D5 as OUTPUT and sets it LOW (LED off).",
+          "returns": "None."
+        },
+        "setLed": {
+          "desc": "Sets LED brightness using hardware PWM on D5 (clamps 0..100% and maps linearly to 0..255 PWM; 0 switches D5 cleanly LOW).",
+          "params": {
+            "brightness": "Target brightness percentage from 0 (OFF) to 100 (full brightness)."
+          },
+          "returns": "None."
+        },
+        "setLedOff": {
+          "desc": "Immediately switches the onboard red LED completely off (equivalent to setLed(0)).",
+          "returns": "None."
+        },
+        "fadeLedInBlocking": {
+          "desc": "Smoothly fades the LED from 0% up to brightness using integer quadratic ease-in over durationMs (blocks the CPU until finished).",
+          "params": {
+            "brightness": "Target peak brightness percentage (0..100).",
+            "durationMs": "Total fade duration in milliseconds."
+          },
+          "returns": "None."
+        },
+        "fadeLedOutBlocking": {
+          "desc": "Smoothly fades the LED from brightness down to 0% using integer quadratic ease-out over durationMs (blocks the CPU until finished).",
+          "params": {
+            "brightness": "Starting brightness percentage (0..100).",
+            "durationMs": "Total fade duration in milliseconds."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "led-dip-s1-2",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "DIP switch S1-2 must be switched ON to connect the onboard red LED to D5. If S1-2 is OFF, the LED stays dark."
+        },
+        {
+          "id": "led-blocking-fade",
+          "severity": "warning",
+          "category": "timing",
+          "text": "fadeLedInBlocking() and fadeLedOutBlocking() freeze the CPU for the entire durationMs using delay(5) steps. Buttons, buzzer melodies, and sensors will not update during a blocking fade."
+        },
+        {
+          "id": "led-brightness-scale-0-100",
+          "severity": "tip",
+          "category": "api",
+          "text": "setLed() takes a percentage from 0 to 100 (not 0..255). Values above 100 are clamped to 100%."
+        }
+      ]
+    },
+    "de": {
+      "title": "Onboard Rote LED (PWM)",
+      "summary": "SRAM-freie PWM-Helligkeitssteuerung (0–100 %) und weiche quadratische Ein-/Ausblend-Animationen für die rote Onboard-LED des K-Comp V2 an D5 (DIP S1-2, Timer0).",
+      "cardinalityNote": "Fest an die einzelne rote Onboard-Status-LED des K-Comp V2 (D5, DIP S1-2) gebunden.",
+      "loopHint": "Keine periodische Update-Funktion erforderlich; setLed() stellt das Hardware-PWM auf Timer0 sofort ein.",
+      "apiDocs": {
+        "initLed": {
+          "desc": "Konfiguriert Pin D5 als OUTPUT und schaltet ihn auf LOW (LED aus).",
+          "returns": "Kein Rückgabewert."
+        },
+        "setLed": {
+          "desc": "Stellt die LED-Helligkeit über Hardware-PWM an D5 ein (begrenzt 0..100 % und bildet linear auf 0..255 PWM ab; 0 schaltet sauber auf LOW).",
+          "params": {
+            "brightness": "Zielhelligkeit in Prozent von 0 (AUS) bis 100 (volle Helligkeit)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setLedOff": {
+          "desc": "Schaltet die rote Onboard-LED sofort vollständig aus (entspricht setLed(0)).",
+          "returns": "Kein Rückgabewert."
+        },
+        "fadeLedInBlocking": {
+          "desc": "Blendet die LED mit ganzzahliger quadratischer Kurve über durationMs von 0 % auf brightness ein (blockiert die CPU bis zum Ende).",
+          "params": {
+            "brightness": "Zielhelligkeit in Prozent (0..100).",
+            "durationMs": "Gesamtdauer der Einblendung in Millisekunden."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fadeLedOutBlocking": {
+          "desc": "Blendet die LED mit ganzzahliger quadratischer Kurve über durationMs von brightness auf 0 % aus (blockiert die CPU bis zum Ende).",
+          "params": {
+            "brightness": "Starthelligkeit in Prozent (0..100).",
+            "durationMs": "Gesamtdauer der Ausblendung in Millisekunden."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "led-dip-s1-2",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der DIP-Schalter S1-2 muss auf ON stehen, damit die rote Onboard-LED mit D5 verbunden ist. Bei OFF bleibt die LED dunkel."
+        },
+        {
+          "id": "led-blocking-fade",
+          "severity": "warning",
+          "category": "timing",
+          "text": "fadeLedInBlocking() und fadeLedOutBlocking() frieren die CPU für die gesamte Dauer durationMs mit delay(5)-Schritten ein. Taster, Buzzer-Melodien und Sensoren reagieren währenddessen nicht."
+        },
+        {
+          "id": "led-brightness-scale-0-100",
+          "severity": "tip",
+          "category": "api",
+          "text": "setLed() erwartet Prozentwerte von 0 bis 100 (nicht 0..255). Werte über 100 werden auf 100 % begrenzt."
+        }
+      ]
+    },
+    "sq": {
+      "title": "LED e Kuqe e Integruar (PWM)",
+      "summary": "Kontroll pa përdorim SRAM i ndriçimit PWM (0–100%) dhe animacione të buta kuadratike zbehjeje për LED-in e kuq të integruar në K-Comp V2 në D5 (DIP S1-2, Timer0).",
+      "cardinalityNote": "E lidhur fiks me LED-in e vetëm të kuq të statusit në K-Comp V2 (D5, DIP S1-2).",
+      "loopHint": "Nuk kërkohet funksion periodik përditësimi; setLed() aplikon PWM harduerike menjëherë nëpërmjet Timer0.",
+      "apiDocs": {
+        "initLed": {
+          "desc": "Konfiguron pinin D5 si OUTPUT dhe e vendos në LOW (LED e fikur).",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setLed": {
+          "desc": "Vendos ndriçimin e LED-it me PWM harduerike në D5 (kufizon 0..100% dhe e harton në 0..255 PWM; 0 e vendos D5 në LOW).",
+          "params": {
+            "brightness": "Përqindja e ndriçimit nga 0 (FIKUR) deri në 100 (ndriçim maksimal)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setLedOff": {
+          "desc": "Fik menjëherë plotësisht LED-in e kuq të integruar (njësoj si setLed(0)).",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fadeLedInBlocking": {
+          "desc": "Ndriçon butësisht LED-in nga 0% në brightness me kurbë kuadratike brenda durationMs (bllokon procesorin deri në përfundim).",
+          "params": {
+            "brightness": "Përqindja e synuar e ndriçimit (0..100).",
+            "durationMs": "Kohëzgjatja totale e ndriçimit në milisekonda."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fadeLedOutBlocking": {
+          "desc": "Zbeh butësisht LED-in nga brightness në 0% me kurbë kuadratike brenda durationMs (bllokon procesorin deri në përfundim).",
+          "params": {
+            "brightness": "Përqindja fillestare e ndriçimit (0..100).",
+            "durationMs": "Kohëzgjatja totale e zbehjes në milisekonda."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "led-dip-s1-2",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Çelësi DIP S1-2 duhet të jetë ON që LED-i i kuq i integruar të lidhet me D5. Nëse S1-2 është OFF, LED-i mbetet i fikur."
+        },
+        {
+          "id": "led-blocking-fade",
+          "severity": "warning",
+          "category": "timing",
+          "text": "fadeLedInBlocking() dhe fadeLedOutBlocking() ngrijnë procesorin për gjithë kohën durationMs me hapa delay(5). Butonat, meloditë dhe sensorët nuk përditësohen gjatë zbehjes."
+        },
+        {
+          "id": "led-brightness-scale-0-100",
+          "severity": "tip",
+          "category": "api",
+          "text": "setLed() pranon përqindje nga 0 në 100 (jo 0..255). Vlerat mbi 100 kufizohen automatikisht në 100%."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "mq_sensors",
+  "componentIds": ["mq2", "mq3", "mq135"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 4,
+    "multiInstanceMode": "multi-pin",
+    "reasonCode": "fixed_channel_slots_4"
+  },
+  "sramBytes": {
+    "default": 44
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "ao",
+      "requiredCapabilities": ["analog_in"],
+      "noteCode": "analog_input_pin_5v_heater"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "mq_sensors",
+    "pdfPath": "dist/docs/mq_sensors/mq_sensors.{locale}.pdf"
+  },
+  "functions": {
+    "initMQSensor": {
+      "phase": "init",
+      "call": "initMQSensor(MQ_PIN, MQ_SENSOR_MQ135)",
+      "blocking": false
+    },
+    "setMQSensorRatio": {
+      "phase": "config",
+      "call": "setMQSensorRatio(MQ_PIN, 2.5f)",
+      "blocking": false
+    },
+    "calibrateMQSensor": {
+      "phase": "config",
+      "call": "calibrateMQSensor(MQ_PIN)",
+      "blocking": true,
+      "maxBlockingMs": 500
+    },
+    "getMQSensorScore": {
+      "phase": "read",
+      "call": "getMQSensorScore(MQ_PIN)",
+      "blocking": false
+    },
+    "getMQSensorStatus": {
+      "phase": "read",
+      "call": "getMQSensorStatus(MQ_PIN)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_mq_sensors.h>"],
+      "defines": [
+        "#define MQ_PIN A3",
+        "#define ACTIVE_MQ_SENSOR MQ_SENSOR_MQ135"
+      ],
+      "globals": [],
+      "setup": [
+        "initMQSensor(MQ_PIN, ACTIVE_MQ_SENSOR);",
+        "calibrateMQSensor(MQ_PIN);"
+      ],
+      "loop": [
+        "uint8_t score = getMQSensorScore(MQ_PIN);",
+        "uint8_t status = getMQSensorStatus(MQ_PIN);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "MQ-Series Gas & Air Quality Sensors (MQ-2, MQ-3, MQ-135)",
+      "summary": "Unified multi-channel analog driver (up to 4 sensors) converting MQ-2, MQ-3, MQ-7, and MQ-135 resistance drops into calibrated 0..100% gas intensity scores.",
+      "cardinalityNote": "Maintains a fixed 4-slot channel table (MAX_MQ_SENSORS = 4) keyed by analog pin; up to 4 independent MQ sensors can run concurrently.",
+      "loopHint": "Reading scores via getMQSensorScore() or getMQSensorStatus() is fast and non-blocking; calibrateMQSensor() blocks for ~500 ms (50 samples) and should only be called in setup() or on user request.",
+      "apiDocs": {
+        "initMQSensor": {
+          "desc": "Registers an MQ sensor on an analog input pin (up to 4 slots), loads the default clean-air Rs/R0 ratio for the chosen type, and configures the pin as INPUT.",
+          "params": {
+            "pin": "Analog input pin connected to the sensor's AO output (e.g. A3).",
+            "sensorType": "MQSensorType constant: MQ_SENSOR_MQ2, MQ_SENSOR_MQ3, MQ_SENSOR_MQ7, or MQ_SENSOR_MQ135."
+          },
+          "returns": "true if registered (or updated for an existing pin); false if all 4 channel slots are already in use."
+        },
+        "setMQSensorRatio": {
+          "desc": "Overrides the clean-air Rs/R0 baseline sensitivity ratio for a registered pin (clamped to >= 1.01f). Call before calibrateMQSensor().",
+          "params": {
+            "pin": "Analog input pin previously passed to initMQSensor().",
+            "customRatio": "Target clean-air Rs/R0 ratio (lower values like 2.0 increase sensitivity; higher values like 10.0 decrease sensitivity)."
+          },
+          "returns": "None."
+        },
+        "calibrateMQSensor": {
+          "desc": "Averages 50 analog readings over ~500 ms in clean air to compute and store the baseline resistance R0 for the sensor.",
+          "params": {
+            "pin": "Analog input pin previously passed to initMQSensor()."
+          },
+          "returns": "None."
+        },
+        "getMQSensorScore": {
+          "desc": "Reads the current analog resistance ratio against R0 and maps it to a clamped 0..100% gas intensity score.",
+          "params": {
+            "pin": "Analog input pin previously passed to initMQSensor()."
+          },
+          "returns": "Intensity score from 0 (clean baseline) to 100 (heavily saturated), or 0 if pin is uninitialized."
+        },
+        "getMQSensorStatus": {
+          "desc": "Classifies the current gas intensity score into three discrete warning tiers.",
+          "params": {
+            "pin": "Analog input pin previously passed to initMQSensor()."
+          },
+          "returns": "MQ_STATUS_CLEAN (0..32%), MQ_STATUS_MODERATE (33..65%), or MQ_STATUS_HIGH (66..100%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "mq-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "MQ sensors contain a 5 V heating coil (~800 mW, up to 200 °C). Readings drift wildly when cold — allow at least 20 minutes of warm-up before trusting measurements or calibrating."
+        },
+        {
+          "id": "mq-calibrate-in-fresh-air",
+          "severity": "warning",
+          "category": "api",
+          "text": "calibrateMQSensor() defines the current air as 0% baseline (and blocks for ~500 ms). Calibrating in stale or smoky air makes bad air the new zero; always calibrate in fresh outdoor air."
+        },
+        {
+          "id": "mq-heater-power-budget",
+          "severity": "warning",
+          "category": "power",
+          "text": "Each MQ heater draws ~150–180 mA at 5 V (~800 mW). Running 2–4 MQ modules simultaneously can overload a standard USB port and cause voltage droop or inaccurate ADC baselines."
+        },
+        {
+          "id": "mq-10bit-adc-assumption",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "The resistance formula assumes a 10-bit ADC range (0..1023). On 12-bit MCUs such as ESP32-S3, configure 10-bit resolution (analogReadResolution(10)) or readings saturate early."
+        }
+      ]
+    },
+    "de": {
+      "title": "MQ-Gas- & Luftqualitätssensoren (MQ-2, MQ-3, MQ-135)",
+      "summary": "Einheitlicher Mehrkanal-Analogtreiber (bis zu 4 Sensoren), der Widerstandsänderungen von MQ-2, MQ-3, MQ-7 und MQ-135 in einen kalibrierten 0..100%-Intensitätswert umrechnet.",
+      "cardinalityNote": "Verwaltet eine feste 4-Slot-Kanaltabelle (MAX_MQ_SENSORS = 4) pro Analogpin; bis zu 4 MQ-Sensoren laufen gleichzeitig.",
+      "loopHint": "Das Auslesen über getMQSensorScore() oder getMQSensorStatus() ist schnell und nicht-blockierend; calibrateMQSensor() blockiert ca. 500 ms (50 Messungen) und sollte nur im Setup oder auf Nutzerwunsch erfolgen.",
+      "apiDocs": {
+        "initMQSensor": {
+          "desc": "Registriert einen MQ-Sensor an einem Analogpin (bis zu 4 Kanäle), lädt das Standard-Rs/R0-Verhältnis für den Sensortyp und setzt den Pin auf INPUT.",
+          "params": {
+            "pin": "Analoger Eingangspin am AO-Ausgang des Sensors (z. B. A3).",
+            "sensorType": "MQSensorType-Konstante: MQ_SENSOR_MQ2, MQ_SENSOR_MQ3, MQ_SENSOR_MQ7 oder MQ_SENSOR_MQ135."
+          },
+          "returns": "true bei erfolgreicher Registrierung (oder Aktualisierung); false, wenn alle 4 Slots belegt sind."
+        },
+        "setMQSensorRatio": {
+          "desc": "Überschreibt das Frischluft-Verhältnis Rs/R0 für einen registrierten Pin (begrenzt auf >= 1.01f). Vor calibrateMQSensor() aufrufen.",
+          "params": {
+            "pin": "Zuvor mit initMQSensor() registrierter Analogpin.",
+            "customRatio": "Gewünschtes Rs/R0-Verhältnis (kleinere Werte wie 2.0 erhöhen die Empfindlichkeit; größere wie 10.0 verringern sie)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "calibrateMQSensor": {
+          "desc": "Mittelt 50 Analogmessungen über ~500 ms in sauberer Luft, um den Basiswiderstand R0 des Sensors festzulegen.",
+          "params": {
+            "pin": "Zuvor mit initMQSensor() registrierter Analogpin."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getMQSensorScore": {
+          "desc": "Liest das aktuelle Widerstandsverhältnis gegenüber R0 und bildet es auf einen begrenzten Intensitätswert von 0..100% ab.",
+          "params": {
+            "pin": "Zuvor mit initMQSensor() registrierter Analogpin."
+          },
+          "returns": "Intensitätswert von 0 (saubere Basislinie) bis 100 (stark gesättigt) oder 0 bei nicht initialisiertem Pin."
+        },
+        "getMQSensorStatus": {
+          "desc": "Ordnet den aktuellen Intensitätswert drei diskreten Warnstufen zu.",
+          "params": {
+            "pin": "Zuvor mit initMQSensor() registrierter Analogpin."
+          },
+          "returns": "MQ_STATUS_CLEAN (0..32%), MQ_STATUS_MODERATE (33..65%) oder MQ_STATUS_HIGH (66..100%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "mq-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "MQ-Sensoren enthalten eine 5-V-Heizspirale (~800 mW, bis 200 °C). Im kalten Zustand driften die Werte stark — mindestens 20 Minuten vorwärmen, bevor kalibriert oder gemessen wird."
+        },
+        {
+          "id": "mq-calibrate-in-fresh-air",
+          "severity": "warning",
+          "category": "api",
+          "text": "calibrateMQSensor() definiert die aktuelle Luft als 0%-Basislinie (und blockiert ~500 ms). Kalibrierung in verbrauchter Luft setzt schlechte Luft auf 0%; immer an frischer Außenluft kalibrieren."
+        },
+        {
+          "id": "mq-heater-power-budget",
+          "severity": "warning",
+          "category": "power",
+          "text": "Jede MQ-Heizung zieht ca. 150–180 mA bei 5 V (~800 mW). 2–4 MQ-Module gleichzeitig können einen USB-Port überlasten und Spannungsabfälle verursachen."
+        },
+        {
+          "id": "mq-10bit-adc-assumption",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Die Widerstandsformel geht von einem 10-Bit-ADC (0..1023) aus. Auf 12-Bit-MCUs wie dem ESP32-S3 sollte analogReadResolution(10) gesetzt werden, da Werte sonst früh sättigen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensorët e Gazit & Cilësisë së Ajrit Seria MQ (MQ-2, MQ-3, MQ-135)",
+      "summary": "Drejtues i unifikuar analog me shumë kanale (deri në 4 sensorë) që kthen rënien e rezistencës së MQ-2, MQ-3, MQ-7 dhe MQ-135 në një pikëzim të kalibruar 0..100%.",
+      "cardinalityNote": "Mban një tabelë fikse me 4 kanale (MAX_MQ_SENSORS = 4) sipas pinit analog; deri në 4 sensorë MQ mund të punojnë njëkohësisht.",
+      "loopHint": "Leximi me getMQSensorScore() ose getMQSensorStatus() është i shpejtë dhe jobllokues; calibrateMQSensor() bllokon ~500 ms (50 lexime) dhe duhet thirrur vetëm në setup() ose me komandë të përdoruesit.",
+      "apiDocs": {
+        "initMQSensor": {
+          "desc": "Regjistron një sensor MQ në një pin hyrës analog (deri në 4 kanale), ngarkon raportin parazgjedhur Rs/R0 në ajër të pastër dhe konfiguron pinin si INPUT.",
+          "params": {
+            "pin": "Pini hyrës analog i lidhur me daljen AO të sensorit (p.sh. A3).",
+            "sensorType": "Konstante MQSensorType: MQ_SENSOR_MQ2, MQ_SENSOR_MQ3, MQ_SENSOR_MQ7 ose MQ_SENSOR_MQ135."
+          },
+          "returns": "true nëse u regjistrua (ose u përditësua); false nëse të 4 kanalet janë të zëna."
+        },
+        "setMQSensorRatio": {
+          "desc": "Ndryshon raportin bazë të ndjeshmërisë Rs/R0 në ajër të pastër për një pin të regjistruar (kufizuar >= 1.01f). Thirreni para calibrateMQSensor().",
+          "params": {
+            "pin": "Pini analog i regjistruar më parë me initMQSensor().",
+            "customRatio": "Raporti i synuar Rs/R0 (vlera të ulëta si 2.0 rrisin ndjeshmërinë; vlera të larta si 10.0 e ulin atë)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "calibrateMQSensor": {
+          "desc": "Mesataron 50 lexime analoge gjatë ~500 ms në ajër të pastër për të llogaritur dhe ruajtur rezistencën bazë R0.",
+          "params": {
+            "pin": "Pini analog i regjistruar më parë me initMQSensor()."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getMQSensorScore": {
+          "desc": "Lexon raportin aktual të rezistencës kundrejt R0 dhe e kthen në një pikëzim intensiteti 0..100%.",
+          "params": {
+            "pin": "Pini analog i regjistruar më parë me initMQSensor()."
+          },
+          "returns": "Pikëzimi i intensitetit nga 0 (ajër i pastër bazë) në 100 (ngopje e lartë), ose 0 nëse pini nuk është inicializuar."
+        },
+        "getMQSensorStatus": {
+          "desc": "Klasifikon pikëzimin aktual të intensitetit në tre nivele paralajmërimi.",
+          "params": {
+            "pin": "Pini analog i regjistruar më parë me initMQSensor()."
+          },
+          "returns": "MQ_STATUS_CLEAN (0..32%), MQ_STATUS_MODERATE (33..65%), ose MQ_STATUS_HIGH (66..100%)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "mq-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Sensorët MQ kanë një rezistencë ngrohëse 5 V (~800 mW, deri në 200 °C). Kur janë të ftohtë vlerat luhaten — lërini të ngrohen të paktën 20 minuta para matjes ose kalibrimit."
+        },
+        {
+          "id": "mq-calibrate-in-fresh-air",
+          "severity": "warning",
+          "category": "api",
+          "text": "calibrateMQSensor() e vendos ajrin aktual si bazë 0% (dhe bllokon ~500 ms). Kalibrimi në ajër të ndotur e bën ajrin e keq 'zero'; kalibroni gjithmonë në ajër të pastër jashtë."
+        },
+        {
+          "id": "mq-heater-power-budget",
+          "severity": "warning",
+          "category": "power",
+          "text": "Çdo ngrohës MQ tërheq ~150–180 mA në 5 V (~800 mW). Përdorimi i 2–4 moduleve MQ njëkohësisht mund të mbingarkojë portën USB dhe të ulë tensionin."
+        },
+        {
+          "id": "mq-10bit-adc-assumption",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Formula e rezistencës supozon ADC 10-bitësh (0..1023). Në MCU 12-bitëshe si ESP32-S3, vendosni analogReadResolution(10) ose vlerat ngopen herët."
+        }
+      ]
+    }
+  }
+}

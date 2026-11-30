@@ -11,10 +11,12 @@ Reads docs/modules/<slug>/{en,de,sq}.md (YAML frontmatter + 4 required sections:
   ## Lab Tasks
 ) and builds from one shared HTML/CSS template:
   1. Sanitized HTML fragments for pack-l10n.<lang>.json:
-     - physics[componentId].guideHtml
+     - physics[componentId].guideHtml  (includes neutral 'MCU' inline SVG flow)
      - drivers[driverId].guideHtml
      - drivers[driverId].labTasksHtml
-  2. Print-ready 2-3 page A4 PDFs under dist/docs/<slug>/<slug>.<lang>.pdf
+  2. Print-ready 2-page A4 PDFs under dist/docs/<slug>/<slug>.<lang>.pdf
+     faithful to the original K-Comp DOCX layout & section order
+     (Hardware Overview -> Software & Programming -> Pitfalls -> Sample Program)
      using WeasyPrint (preferred) or headless Chromium/Edge fallback.
 """
 
@@ -29,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -55,27 +58,50 @@ REQUIRED_LOCALES = ("en", "de", "sq")
 
 LOCALIZED_SECTION_HEADINGS: Dict[str, Dict[str, str]] = {
     "en": {
-        "Hardware & Physics": "Hardware & Physics",
-        "Driver & API": "Driver & API",
-        "Pitfalls": "Pitfalls & Guardrails",
-        "Lab Tasks": "Lab Tasks",
-        "electricalLabel": "Electrical interface",
+        "Hardware & Physics": "Hardware Overview",
+        "Driver & API": "Software & Programming",
+        "Pitfalls": "⚠️ Pitfalls & Troubleshooting",
     },
     "de": {
-        "Hardware & Physics": "Hardware & Physik",
-        "Driver & API": "Treiber & API",
-        "Pitfalls": "Typische Fehler & Hinweise",
-        "Lab Tasks": "Laboraufgaben",
-        "electricalLabel": "Elektrische Schnittstelle",
+        "Hardware & Physics": "Hardware-Überblick",
+        "Driver & API": "Software & Programmierung",
+        "Pitfalls": "⚠️ Typische Fehler & Fehlerbehebung",
     },
     "sq": {
-        "Hardware & Physics": "Hardueri & Fizika",
-        "Driver & API": "Drejtuesi & API",
-        "Pitfalls": "Gabime të Zakonshme & Kujdes",
-        "Lab Tasks": "Detyra Laboratorike",
-        "electricalLabel": "Ndërfaqja elektrike",
+        "Hardware & Physics": "Përmbledhje Harduerike",
+        "Driver & API": "Softueri & Programimi",
+        "Pitfalls": "⚠️ Gabime të Zakonshme & Zgjidhje",
     },
 }
+
+MODULE_ICONS: Dict[str, str] = {
+    "bmp280": "☁️",
+    "ds18b20": "🌡️",
+    "button_start": "🔘",
+    "servo_sg90": "⚙️",
+}
+
+ALLOWED_SPAN_CLASSES = frozenset({
+    "wire-black", "wire-red", "wire-yellow", "wire-brown", "wire-orange", "note-accent", "u",
+})
+
+C_CONTROL_KW = frozenset({
+    "if", "else", "for", "while", "do", "switch", "case", "break", "continue", "return", "true", "false", "NULL",
+})
+C_TYPE_KW = frozenset({
+    "void", "bool", "char", "int", "float", "double", "long", "short", "unsigned", "signed",
+    "uint8_t", "int8_t", "uint16_t", "int16_t", "uint32_t", "int32_t", "const", "static", "struct",
+    "DS18B20Data", "ButtonCallback",
+})
+C_TOKEN_RE = re.compile(
+    r"(?P<cm>//[^\n]*|/\*.*?\*/)"
+    r"|(?P<pp>^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma)[^\n]*)"
+    r"|(?P<str>\"(?:\\.|[^\"\\])*\")"
+    r"|(?P<num>\b(?:0x[0-9A-Fa-f]+|\d+(?:\.\d+)?[uUlLfF]*)\b)"
+    r"|(?P<id>\b[A-Za-z_]\w*\b)"
+    r"|(?P<br>[{}])",
+    re.MULTILINE | re.DOTALL,
+)
 
 
 @dataclass(frozen=True)
@@ -127,7 +153,6 @@ def parse_simple_yaml(raw: str) -> dict:
             idx += 1
             continue
 
-        # Parse list block (either scalar items or list of flat dicts)
         idx += 1
         items: list = []
         while idx < len(lines):
@@ -202,22 +227,87 @@ def split_frontmatter_and_sections(md_text: str, path: Path) -> Tuple[dict, Dict
     return meta, sections
 
 
+def _split_driver_section_for_pdf(driver_md: str) -> Tuple[str, str]:
+    """
+    Split '## Driver & API' at the first Implementation Guide ('### 🚀') or
+    Sample Program ('### 📝') heading so the PDF matches the exact original order:
+      Hardware Overview -> Software & Programming (API) -> Pitfalls -> [Guide] -> Sample Program
+    """
+    lines = driver_md.splitlines()
+    in_code = False
+    for idx, line in enumerate(lines):
+        if line.strip().startswith("```"):
+            in_code = not in_code
+        if not in_code and (line.startswith("### 🚀") or line.startswith("### 📝")):
+            return "\n".join(lines[:idx]).strip(), "\n".join(lines[idx:]).strip()
+    return driver_md, ""
+
+
+def _highlight_c_code(code: str) -> str:
+    """Deterministic C syntax highlighter matching the exact original DOCX palette."""
+    out: List[str] = []
+    pos = 0
+    for m in C_TOKEN_RE.finditer(code):
+        if m.start() > pos:
+            out.append(html.escape(code[pos:m.start()]))
+        tok = m.group(0)
+        kind = m.lastgroup
+        if kind == "cm":
+            out.append(f'<span class="tok-cm">{html.escape(tok)}</span>')
+        elif kind == "pp":
+            out.append(f'<span class="tok-pp">{html.escape(tok)}</span>')
+        elif kind == "str":
+            out.append(f'<span class="tok-str">{html.escape(tok)}</span>')
+        elif kind == "num":
+            out.append(f'<span class="tok-num">{html.escape(tok)}</span>')
+        elif kind == "br":
+            out.append(f'<span class="tok-br">{html.escape(tok)}</span>')
+        elif kind == "id":
+            if tok in C_CONTROL_KW:
+                out.append(f'<span class="tok-kw">{html.escape(tok)}</span>')
+            elif tok in C_TYPE_KW:
+                out.append(f'<span class="tok-ty">{html.escape(tok)}</span>')
+            else:
+                out.append(html.escape(tok))
+        pos = m.end()
+    if pos < len(code):
+        out.append(html.escape(code[pos:]))
+    return "".join(out)
+
+
 def _render_inline(text: str) -> str:
-    """Render inline Markdown (`code`, **bold**, *italic*) safely with HTML escaping."""
+    """Render inline Markdown ([span]{.cls}, `code`, **bold**, __underline__, *italic*, <br>) safely."""
     tokens: List[str] = []
 
-    def _stash_code(match: re.Match[str]) -> str:
+    def _stash(raw_html: str) -> str:
         idx = len(tokens)
-        tokens.append(f"<code>{html.escape(match.group(1))}</code>")
-        return f"\x00CODE{idx}\x00"
+        tokens.append(raw_html)
+        return f"\x00TOK{idx}\x00"
 
-    escaped = re.sub(r"`([^`]+)`", _stash_code, text)
-    escaped = html.escape(escaped, quote=False)
+    def _stash_code(match: re.Match[str]) -> str:
+        return _stash(f"<code>{html.escape(match.group(1))}</code>")
+
+    def _stash_span(match: re.Match[str]) -> str:
+        inner_txt = match.group(1)
+        cls = match.group(2)
+        if cls in ALLOWED_SPAN_CLASSES:
+            return _stash(f'<span class="{cls}">{_render_inline(inner_txt)}</span>')
+        return _render_inline(inner_txt)
+
+    def _stash_br(_match: re.Match[str]) -> str:
+        return _stash("<br />")
+
+    work = re.sub(r"\[([^\]]+)\]\{\.([a-z0-9_-]+)\}", _stash_span, text)
+    work = re.sub(r"`([^`]+)`", _stash_code, work)
+    work = re.sub(r"<br\s*/?>", _stash_br, work, flags=re.IGNORECASE)
+
+    escaped = html.escape(work, quote=False)
     escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"__([^_]+)__", r'<span class="u">\1</span>', escaped)
     escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
 
     for idx, tok in enumerate(tokens):
-        escaped = escaped.replace(f"\x00CODE{idx}\x00", tok)
+        escaped = escaped.replace(f"\x00TOK{idx}\x00", tok)
     return escaped
 
 
@@ -231,7 +321,7 @@ def _split_table_row(line: str) -> List[str]:
 
 
 def markdown_to_html(md: str) -> str:
-    """Zero-dependency Markdown-to-HTML converter supporting headings, lists, tables, and code fences."""
+    """Zero-dependency Markdown-to-HTML converter supporting nested bullets, tables, code blocks & snippets."""
     lines = md.replace("\r\n", "\n").splitlines()
     out: List[str] = []
     i = 0
@@ -247,15 +337,17 @@ def markdown_to_html(md: str) -> str:
 
         # Fenced code block
         if stripped.startswith("```"):
-            lang = re.sub(r"[^a-zA-Z0-9_-]", "", stripped[3:].strip())
+            lang = re.sub(r"[^a-zA-Z0-9_-]", "", stripped[3:].strip()).lower()
             code_lines: List[str] = []
             i += 1
             while i < n and not lines[i].strip().startswith("```"):
                 code_lines.append(lines[i])
                 i += 1
-            i += 1  # consume closing fence
+            i += 1
+            raw_code = "\n".join(code_lines)
+            code_html = _highlight_c_code(raw_code) if lang in ("c", "cpp", "ino") else html.escape(raw_code)
             cls = f' class="language-{lang}"' if lang else ""
-            out.append(f"<pre><code{cls}>{html.escape(chr(10).join(code_lines))}</code></pre>")
+            out.append(f"<pre><code{cls}>{code_html}</code></pre>")
             continue
 
         # Headings H3 / H4
@@ -289,33 +381,77 @@ def markdown_to_html(md: str) -> str:
             out.append(f"<table>{thead}{tbody}</table>")
             continue
 
-        # Unordered list
-        if re.match(r"^[-*]\s+", stripped):
-            items: List[str] = []
-            while i < n and re.match(r"^[-*]\s+", lines[i].strip()):
-                items.append(f"<li>{_render_inline(re.sub(r'^[-*]\s+', '', lines[i].strip()))}</li>")
+        # Unordered list (supports 2-space nested bullets AND indented fenced code blocks!)
+        if re.match(r"^[-*]\s+", line):
+            items_html: List[str] = []
+            while i < n and re.match(r"^[-*]\s+", lines[i]):
+                item_text = re.sub(r"^[-*]\s+", "", lines[i]).strip()
                 i += 1
-            out.append("<ul>" + "".join(items) + "</ul>")
+                sub_parts: List[str] = []
+                sub_bullets: List[str] = []
+
+                def _flush_bullets() -> None:
+                    nonlocal sub_bullets
+                    if sub_bullets:
+                        sub_parts.append("<ul>" + "".join(sub_bullets) + "</ul>")
+                        sub_bullets = []
+
+                while i < n:
+                    nxt = lines[i]
+                    if re.match(r"^  +```", nxt):
+                        _flush_bullets()
+                        lang = re.sub(r"[^a-zA-Z0-9_-]", "", nxt.strip()[3:].strip()).lower()
+                        code_lines = []
+                        i += 1
+                        while i < n and not lines[i].strip().startswith("```"):
+                            code_lines.append(lines[i][2:] if lines[i].startswith("  ") else lines[i])
+                            i += 1
+                        i += 1
+                        raw_code = "\n".join(code_lines)
+                        code_html = _highlight_c_code(raw_code) if lang in ("c", "cpp", "ino") else html.escape(raw_code)
+                        cls = f' class="language-{lang}"' if lang else ""
+                        sub_parts.append(f"<pre><code{cls}>{code_html}</code></pre>")
+                    elif re.match(r"^  +[-*]\s+", nxt):
+                        sub_bullets.append(f"<li>{_render_inline(re.sub(r'^  +[-*]\s+', '', nxt).strip())}</li>")
+                        i += 1
+                    elif nxt.startswith("  ") and nxt.strip():
+                        _flush_bullets()
+                        sub_parts.append(f"<br />{_render_inline(nxt.strip())}")
+                        i += 1
+                    else:
+                        break
+                _flush_bullets()
+                items_html.append(f"<li>{_render_inline(item_text)}{''.join(sub_parts)}</li>")
+            out.append("<ul>" + "".join(items_html) + "</ul>")
             continue
 
         # Ordered list
-        if re.match(r"^\d+\.\s+", stripped):
-            items = []
-            while i < n and re.match(r"^\d+\.\s+", lines[i].strip()):
-                items.append(f"<li>{_render_inline(re.sub(r'^\d+\.\s+', '', lines[i].strip()))}</li>")
+        if re.match(r"^\d+\.\s+", line):
+            items_html = []
+            while i < n and re.match(r"^\d+\.\s+", lines[i]):
+                item_text = re.sub(r"^\d+\.\s+", "", lines[i]).strip()
                 i += 1
-            out.append("<ol>" + "".join(items) + "</ol>")
+                extra_lines: List[str] = []
+                while i < n and lines[i].startswith("  ") and lines[i].strip() and not lines[i].strip().startswith("```"):
+                    extra_lines.append(lines[i].strip())
+                    i += 1
+                body = _render_inline(item_text)
+                if extra_lines:
+                    body += "<br />" + "<br />".join(_render_inline(el) for el in extra_lines)
+                items_html.append(f"<li>{body}</li>")
+            out.append("<ol>" + "".join(items_html) + "</ol>")
             continue
 
         # Paragraph
         para_lines: List[str] = []
         while i < n:
-            cur = lines[i].strip()
+            cur_line = lines[i]
+            cur = cur_line.strip()
             if (
                 not cur
                 or cur.startswith(("```", "### ", "#### "))
-                or re.match(r"^[-*]\s+", cur)
-                or re.match(r"^\d+\.\s+", cur)
+                or re.match(r"^[-*]\s+", cur_line)
+                or re.match(r"^\d+\.\s+", cur_line)
             ):
                 break
             para_lines.append(cur)
@@ -342,13 +478,13 @@ def _wrap_svg_label(label: str, max_chars: int = 16) -> List[str]:
 
 
 def render_signal_flow_svg(flow: List[str], flow_dir: str) -> str:
-    """Render a clean, filter-free inline SVG signal-flow diagram."""
+    """Render a clean, filter-free inline SVG signal-flow diagram for Web Configurator Layer-1."""
     count = len(flow)
-    box_w = 132
-    box_h = 54
-    gap = 28
-    pad_x = 12
-    pad_y = 12
+    box_w = 130
+    box_h = 46
+    gap = 24
+    pad_x = 8
+    pad_y = 8
     total_w = pad_x * 2 + count * box_w + max(0, count - 1) * gap
     total_h = pad_y * 2 + box_h
 
@@ -360,40 +496,39 @@ def render_signal_flow_svg(flow: List[str], flow_dir: str) -> str:
         x = pad_x + idx * (box_w + gap)
         y = pad_y
         is_mcu = node.strip() == "MCU"
-        fill = "#0f766e" if is_mcu else "#ffffff"
-        stroke = "#0f766e" if is_mcu else "#64748b"
-        text_fill = "#ffffff" if is_mcu else "#0f172a"
+        fill = "#FFFFCC" if is_mcu else "#ffffff"
+        stroke = "#000000" if is_mcu else "#808080"
+        text_fill = "#000000"
         font_w = "700" if is_mcu else "600"
 
         parts.append(
-            f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="7" ry="7" '
-            f'fill="{fill}" stroke="{stroke}" stroke-width="1.6" />'
+            f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="4" ry="4" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.3" />'
         )
         wrapped = _wrap_svg_label(node, max_chars=17)
-        line_h = 13
-        start_y = y + (box_h / 2) - ((len(wrapped) - 1) * line_h / 2) + 4
+        line_h = 12
+        start_y = y + (box_h / 2) - ((len(wrapped) - 1) * line_h / 2) + 3.5
         for li, line in enumerate(wrapped):
             ty = round(start_y + li * line_h, 1)
             parts.append(
                 f'<text x="{x + box_w / 2}" y="{ty}" text-anchor="middle" '
-                f'fill="{text_fill}" font-size="10.5" font-weight="{font_w}" '
-                f'font-family="Segoe UI, Arial, sans-serif">{html.escape(line)}</text>'
+                f'fill="{text_fill}" font-size="10" font-weight="{font_w}" '
+                f'font-family="Calibri, Segoe UI, Arial, sans-serif">{html.escape(line)}</text>'
             )
 
         if idx < count - 1:
             ax1 = x + box_w + 3
-            ax2 = x + box_w + gap - 4
+            ax2 = x + box_w + gap - 3
             ay = y + box_h / 2
             parts.append(
-                f'<line x1="{ax1}" y1="{ay}" x2="{ax2}" y2="{ay}" stroke="#0f766e" stroke-width="2" />'
+                f'<line x1="{ax1}" y1="{ay}" x2="{ax2}" y2="{ay}" stroke="#333333" stroke-width="1.6" />'
             )
-            # Right arrowhead
             parts.append(
-                f'<polygon points="{ax2},{ay} {ax2 - 6},{ay - 4} {ax2 - 6},{ay + 4}" fill="#0f766e" />'
+                f'<polygon points="{ax2},{ay} {ax2 - 6},{ay - 3.5} {ax2 - 6},{ay + 3.5}" fill="#333333" />'
             )
             if flow_dir == "bi":
                 parts.append(
-                    f'<polygon points="{ax1},{ay} {ax1 + 6},{ay - 4} {ax1 + 6},{ay + 4}" fill="#0f766e" />'
+                    f'<polygon points="{ax1},{ay} {ax1 + 6},{ay - 3.5} {ax1 + 6},{ay + 3.5}" fill="#333333" />'
                 )
 
     parts.append("</svg>")
@@ -425,40 +560,44 @@ def build_module_doc(
 
     headings = LOCALIZED_SECTION_HEADINGS[locale]
     signal_svg = render_signal_flow_svg(flow, flow_dir)
-    flow_note_html = (
-        f'<p class="kcomp-signal-note">{html.escape(str(meta["flowNote"]))}</p>'
-        if meta.get("flowNote")
+    flow_box = f'<div class="kcomp-signal-flow">{signal_svg}</div>'
+
+    physics_body_html = markdown_to_html(sections["Hardware & Physics"])
+    physics_pdf_html = sanitize_html_fragment(
+        f'<div class="kcomp-doc-fragment kcomp-physics-guide">{physics_body_html}</div>'
+    )
+    # Layer-1 web fragment includes the sanitized inline SVG diagram
+    physics_html = sanitize_html_fragment(
+        f'<div class="kcomp-doc-fragment kcomp-physics-guide">{physics_body_html}{flow_box}</div>'
+    )
+
+    driver_api_md, guide_and_sample_md = _split_driver_section_for_pdf(sections["Driver & API"])
+    driver_api_html = sanitize_html_fragment(
+        f'<div class="kcomp-doc-fragment kcomp-driver-guide">{markdown_to_html(driver_api_md)}</div>'
+    )
+    guide_and_sample_html = (
+        sanitize_html_fragment(
+            f'<section class="doc-section"><div class="kcomp-doc-fragment kcomp-sample-section">'
+            f"{markdown_to_html(guide_and_sample_md)}</div></section>"
+        )
+        if guide_and_sample_md
         else ""
     )
-    elec_box = (
-        f'<div class="kcomp-electrical-summary"><strong>{html.escape(headings["electricalLabel"])}:</strong> '
-        f'{html.escape(str(meta["electrical"]))}</div>'
-    )
-    flow_box = f'<div class="kcomp-signal-flow">{signal_svg}{flow_note_html}</div>'
 
-    physics_raw = (
-        f'<div class="kcomp-doc-fragment kcomp-physics-guide">'
-        f"{elec_box}{flow_box}{markdown_to_html(sections['Hardware & Physics'])}</div>"
-    )
-    driver_raw = (
+    # Full Layer-3 web fragment combines API + Implementation Guide + Sample Program
+    driver_html = sanitize_html_fragment(
         f'<div class="kcomp-doc-fragment kcomp-driver-guide">'
         f"{markdown_to_html(sections['Driver & API'])}</div>"
     )
-    pitfalls_raw = (
+    pitfalls_html = sanitize_html_fragment(
         f'<div class="kcomp-doc-fragment kcomp-pitfalls-box">'
         f"{markdown_to_html(sections['Pitfalls'])}</div>"
     )
-    lab_raw = (
+    lab_tasks_html = sanitize_html_fragment(
         f'<div class="kcomp-doc-fragment kcomp-lab-tasks">'
         f"{markdown_to_html(sections['Lab Tasks'])}</div>"
     )
 
-    physics_html = sanitize_html_fragment(physics_raw)
-    driver_html = sanitize_html_fragment(driver_raw)
-    pitfalls_html = sanitize_html_fragment(pitfalls_raw)
-    lab_tasks_html = sanitize_html_fragment(lab_raw)
-
-    # Hygiene and safety audit on every generated fragment and raw markdown
     for label, frag in (
         ("physics.guideHtml", physics_html),
         ("driver.guideHtml", driver_html),
@@ -473,25 +612,26 @@ def build_module_doc(
     if raw_hits:
         raise ValueError(f"{md_path}: forbidden term(s) in Markdown: {', '.join(raw_hits)}")
 
+    slug = str(meta["slug"])
+    driver_id = str(meta["driverId"])
+    icon = str(meta.get("icon") or MODULE_ICONS.get(slug, "📘"))
+    running_header = str(meta.get("runningHeader") or f"K-Comp V2 – {meta['title']} and kcomp_{driver_id}.h")
+    running_header_css = running_header.replace("\\", "\\\\").replace('"', '\\"')
+    rendered_css = template_css.replace("{{RUNNING_HEADER_CSS}}", running_header_css)
+
     standalone = (
         template_html
         .replace("{{LANG}}", html.escape(locale))
         .replace("{{TITLE}}", html.escape(str(meta["title"])))
-        .replace("{{SUBTITLE}}", html.escape(str(meta.get("subtitle", ""))))
-        .replace("{{CSS}}", template_css)
-        .replace("{{COMPONENT_ID}}", html.escape(str(meta["componentId"])))
-        .replace("{{DRIVER_ID}}", html.escape(str(meta["driverId"])))
-        .replace("{{LOCALE_UPPER}}", html.escape(locale.upper()))
-        .replace("{{SLUG}}", html.escape(str(meta["slug"])))
-        .replace("{{PACK_ID}}", html.escape(pack_id))
+        .replace("{{ICON}}", html.escape(icon))
+        .replace("{{CSS}}", rendered_css)
         .replace("{{HEADING_PHYSICS}}", html.escape(headings["Hardware & Physics"]))
         .replace("{{HEADING_DRIVER}}", html.escape(headings["Driver & API"]))
-        .replace("{{HEADING_PITFALLS}}", html.escape(headings["Pitfalls"]))
-        .replace("{{HEADING_LABS}}", html.escape(headings["Lab Tasks"]))
-        .replace("{{PHYSICS_HTML}}", physics_html)
-        .replace("{{DRIVER_HTML}}", driver_html)
+        .replace("{{HEADING_PITFALLS}}", html.escape(str(meta.get("pitfallsHeading") or headings["Pitfalls"])))
+        .replace("{{PHYSICS_PDF_HTML}}", physics_pdf_html)
+        .replace("{{DRIVER_API_HTML}}", driver_api_html)
         .replace("{{PITFALLS_HTML}}", pitfalls_html)
-        .replace("{{LAB_TASKS_HTML}}", lab_tasks_html)
+        .replace("{{GUIDE_AND_SAMPLE_HTML}}", guide_and_sample_html)
     )
 
     return ParsedModuleDoc(
@@ -575,7 +715,6 @@ def _find_chromium_binary() -> Optional[str]:
 def count_pdf_pages(pdf_path: Path) -> int:
     """Count pages in a PDF file using zero-dependency byte inspection."""
     raw = pdf_path.read_bytes()
-    # Match individual page dictionary objects (/Type /Page not followed by 's')
     return len(re.findall(rb"/Type\s*/Page\b(?!s)", raw))
 
 
@@ -614,7 +753,6 @@ def render_pdf(html_content: str, output_pdf: Path, engine: str = "auto") -> str
             ]
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
             if proc.returncode != 0 or not output_pdf.is_file() or output_pdf.stat().st_size == 0:
-                # Fallback to legacy --headless flag for older builds
                 cmd[1] = "--headless"
                 proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
                 if proc.returncode != 0 or not output_pdf.is_file() or output_pdf.stat().st_size == 0:
@@ -631,14 +769,16 @@ def main() -> int:
     parser.add_argument("--docs-root", default="docs/modules", help="Directory containing <slug>/{en,de,sq}.md")
     parser.add_argument("--pdf-out", default="dist/docs", help="Output directory for A4 PDFs")
     parser.add_argument("--fragments-out", default="", help="Optional JSON file dumping sanitized fragments")
-    parser.add_argument("--pack-id", default="kcomp-avr-v2", help="Pack ID stamped in PDF footer")
+    parser.add_argument("--pack-id", default="kcomp-avr-v2", help="Pack ID stamped in metadata")
     parser.add_argument(
         "--pdf-engine",
         choices=("auto", "weasyprint", "chromium", "none"),
         default="auto",
         help="PDF rendering backend",
     )
-    parser.add_argument("--check-pages", action="store_true", help="Verify every rendered PDF is 2-3 A4 pages")
+    parser.add_argument("--check-pages", action="store_true", help="Verify every rendered PDF is within allowed A4 page bounds")
+    parser.add_argument("--max-pages", type=int, default=3, help="Maximum allowed A4 pages per PDF when --check-pages is set")
+    parser.add_argument("--workers", type=int, default=4, help="Parallel PDF rendering workers")
     args = parser.parse_args()
 
     docs_root = Path(args.docs_root).resolve()
@@ -655,7 +795,7 @@ def main() -> int:
 
     fragments_dump: Dict[str, dict] = {}
     pdf_out = Path(args.pdf_out).resolve()
-    rendered_count = 0
+    render_jobs: List[Tuple[str, str, str, Path]] = []
 
     for slug in sorted(parsed):
         fragments_dump[slug] = {}
@@ -675,17 +815,37 @@ def main() -> int:
             }
             if args.pdf_engine != "none":
                 pdf_path = pdf_out / slug / f"{slug}.{loc}.pdf"
-                used_engine = render_pdf(doc.standalone_html, pdf_path, engine=args.pdf_engine)
-                pages = count_pdf_pages(pdf_path)
-                rendered_count += 1
-                try:
-                    display_path = pdf_path.relative_to(Path.cwd())
-                except ValueError:
-                    display_path = pdf_path
-                print(f"[PDF]  {display_path} ({pages} pages via {used_engine})")
-                if args.check_pages and not (2 <= pages <= 3):
-                    print(f"[FAIL] {pdf_path}: expected 2-3 A4 pages, got {pages}")
-                    return 1
+                render_jobs.append((slug, loc, doc.standalone_html, pdf_path))
+
+    rendered_count = 0
+    page_failures: List[str] = []
+    if render_jobs:
+        def _run_job(job: Tuple[str, str, str, Path]) -> Tuple[Path, int, str]:
+            _, _, html_src, out_pdf = job
+            used = render_pdf(html_src, out_pdf, engine=args.pdf_engine)
+            return out_pdf, count_pdf_pages(out_pdf), used
+
+        workers = max(1, min(args.workers, len(render_jobs)))
+        if workers == 1:
+            results = [_run_job(j) for j in render_jobs]
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                results = list(pool.map(_run_job, render_jobs))
+
+        for pdf_path, pages, used_engine in results:
+            rendered_count += 1
+            try:
+                display_path = pdf_path.relative_to(Path.cwd())
+            except ValueError:
+                display_path = pdf_path
+            print(f"[PDF]  {display_path} ({pages} pages via {used_engine})")
+            if args.check_pages and not (2 <= pages <= args.max_pages):
+                page_failures.append(f"{pdf_path}: expected 2-{args.max_pages} A4 pages, got {pages}")
+
+    if page_failures:
+        for msg in page_failures:
+            print(f"[FAIL] {msg}")
+        return 1
 
     if args.fragments_out:
         out_file = Path(args.fragments_out)

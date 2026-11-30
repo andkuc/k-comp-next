@@ -1,0 +1,299 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "as7343",
+  "componentIds": ["as7343"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 30
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateAS7343()",
+    "blocking": true,
+    "maxBlockingMs": 800,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "as7343",
+    "pdfPath": "dist/docs/as7343/as7343.{locale}.pdf"
+  },
+  "functions": {
+    "initAS7343": {
+      "phase": "init",
+      "call": "initAS7343(AS7343_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 15
+    },
+    "updateAS7343": {
+      "phase": "update",
+      "call": "updateAS7343()",
+      "blocking": true,
+      "maxBlockingMs": 800
+    },
+    "getAS7343Data": {
+      "phase": "read",
+      "call": "getAS7343Data()",
+      "blocking": false
+    },
+    "setAS7343LED": {
+      "phase": "act",
+      "call": "setAS7343LED(true, 10)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "setAS7343Gain": {
+      "phase": "config",
+      "call": "setAS7343Gain(6)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_as7343.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initAS7343(AS7343_I2C_ADDR)) {",
+        "  Serial.println(\"AS7343 not found on I2C bus\");",
+        "}",
+        "setAS7343Gain(6);",
+        "setAS7343LED(true, 10);"
+      ],
+      "loop": [
+        "if (updateAS7343()) {",
+        "  AS7343Data spec = getAS7343Data();",
+        "  Serial.println(spec.clear);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "AS7343 14-Channel Spectral Sensor",
+      "summary": "Zero-heap I2C driver capturing 11 visible spectral bands (405–745 nm), broadband clear, and 855 nm NIR via 18-channel Auto-SMUX with onboard LED control.",
+      "cardinalityNote": "Stores the I2C address, ready flag, and latest AS7343Data snapshot in 30 bytes of static SRAM; supports one active AS7343 at fixed address 0x39.",
+      "loopHint": "Call updateAS7343() whenever you want a fresh spectral scan (blocks ~150 ms during Auto-SMUX integration, up to 800 ms timeout), then read the snapshot with getAS7343Data().",
+      "apiDocs": {
+        "initAS7343": {
+          "desc": "Starts I2C, powers on the AS7343, sets ~50 ms integration per cycle (ATIME=29, ASTEP=599) with 32x default gain (level 6), and enables the 18-channel Auto-SMUX sequencer.",
+          "params": {
+            "address": "7-bit I2C address (default AS7343_I2C_ADDR = 0x39)."
+          },
+          "returns": "true if the sensor acknowledged on I2C and was configured; false otherwise."
+        },
+        "updateAS7343": {
+          "desc": "Polls STATUS2 (AVALID) with 5 ms intervals until all 18 Auto-SMUX channels finish (~150 ms typical, 800 ms timeout), reads 36 bytes over I2C, and maps them into AS7343Data.",
+          "returns": "true when a fresh spectral snapshot was captured; false if uninitialized or timed out."
+        },
+        "getAS7343Data": {
+          "desc": "Returns the most recent AS7343Data struct containing 405–745 nm spectral channels, averaged clear channel, 855 nm NIR, and valid/updated flags.",
+          "returns": "Copy of the cached AS7343Data snapshot."
+        },
+        "setAS7343LED": {
+          "desc": "Turns the onboard white illumination LED on or off and configures its constant-current driver (clamped to 4..255 mA; ignored until initAS7343() succeeds).",
+          "params": {
+            "enable": "true to turn the onboard illumination LED on, false to turn it off.",
+            "current_mA": "LED drive current in mA (default 10; clamped to 4..255 mA — keep 4..20 mA for close scans to avoid glare and heating)."
+          },
+          "returns": "None."
+        },
+        "setAS7343Gain": {
+          "desc": "Updates the analog gain level in CFG1 (clamped to 0..12, where 0 = 0.5x, 6 = 32x default, 12 = 2048x; ignored until initAS7343() succeeds).",
+          "params": {
+            "gain_level": "Gain index from 0 (0.5x) to 12 (2048x); 6 (32x) is a balanced default."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as7343-specular-glare",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Holding glossy surfaces directly against the lens reflects the white LED straight back and saturates all channels. Hold samples at a slight angle 2–3 cm above the sensor."
+        },
+        {
+          "id": "as7343-blocking-update",
+          "severity": "warning",
+          "category": "timing",
+          "text": "updateAS7343() blocks for ~150 ms per 18-channel Auto-SMUX scan (up to 800 ms timeout if disconnected). Avoid calling it every millisecond alongside delay-sensitive button or gesture polling."
+        },
+        {
+          "id": "as7343-led-current-heat",
+          "severity": "tip",
+          "category": "power",
+          "text": "Although setAS7343LED() accepts up to 255 mA, keep current_mA low (4–20 mA) for close reflective scans to prevent channel saturation, self-heating, and high bus current."
+        },
+        {
+          "id": "as7343-fixed-address",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The AS7343 uses fixed I2C address 0x39, which cannot share an unmultiplexed I2C bus with another 0x39 device."
+        }
+      ]
+    },
+    "de": {
+      "title": "AS7343 14-Kanal-Spektralsensor",
+      "summary": "Heap-freier I2C-Treiber für 11 sichtbare Spektralbänder (405–745 nm), Breitband-Clear und 855-nm-NIR über 18-Kanal-Auto-SMUX mit integrierter Beleuchtungs-LED.",
+      "cardinalityNote": "Speichert I2C-Adresse, Status-Flag und letzten AS7343Data-Snapshot in 30 Byte statischem SRAM; unterstützt einen aktiven AS7343 auf der festen Adresse 0x39.",
+      "loopHint": "Rufe updateAS7343() für jede neue Spektralmessung auf (blockiert ~150 ms während Auto-SMUX, max. 800 ms Timeout) und lies den Snapshot danach mit getAS7343Data().",
+      "apiDocs": {
+        "initAS7343": {
+          "desc": "Startet I2C, schaltet den AS7343 ein, konfiguriert ~50 ms Integration pro Zyklus (ATIME=29, ASTEP=599) bei 32x Standardverstärkung (Stufe 6) und aktiviert 18-Kanal-Auto-SMUX.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard AS7343_I2C_ADDR = 0x39)."
+          },
+          "returns": "true, wenn der Sensor auf I2C antwortet und konfiguriert wurde; sonst false."
+        },
+        "updateAS7343": {
+          "desc": "Fragt STATUS2 (AVALID) im 5-ms-Takt ab, bis alle 18 Auto-SMUX-Kanäle bereit sind (~150 ms typisch, 800 ms Timeout), liest 36 Byte über I2C und füllt AS7343Data.",
+          "returns": "true bei neuer gültiger Spektralmessung; false bei fehlender Initialisierung oder Timeout."
+        },
+        "getAS7343Data": {
+          "desc": "Liefert das zuletzt gespeicherte AS7343Data-Struct mit den 405–745-nm-Kanälen, gemitteltem Clear-Kanal, 855-nm-NIR sowie valid/updated-Flags.",
+          "returns": "Kopie des zwischengespeicherten AS7343Data-Snapshots."
+        },
+        "setAS7343LED": {
+          "desc": "Schaltet die weiße Onboard-LED ein oder aus und stellt den Konstantstrom ein (begrenzt auf 4..255 mA; erst nach erfolgreichem initAS7343() wirksam).",
+          "params": {
+            "enable": "true zum Einschalten der weißen LED, false zum Ausschalten.",
+            "current_mA": "LED-Strom in mA (Standard 10; begrenzt auf 4..255 mA — für Nahmessungen 4..20 mA gegen Blendung und Erwärmung wählen)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setAS7343Gain": {
+          "desc": "Ändert die analoge Verstärkungsstufe in CFG1 (begrenzt auf 0..12, wobei 0 = 0,5x, 6 = 32x Standard, 12 = 2048x; erst nach initAS7343() wirksam).",
+          "params": {
+            "gain_level": "Verstärkungsstufe von 0 (0,5x) bis 12 (2048x); 6 (32x) ist ein ausgewogener Standardwert."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as7343-specular-glare",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Glänzende Oberflächen direkt an der Linse reflektieren die weiße LED direkt zurück und übersteuern alle Kanäle. Objekte leicht schräg in 2–3 cm Abstand halten."
+        },
+        {
+          "id": "as7343-blocking-update",
+          "severity": "warning",
+          "category": "timing",
+          "text": "updateAS7343() blockiert ~150 ms pro 18-Kanal-Auto-SMUX-Scan (bis 800 ms bei Timeout). Nicht mit hoher Rate parallel zu zeitkritischem Taster- oder Gesten-Polling aufrufen."
+        },
+        {
+          "id": "as7343-led-current-heat",
+          "severity": "tip",
+          "category": "power",
+          "text": "Obwohl setAS7343LED() bis 255 mA akzeptiert, sollte current_mA bei Nahmessungen niedrig bleiben (4–20 mA), um Übersteuerung, Eigenerwärmung und hohen Stromverbrauch zu vermeiden."
+        },
+        {
+          "id": "as7343-fixed-address",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Der AS7343 verwendet die feste I2C-Adresse 0x39 und kann nicht ohne I2C-Multiplexer mit einem weiteren 0x39-Gerät kombiniert werden."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Spektral 14-Kanalësh AS7343",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për 11 banda spektrale të dukshme (405–745 nm), kanal Clear dhe NIR 855 nm me Auto-SMUX 18-kanalësh dhe LED ndriçimi.",
+      "cardinalityNote": "Ruan adresën I2C, gjendjen dhe strukturën e fundit AS7343Data në 30 bajt SRAM statik; mbështet një AS7343 aktiv në adresën fikse 0x39.",
+      "loopHint": "Thirrni updateAS7343() kur dëshironi një skanim të ri spektral (bllokon ~150 ms gjatë Auto-SMUX, maksimumi 800 ms timeout), pastaj lexoni rezultatin me getAS7343Data().",
+      "apiDocs": {
+        "initAS7343": {
+          "desc": "Nis I2C, ndez AS7343, konfiguron integrimin ~50 ms për cikël (ATIME=29, ASTEP=599) me fitim parazgjedhur 32x (niveli 6) dhe aktivizon sekuencuesin 18-kanalësh Auto-SMUX.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur AS7343_I2C_ADDR = 0x39)."
+          },
+          "returns": "true nëse sensori përgjigjet në I2C dhe konfigurohet; përndryshe false."
+        },
+        "updateAS7343": {
+          "desc": "Kontrollon STATUS2 (AVALID) çdo 5 ms derisa të përfundojnë të 18 kanalet Auto-SMUX (~150 ms zakonisht, 800 ms timeout), lexon 36 bajt në I2C dhe mbush AS7343Data.",
+          "returns": "true kur merret një skanim i ri; false nëse nuk është inicializuar ose kalon koha."
+        },
+        "getAS7343Data": {
+          "desc": "Kthen strukturën më të fundit AS7343Data me kanalet 405–745 nm, kanalin mesatar Clear, NIR 855 nm dhe flamujt valid/updated.",
+          "returns": "Kopje e strukturës së ruajtur AS7343Data."
+        },
+        "setAS7343LED": {
+          "desc": "Ndez ose fik LED-in e bardhë në bord dhe vendos rrymën e tij konstante (kufizuar në 4..255 mA; injorohet derisa initAS7343() të ketë sukses).",
+          "params": {
+            "enable": "true për ta ndezur LED-in e bardhë, false për ta fikur.",
+            "current_mA": "Rryma e LED-it në mA (parazgjedhur 10; kufizuar në 4..255 mA — mbani 4..20 mA për skanime afër që të shmangni verbimin dhe nxehjen)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setAS7343Gain": {
+          "desc": "Përditëson nivelin e fitimit analog në CFG1 (kufizuar në 0..12, ku 0 = 0.5x, 6 = 32x parazgjedhur, 12 = 2048x; injorohet para initAS7343()).",
+          "params": {
+            "gain_level": "Indeksi i fitimit nga 0 (0.5x) deri në 12 (2048x); 6 (32x) është vlerë e balancuar."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as7343-specular-glare",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Mbajtja e objekteve me shkëlqim ngjitur me lenten reflekton LED-in e bardhë drejt sensorit dhe verbëron kanalet. Mbajini objektet në kënd të lehtë, 2–3 cm mbi sensor."
+        },
+        {
+          "id": "as7343-blocking-update",
+          "severity": "warning",
+          "category": "timing",
+          "text": "updateAS7343() bllokon për ~150 ms për çdo skanim Auto-SMUX (deri 800 ms në timeout). Shmangni thirrjen e shpeshtë krah butonave ose sensorëve të gjesteve të ndjeshëm ndaj vonesës."
+        },
+        {
+          "id": "as7343-led-current-heat",
+          "severity": "tip",
+          "category": "power",
+          "text": "Edhe pse setAS7343LED() pranon deri 255 mA, mbani current_mA të ulët (4–20 mA) për skanime afër për të shmangur ngopjen e kanaleve, nxehjen dhe rrymën e lartë."
+        },
+        {
+          "id": "as7343-fixed-address",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "AS7343 përdor adresën fikse I2C 0x39 dhe nuk mund të ndajë të njëjtën linjë I2C me një pajisje tjetër 0x39 pa multiplekser."
+        }
+      ]
+    }
+  }
+}

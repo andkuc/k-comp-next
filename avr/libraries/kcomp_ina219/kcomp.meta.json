@@ -1,0 +1,319 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ina219",
+  "componentIds": ["ina219"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 4
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ina219",
+    "pdfPath": "dist/docs/ina219/ina219.{locale}.pdf"
+  },
+  "functions": {
+    "initINA219": {
+      "phase": "init",
+      "call": "initINA219(INA219_ADDR_DEFAULT)",
+      "blocking": true,
+      "maxBlockingMs": 75
+    },
+    "getINA219BusVoltage_V": {
+      "phase": "read",
+      "call": "getINA219BusVoltage_V()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getINA219ShuntVoltage_mV": {
+      "phase": "read",
+      "call": "getINA219ShuntVoltage_mV()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getINA219Current_mA": {
+      "phase": "read",
+      "call": "getINA219Current_mA()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getINA219Power_mW": {
+      "phase": "read",
+      "call": "getINA219Power_mW()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "setINA219HighPrecision": {
+      "phase": "config",
+      "call": "setINA219HighPrecision(false)",
+      "blocking": true,
+      "maxBlockingMs": 72
+    },
+    "isINA219Overflow": {
+      "phase": "read",
+      "call": "isINA219Overflow()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ina219.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initINA219(INA219_ADDR_DEFAULT)) {",
+        "  Serial.println(\"INA219 not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "float busV = getINA219BusVoltage_V();",
+        "float currentMa = getINA219Current_mA();",
+        "float powerMw = getINA219Power_mW();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "INA219 DC Current, Voltage & Power Monitor",
+      "summary": "Zero-heap I2C power monitor driver with 0.1 Ω shunt calibration and 128x hardware averaging for bus voltage (V), shunt voltage (mV), current (mA), and power (mW).",
+      "cardinalityNote": "Stores active I2C address, configuration mask, and overflow state in module-private static globals; supports one active INA219 sensor per sketch.",
+      "loopHint": "No periodic update call is required; hardware continuously refreshes 128-sample averages (~68 ms) in the background.",
+      "apiDocs": {
+        "initINA219": {
+          "desc": "Starts the I2C bus, verifies ACK at the given address, resets the INA219, loads 0.1 Ω calibration (4096) in Standard Mode (32V / ±3200 mA, 128x averaging), and waits 70 ms for the first average.",
+          "params": {
+            "address": "7-bit I2C address selected via A0/A1 solder jumpers (INA219_ADDR_DEFAULT = 0x40, INA219_ADDR_A0 = 0x41, INA219_ADDR_A1 = 0x44, INA219_ADDR_A0_A1 = 0x45)."
+          },
+          "returns": "true if the INA219 acknowledged on I2C and was configured; false if missing."
+        },
+        "getINA219BusVoltage_V": {
+          "desc": "Reads the Bus Voltage register (VIN- to GND) at 4 mV/LSB resolution and updates the internal overflow flag.",
+          "returns": "Supply voltage at VIN- relative to GND in Volts (V)."
+        },
+        "getINA219ShuntVoltage_mV": {
+          "desc": "Reads the signed 16-bit voltage drop across the 0.1 Ω shunt resistor (VIN+ minus VIN-) at 10 µV/LSB resolution.",
+          "returns": "Shunt voltage drop in millivolts (mV)."
+        },
+        "getINA219Current_mA": {
+          "desc": "Reads the signed Current register computed internally from the shunt voltage and calibration constant (0.1 mA/LSB).",
+          "returns": "Load current in milliamps (mA; negative if current flows from VIN- to VIN+)."
+        },
+        "getINA219Power_mW": {
+          "desc": "Reads the Power register computed internally from bus voltage and load current (2.0 mW/LSB).",
+          "returns": "Consumed load power in milliwatts (mW)."
+        },
+        "setINA219HighPrecision": {
+          "desc": "Switches between High-Precision Mode (16V bus, PGA /1, ±400 mA) and Standard Mode (32V bus, PGA /8, ±3200 mA), then waits 70 ms for a fresh 128x average.",
+          "params": {
+            "enable": "true for High-Precision Mode (up to 16V / ±400 mA); false for Standard Mode (up to 32V / ±3200 mA)."
+          },
+          "returns": "None."
+        },
+        "isINA219Overflow": {
+          "desc": "Reads the math-overflow (OVF) status bit from the Bus Voltage register to check whether current or power exceeded the active range.",
+          "returns": "true if an overflow occurred in the active measurement range; false otherwise."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ina219-low-side-wiring-trap",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Wire the INA219 on the High-Side: [Power +] -> [VIN+ | INA219 | VIN-] -> [Load] -> [GND]. Placing it on the Low-Side (after the load) causes Bus Voltage to read 0.00 V and Power to read 0.0 mW."
+        },
+        {
+          "id": "ina219-common-ground",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "The monitored load power supply MUST share a common GND with the MCU and INA219; without common ground, bus voltage readings float and may exceed common-mode limits."
+        },
+        {
+          "id": "ina219-high-precision-limits",
+          "severity": "warning",
+          "category": "api",
+          "text": "High-Precision Mode reduces the maximum range to 16 V and ±400 mA and blocks for 70 ms when toggled. Check isINA219Overflow() to detect range saturation."
+        },
+        {
+          "id": "ina219-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Although the hardware supports addresses 0x40/0x41/0x44/0x45, this driver stores a single static address and supports only one active INA219 per sketch."
+        }
+      ]
+    },
+    "de": {
+      "title": "INA219 DC-Strom-, Spannungs- & Leistungssensor",
+      "summary": "Heap-freier I2C-Treiber mit 0,1-Ω-Shunt-Kalibrierung und 128-facher Hardware-Mittelung für Busspannung (V), Shunt-Spannung (mV), Strom (mA) und Leistung (mW).",
+      "cardinalityNote": "Speichert aktive I2C-Adresse, Konfigurationsmaske und Overflow-Flag in modulprivaten statischen Variablen; unterstützt genau einen aktiven INA219 pro Programm.",
+      "loopHint": "Kein periodischer Update-Aufruf nötig; die Hardware aktualisiert die 128-fach gemittelten Messwerte (~68 ms) kontinuierlich im Hintergrund.",
+      "apiDocs": {
+        "initINA219": {
+          "desc": "Startet den I2C-Bus, prüft die Antwort an der Adresse, setzt den INA219 zurück, lädt die 0,1-Ω-Kalibrierung (4096) im Standard-Modus (32 V / ±3200 mA, 128x Mittelung) und wartet 70 ms auf den ersten Mittelwert.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse gemäß A0/A1-Lötbrücken (INA219_ADDR_DEFAULT = 0x40, INA219_ADDR_A0 = 0x41, INA219_ADDR_A1 = 0x44, INA219_ADDR_A0_A1 = 0x45)."
+          },
+          "returns": "true, wenn der INA219 über I2C antwortet und konfiguriert wurde; sonst false."
+        },
+        "getINA219BusVoltage_V": {
+          "desc": "Liest das Busspannungs-Register (VIN- gegen GND) mit 4 mV/LSB Auflösung und aktualisiert das interne Overflow-Flag.",
+          "returns": "Versorgungsspannung an VIN- gegen GND in Volt (V)."
+        },
+        "getINA219ShuntVoltage_mV": {
+          "desc": "Liest den vorzeichenbehafteten 16-Bit-Spannungsabfall über dem 0,1-Ω-Shunt (VIN+ minus VIN-) mit 10 µV/LSB Auflösung.",
+          "returns": "Shunt-Spannungsabfall in Millivolt (mV)."
+        },
+        "getINA219Current_mA": {
+          "desc": "Liest das intern aus Shunt-Spannung und Kalibrierkonstante berechnete Stromregister (0,1 mA/LSB).",
+          "returns": "Laststrom in Milliampere (mA; negativ bei Stromrichtung von VIN- nach VIN+)."
+        },
+        "getINA219Power_mW": {
+          "desc": "Liest das intern aus Busspannung und Strom berechnete Leistungsregister (2,0 mW/LSB).",
+          "returns": "Aufgenommene Leistung der Last in Milliwatt (mW)."
+        },
+        "setINA219HighPrecision": {
+          "desc": "Schaltet zwischen Hochpräzisions-Modus (16 V Bus, PGA /1, ±400 mA) und Standard-Modus (32 V Bus, PGA /8, ±3200 mA) um und wartet 70 ms auf eine neue 128x-Mittelung.",
+          "params": {
+            "enable": "true für Hochpräzisions-Modus (bis 16 V / ±400 mA); false für Standard-Modus (bis 32 V / ±3200 mA)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "isINA219Overflow": {
+          "desc": "Liest das Overflow-Bit (OVF) im Busspannungs-Register, um Bereichsüberschreitungen bei Strom oder Leistung zu erkennen.",
+          "returns": "true bei Messbereichsüberschreitung; sonst false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ina219-low-side-wiring-trap",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Den INA219 immer High-Side verdrahten: [Versorgung +] -> [VIN+ | INA219 | VIN-] -> [Last] -> [GND]. Bei Low-Side-Einbau (nach der Last) zeigen Busspannung 0,00 V und Leistung 0,0 mW."
+        },
+        {
+          "id": "ina219-common-ground",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Die versorgte Last-Stromquelle MUSS eine gemeinsame Masse (GND) mit der MCU und dem INA219 teilen; ohne gemeinsames GND sind Busspannungswerte ungültig."
+        },
+        {
+          "id": "ina219-high-precision-limits",
+          "severity": "warning",
+          "category": "api",
+          "text": "Der Hochpräzisions-Modus begrenzt den Messbereich auf 16 V und ±400 mA und blockiert beim Umschalten 70 ms. Mit isINA219Overflow() auf Bereichsüberlauf prüfen."
+        },
+        {
+          "id": "ina219-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Obwohl die Hardware die Adressen 0x40/0x41/0x44/0x45 unterstützt, speichert dieser Treiber nur eine statische Adresse für genau einen aktiven INA219 pro Programm."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Monitori i Rrymës DC, Tensionit & Fuqisë INA219",
+      "summary": "Drejtues I2C pa alokim dinamik me kalibrim për rezistor shunt 0.1 Ω dhe mesatarim harduerik 128x për tensionin e linjës (V), shunt (mV), rrymën (mA) dhe fuqinë (mW).",
+      "cardinalityNote": "Ruan adresën aktive I2C, maskën e konfigurimit dhe gjendjen e tejkalimit në variabla statike private; mbështet një sensor aktiv INA219 për program.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi; hardueri rifreskon vazhdimisht mesataren 128x (~68 ms) në sfond.",
+      "apiDocs": {
+        "initINA219": {
+          "desc": "Nis linjën I2C, verifikon përgjigjen në adresë, rivendos INA219, ngarkon kalibrimin 0.1 Ω (4096) në Modalitetin Standard (32 V / ±3200 mA, mesatarim 128x) dhe pret 70 ms për mesataren e parë.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C e zgjedhur me urat A0/A1 (INA219_ADDR_DEFAULT = 0x40, INA219_ADDR_A0 = 0x41, INA219_ADDR_A1 = 0x44, INA219_ADDR_A0_A1 = 0x45)."
+          },
+          "returns": "true nëse INA219 përgjigjet në I2C dhe konfigurohet; false nëse mungon."
+        },
+        "getINA219BusVoltage_V": {
+          "desc": "Lexon regjistrin e tensionit të linjës (VIN- ndaj GND) me rezolucion 4 mV/LSB dhe përditëson treguesin e tejkalimit.",
+          "returns": "Tensioni i furnizimit në VIN- ndaj GND në Volt (V)."
+        },
+        "getINA219ShuntVoltage_mV": {
+          "desc": "Lexon rënien e tensionit 16-bitësh me shenjë mbi rezistorin shunt 0.1 Ω (VIN+ minus VIN-) me rezolucion 10 µV/LSB.",
+          "returns": "Rënia e tensionit shunt në milivolt (mV)."
+        },
+        "getINA219Current_mA": {
+          "desc": "Lexon regjistrin e rrymës të llogaritur brenda nga tensioni shunt dhe konstantja e kalibrimit (0.1 mA/LSB).",
+          "returns": "Rryma e ngarkesës në miliamper (mA; negative nëse rryma rrjedh nga VIN- te VIN+)."
+        },
+        "getINA219Power_mW": {
+          "desc": "Lexon regjistrin e fuqisë të llogaritur brenda nga tensioni i linjës dhe rryma e ngarkesës (2.0 mW/LSB).",
+          "returns": "Fuqia e konsumuar nga ngarkesa në milivat (mW)."
+        },
+        "setINA219HighPrecision": {
+          "desc": "Kalon midis Modalitetit me Saktësi të Lartë (16 V, PGA /1, ±400 mA) dhe Modalitetit Standard (32 V, PGA /8, ±3200 mA), pastaj pret 70 ms për mesataren e re 128x.",
+          "params": {
+            "enable": "true për Modalitetin me Saktësi të Lartë (deri 16 V / ±400 mA); false për Modalitetin Standard (deri 32 V / ±3200 mA)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isINA219Overflow": {
+          "desc": "Lexon bitin e tejkalimit (OVF) nga regjistri i tensionit të linjës për të kontrolluar nëse rryma ose fuqia tejkaloi kufirin aktiv.",
+          "returns": "true nëse ka ndodhur tejkalim i diapazonit aktiv; përndryshe false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ina219-low-side-wiring-trap",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Lidhni INA219 në anën e lartë (High-Side): [Furnizim +] -> [VIN+ | INA219 | VIN-] -> [Ngarkesë] -> [GND]. Vendosja në Low-Side (pas ngarkesës) bën që tensioni i linjës të lexojë 0.00 V dhe fuqia 0.0 mW."
+        },
+        {
+          "id": "ina219-common-ground",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Furnizimi i ngarkesës së matur DUHET të ndajë një tokëzim të përbashkët (GND) me MCU-në dhe INA219; pa GND të përbashkët leximet e tensionit janë të pasakta."
+        },
+        {
+          "id": "ina219-high-precision-limits",
+          "severity": "warning",
+          "category": "api",
+          "text": "Modaliteti me Saktësi të Lartë ul diapazonin në 16 V dhe ±400 mA dhe bllokon 70 ms kur ndërrohet. Kontrolloni isINA219Overflow() për të zbuluar tejkalimin."
+        },
+        {
+          "id": "ina219-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Edhe pse hardueri mbështet adresat 0x40/0x41/0x44/0x45, ky drejtues ruan një adresë të vetme statike dhe mbështet vetëm një INA219 aktiv për program."
+        }
+      ]
+    }
+  }
+}

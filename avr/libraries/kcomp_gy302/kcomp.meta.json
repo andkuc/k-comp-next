@@ -1,0 +1,246 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "gy302",
+  "componentIds": ["gy302"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 2
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "gy302",
+    "pdfPath": "dist/docs/gy302/gy302.{locale}.pdf"
+  },
+  "functions": {
+    "initGY302": {
+      "phase": "init",
+      "call": "initGY302(GY302_ADDR_DEFAULT)",
+      "blocking": true,
+      "maxBlockingMs": 185
+    },
+    "getGY302Lux": {
+      "phase": "read",
+      "call": "getGY302Lux()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "setGY302Mode": {
+      "phase": "config",
+      "call": "setGY302Mode(GY302_MODE_NORMAL)",
+      "blocking": true,
+      "maxBlockingMs": 185
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_gy302.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initGY302(GY302_ADDR_DEFAULT)) {",
+        "  Serial.println(\"GY-302 not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "float lux = getGY302Lux();",
+        "Serial.println(lux);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "GY-302 (BH1750) Ambient Light Sensor",
+      "summary": "Zero-heap I2C driver for digital ambient illuminance in Lux with selectable Normal (1 lx), High-Resolution (0.5 lx), and Fast (4 lx) continuous modes.",
+      "cardinalityNote": "Stores the active I2C address and measurement mode in 2 bytes of static SRAM; supports one active GY-302 per project.",
+      "loopHint": "No periodic update call is required; read illuminance on demand with getGY302Lux(). Avoid calling setGY302Mode() inside fast loops.",
+      "apiDocs": {
+        "initGY302": {
+          "desc": "Starts the I2C bus, powers on and resets the BH1750, configures GY302_MODE_NORMAL, and waits 180 ms for the first valid conversion.",
+          "params": {
+            "address": "7-bit I2C address: GY302_ADDR_DEFAULT (0x23, ADDR LOW/floating) or GY302_ADDR_HIGH (0x5C, ADDR HIGH)."
+          },
+          "returns": "true if the BH1750 acknowledged the power-on command; false otherwise."
+        },
+        "getGY302Lux": {
+          "desc": "Reads the 16-bit light register over I2C and divides by 1.2 (and by 2 in GY302_MODE_HIGH) to compute illuminance in Lux.",
+          "returns": "Ambient light intensity in Lux (float), or -1.0f on I2C read error."
+        },
+        "setGY302Mode": {
+          "desc": "Switches the BH1750 continuous measurement mode and blocks until the first conversion completes (20 ms for FAST, 180 ms for NORMAL/HIGH).",
+          "params": {
+            "mode": "GY302Mode enum: GY302_MODE_NORMAL (1 lx, ~120 ms), GY302_MODE_HIGH (0.5 lx, ~120 ms), or GY302_MODE_FAST (4 lx, ~16 ms)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "gy302-mode-switch-delay",
+          "severity": "warning",
+          "category": "timing",
+          "text": "setGY302Mode() blocks for 180 ms in NORMAL/HIGH mode (20 ms in FAST mode) so the first sample is valid. Configure the mode once in setup() rather than switching inside high-speed loops."
+        },
+        {
+          "id": "gy302-addr-pin-0x23-vs-0x5c",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The default I2C address is 0x23 (GY302_ADDR_DEFAULT) when ADDR is LOW or unconnected. If ADDR is wired HIGH, pass GY302_ADDR_HIGH (0x5C) to initGY302()."
+        },
+        {
+          "id": "gy302-error-sentinel-negative",
+          "severity": "tip",
+          "category": "api",
+          "text": "getGY302Lux() returns -1.0f when I2C communication fails. Check for lux < 0 before averaging or feeding control logic."
+        },
+        {
+          "id": "gy302-high-mode-range-halved",
+          "severity": "tip",
+          "category": "physics",
+          "text": "GY302_MODE_HIGH doubles resolution to 0.5 lx for dim rooms but halves maximum measurable illuminance (~27,306 lx vs. ~54,612 lx in NORMAL mode). Use NORMAL or FAST in bright daylight."
+        }
+      ]
+    },
+    "de": {
+      "title": "GY-302 (BH1750) Umgebungslichtsensor",
+      "summary": "Heap-freier I2C-Treiber für digitale Beleuchtungsstärke in Lux mit wählbarem Normal- (1 lx), Hochauflösungs- (0,5 lx) und Schnellmodus (4 lx).",
+      "cardinalityNote": "Speichert I2C-Adresse und Messmodus in 2 Byte statischem SRAM; unterstützt einen aktiven GY-302 pro Projekt.",
+      "loopHint": "Kein periodischer Update-Aufruf erforderlich; Helligkeit jederzeit direkt mit getGY302Lux() lesen. setGY302Mode() nicht in schnellen Schleifen aufrufen.",
+      "apiDocs": {
+        "initGY302": {
+          "desc": "Startet den I2C-Bus, schaltet den BH1750 ein, setzt ihn zurück, aktiviert GY302_MODE_NORMAL und wartet 180 ms auf die erste gültige Messung.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse: GY302_ADDR_DEFAULT (0x23, ADDR LOW/offen) oder GY302_ADDR_HIGH (0x5C, ADDR HIGH)."
+          },
+          "returns": "true, wenn der BH1750 das Einschaltkommando bestätigt; sonst false."
+        },
+        "getGY302Lux": {
+          "desc": "Liest das 16-Bit-Helligkeitsregister über I2C und teilt durch 1,2 (im GY302_MODE_HIGH zusätzlich durch 2) zur Berechnung der Beleuchtungsstärke in Lux.",
+          "returns": "Umgebungshelligkeit in Lux (float) oder -1.0f bei I2C-Lesefehler."
+        },
+        "setGY302Mode": {
+          "desc": "Schaltet den kontinuierlichen Messmodus des BH1750 um und wartet blockierend auf die erste Messung (20 ms bei FAST, 180 ms bei NORMAL/HIGH).",
+          "params": {
+            "mode": "GY302Mode-Wert: GY302_MODE_NORMAL (1 lx, ~120 ms), GY302_MODE_HIGH (0,5 lx, ~120 ms) oder GY302_MODE_FAST (4 lx, ~16 ms)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "gy302-mode-switch-delay",
+          "severity": "warning",
+          "category": "timing",
+          "text": "setGY302Mode() blockiert 180 ms im NORMAL/HIGH-Modus (20 ms im FAST-Modus), damit der erste Messwert gültig ist. Modus einmal in setup() setzen statt laufend in loop() umzuschalten."
+        },
+        {
+          "id": "gy302-addr-pin-0x23-vs-0x5c",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Standard-I2C-Adresse ist 0x23 (GY302_ADDR_DEFAULT) bei ADDR LOW/unbeschaltet. Liegt ADDR auf HIGH, GY302_ADDR_HIGH (0x5C) an initGY302() übergeben."
+        },
+        {
+          "id": "gy302-error-sentinel-negative",
+          "severity": "tip",
+          "category": "api",
+          "text": "getGY302Lux() gibt bei I2C-Fehlern -1.0f zurück. Vor Mittelwertbildung oder Regelung immer auf lux < 0 prüfen."
+        },
+        {
+          "id": "gy302-high-mode-range-halved",
+          "severity": "tip",
+          "category": "physics",
+          "text": "GY302_MODE_HIGH verdoppelt die Auflösung auf 0,5 lx für dunkle Räume, halbiert jedoch den maximalen Messbereich (~27.306 lx statt ~54.612 lx). Im hellen Tageslicht NORMAL oder FAST verwenden."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Intensitetit të Dritës GY-302 (BH1750)",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për ndriçimin e ambientit në Lux me modalitete të vazhdueshme Normal (1 lx), Saktësi të Lartë (0.5 lx) dhe të Shpejtë (4 lx).",
+      "cardinalityNote": "Ruan adresën I2C dhe modalitetin e matjes në 2 bajt SRAM statik; mbështet një GY-302 aktiv për projekt.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi; lexoni ndriçimin sipas nevojës me getGY302Lux(). Shmangni thirrjen e setGY302Mode() në cikle të shpejta.",
+      "apiDocs": {
+        "initGY302": {
+          "desc": "Nis linjën I2C, ndez dhe rivendos BH1750, vendos GY302_MODE_NORMAL dhe pret 180 ms për konvertimin e parë të vlefshëm.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C: GY302_ADDR_DEFAULT (0x23, ADDR LOW/i palidhur) ose GY302_ADDR_HIGH (0x5C, ADDR HIGH)."
+          },
+          "returns": "true nëse BH1750 konfirmon komandën e ndezjes; përndryshe false."
+        },
+        "getGY302Lux": {
+          "desc": "Lexon regjistrin 16-bitësh të dritës përmes I2C dhe e pjesëton me 1.2 (dhe me 2 në GY302_MODE_HIGH) për të llogaritur ndriçimin në Lux.",
+          "returns": "Intensiteti i dritës së ambientit në Lux (float), ose -1.0f në gabim leximi I2C."
+        },
+        "setGY302Mode": {
+          "desc": "Ndryshon modalitetin e matjes së vazhdueshme të BH1750 dhe bllokon derisa të kryhet matja e parë (20 ms për FAST, 180 ms për NORMAL/HIGH).",
+          "params": {
+            "mode": "Vlera enum GY302Mode: GY302_MODE_NORMAL (1 lx, ~120 ms), GY302_MODE_HIGH (0.5 lx, ~120 ms) ose GY302_MODE_FAST (4 lx, ~16 ms)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "gy302-mode-switch-delay",
+          "severity": "warning",
+          "category": "timing",
+          "text": "setGY302Mode() bllokon për 180 ms në NORMAL/HIGH (20 ms në FAST) që leximi i parë të jetë i vlefshëm. Vendosni modalitetin një herë në setup() në vend të ndërrimit të shpeshtë në loop()."
+        },
+        {
+          "id": "gy302-addr-pin-0x23-vs-0x5c",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Adresa parazgjedhur I2C është 0x23 (GY302_ADDR_DEFAULT) kur ADDR është LOW ose i palidhur. Nëse ADDR lidhet në HIGH, kaloni GY302_ADDR_HIGH (0x5C) te initGY302()."
+        },
+        {
+          "id": "gy302-error-sentinel-negative",
+          "severity": "tip",
+          "category": "api",
+          "text": "getGY302Lux() kthen -1.0f kur komunikimi I2C dështon. Kontrolloni gjithmonë për lux < 0 para se të bëni mesatare ose kontroll."
+        },
+        {
+          "id": "gy302-high-mode-range-halved",
+          "severity": "tip",
+          "category": "physics",
+          "text": "GY302_MODE_HIGH dyfishon rezolucionin në 0.5 lx për dhoma të errëta, por përgjysmon kufirin maksimal (~27,306 lx kundrejt ~54,612 lx). Në dritë të fortë përdorni NORMAL ose FAST."
+        }
+      ]
+    }
+  }
+}

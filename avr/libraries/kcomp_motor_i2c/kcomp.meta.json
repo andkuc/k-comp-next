@@ -1,0 +1,842 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "motor_i2c",
+  "componentIds": ["tb6612-i2c"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 2,
+    "multiInstanceMode": "multi-address",
+    "reasonCode": "two_i2c_shields_four_motors"
+  },
+  "sramBytes": {
+    "default": 57
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateMotors()",
+    "maxPeriodMs": 50,
+    "minCallHz": 20,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "motor_i2c",
+    "pdfPath": "dist/docs/motor_i2c/motor_i2c.{locale}.pdf"
+  },
+  "functions": {
+    "initMotorI2C": {
+      "phase": "init",
+      "call": "initMotorI2C(MOTOR_ADDR_0x30)",
+      "blocking": true,
+      "maxBlockingMs": 210
+    },
+    "setMotorASpeed": {
+      "phase": "act",
+      "call": "setMotorASpeed(60)",
+      "blocking": true,
+      "maxBlockingMs": 3
+    },
+    "setMotorBSpeed": {
+      "phase": "act",
+      "call": "setMotorBSpeed(60)",
+      "blocking": true,
+      "maxBlockingMs": 3
+    },
+    "setMotorCSpeed": {
+      "phase": "act",
+      "call": "setMotorCSpeed(60)",
+      "blocking": true,
+      "maxBlockingMs": 3
+    },
+    "setMotorDSpeed": {
+      "phase": "act",
+      "call": "setMotorDSpeed(60)",
+      "blocking": true,
+      "maxBlockingMs": 3
+    },
+    "driveMotorForward": {
+      "phase": "act",
+      "call": "driveMotorForward(60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "driveMotorBackward": {
+      "phase": "act",
+      "call": "driveMotorBackward(60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "turnMotorLeft": {
+      "phase": "act",
+      "call": "turnMotorLeft(60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "turnMotorRight": {
+      "phase": "act",
+      "call": "turnMotorRight(60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "pivotMotorLeft": {
+      "phase": "act",
+      "call": "pivotMotorLeft(60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "pivotMotorRight": {
+      "phase": "act",
+      "call": "pivotMotorRight(60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "setMotorTurnCalibration": {
+      "phase": "config",
+      "call": "setMotorTurnCalibration(450, 60)",
+      "blocking": false
+    },
+    "turnMotorChassisAngle": {
+      "phase": "act",
+      "call": "turnMotorChassisAngle(90, 60)",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "setMotorRPM": {
+      "phase": "config",
+      "call": "setMotorRPM(200)",
+      "blocking": false
+    },
+    "turnMotorShaftAngle": {
+      "phase": "act",
+      "call": "turnMotorShaftAngle(MOTOR_A, 90, 60)",
+      "blocking": true,
+      "maxBlockingMs": 3
+    },
+    "setMotorInvert": {
+      "phase": "config",
+      "call": "setMotorInvert(false, false)",
+      "blocking": false
+    },
+    "setMotorTrim": {
+      "phase": "config",
+      "call": "setMotorTrim(0)",
+      "blocking": false
+    },
+    "stopMotors": {
+      "phase": "act",
+      "call": "stopMotors()",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "brakeMotors": {
+      "phase": "act",
+      "call": "brakeMotors()",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "coastMotors": {
+      "phase": "act",
+      "call": "coastMotors()",
+      "blocking": true,
+      "maxBlockingMs": 10
+    },
+    "isMotorBusy": {
+      "phase": "read",
+      "call": "isMotorBusy()",
+      "blocking": false
+    },
+    "getMotorASpeed": {
+      "phase": "read",
+      "call": "getMotorASpeed()",
+      "blocking": false
+    },
+    "getMotorBSpeed": {
+      "phase": "read",
+      "call": "getMotorBSpeed()",
+      "blocking": false
+    },
+    "getMotorCSpeed": {
+      "phase": "read",
+      "call": "getMotorCSpeed()",
+      "blocking": false
+    },
+    "getMotorDSpeed": {
+      "phase": "read",
+      "call": "getMotorDSpeed()",
+      "blocking": false
+    },
+    "updateMotors": {
+      "phase": "update",
+      "call": "updateMotors()",
+      "blocking": false,
+      "maxBlockingMs": 10
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_motor_i2c.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initMotorI2C(MOTOR_ADDR_0x30)) {",
+        "  Serial.println(\"I2C Motor Shield not found at 0x30\");",
+        "}"
+      ],
+      "loop": [
+        "updateMotors();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "I2C Dual DC Motor Shield (TB6612FNG)",
+      "summary": "Zero-heap I2C driver for up to two TB6612FNG shields (4 DC motors) with skid-steer chassis commands, non-blocking timed/angle moves, trim, inversion, and keep-alive updates.",
+      "cardinalityNote": "Supports up to 2 TB6612FNG I2C shields simultaneously (Motors A/B on addr1, C/D on addr2) using jumper-selectable addresses 0x30, 0x2F, 0x2E, or 0x2D.",
+      "loopHint": "Call updateMotors() continuously in loop() (>= 20 Hz, avoid long delay()) to expire non-blocking timed/angle moves and send the 2 s I2C keep-alive heartbeat.",
+      "apiDocs": {
+        "initMotorI2C": {
+          "desc": "Starts the I2C bus, configures 1 kHz PWM frequency on the primary shield (and optional second shield), brakes all motors, and initializes the heartbeat timer.",
+          "params": {
+            "addr1": "7-bit I2C address of the primary shield controlling Motors A & B (default MOTOR_ADDR_0x30 = 0x30).",
+            "addr2": "Optional 7-bit I2C address of a second shield for Motors C & D (0x00 disables 4-motor mode)."
+          },
+          "returns": "true if all configured shields acknowledged the frequency setup; false otherwise."
+        },
+        "setMotorASpeed": {
+          "desc": "Sets Motor A speed with optional non-blocking duration; speed 0 applies electronic short brake.",
+          "params": {
+            "speed": "Signed speed percentage clamped to -100 (reverse) .. 0 (brake) .. +100 (forward).",
+            "timeMs": "Optional run duration in milliseconds (0 = run continuously until changed)."
+          },
+          "returns": "None."
+        },
+        "setMotorBSpeed": {
+          "desc": "Sets Motor B speed with optional non-blocking duration; speed 0 applies electronic short brake.",
+          "params": {
+            "speed": "Signed speed percentage clamped to -100 (reverse) .. 0 (brake) .. +100 (forward).",
+            "timeMs": "Optional run duration in milliseconds (0 = run continuously until changed)."
+          },
+          "returns": "None."
+        },
+        "setMotorCSpeed": {
+          "desc": "Sets Motor C speed on the second shield with optional non-blocking duration (ignored if addr2 is 0x00).",
+          "params": {
+            "speed": "Signed speed percentage clamped to -100 (reverse) .. 0 (brake) .. +100 (forward).",
+            "timeMs": "Optional run duration in milliseconds (0 = run continuously until changed)."
+          },
+          "returns": "None."
+        },
+        "setMotorDSpeed": {
+          "desc": "Sets Motor D speed on the second shield with optional non-blocking duration (ignored if addr2 is 0x00).",
+          "params": {
+            "speed": "Signed speed percentage clamped to -100 (reverse) .. 0 (brake) .. +100 (forward).",
+            "timeMs": "Optional run duration in milliseconds (0 = run continuously until changed)."
+          },
+          "returns": "None."
+        },
+        "driveMotorForward": {
+          "desc": "Drives all initialized wheels forward at the given speed (with side trim applied) for an optional duration.",
+          "params": {
+            "speed": "Forward speed magnitude (0..100; negative inputs use absolute value).",
+            "timeMs": "Optional run duration in milliseconds (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "driveMotorBackward": {
+          "desc": "Drives all initialized wheels in reverse at the given speed (with side trim applied) for an optional duration.",
+          "params": {
+            "speed": "Reverse speed magnitude (0..100; uses absolute value in reverse).",
+            "timeMs": "Optional run duration in milliseconds (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "turnMotorLeft": {
+          "desc": "Performs a left arc turn by braking the left side (A/C) and driving the right side (B/D) forward.",
+          "params": {
+            "speed": "Outer-wheel speed magnitude (0..100).",
+            "timeMs": "Optional turn duration in milliseconds (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "turnMotorRight": {
+          "desc": "Performs a right arc turn by driving the left side (A/C) forward and braking the right side (B/D).",
+          "params": {
+            "speed": "Outer-wheel speed magnitude (0..100).",
+            "timeMs": "Optional turn duration in milliseconds (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "pivotMotorLeft": {
+          "desc": "Spins the chassis counter-clockwise in place by reversing the left side (A/C) and driving the right side (B/D) forward.",
+          "params": {
+            "speed": "Pivot speed magnitude (0..100).",
+            "timeMs": "Optional pivot duration in milliseconds (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "pivotMotorRight": {
+          "desc": "Spins the chassis clockwise in place by driving the left side (A/C) forward and reversing the right side (B/D).",
+          "params": {
+            "speed": "Pivot speed magnitude (0..100).",
+            "timeMs": "Optional pivot duration in milliseconds (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "setMotorTurnCalibration": {
+          "desc": "Configures the open-loop calibration used by turnMotorChassisAngle() to convert target degrees into pivot time.",
+          "params": {
+            "msFor90Deg": "Measured time in milliseconds for a 90° pivot (default 450 ms; must be > 0).",
+            "refSpeed": "Reference speed (15..100) at which msFor90Deg was measured (default 60)."
+          },
+          "returns": "None."
+        },
+        "turnMotorChassisAngle": {
+          "desc": "Starts a non-blocking timed in-place pivot estimated from the chassis turn calibration (auto-brakes via updateMotors()).",
+          "params": {
+            "degrees": "Target chassis rotation in degrees (positive = clockwise/right, negative = counter-clockwise/left, 0 = stop).",
+            "speed": "Pivot speed magnitude clamped to 15..100 (default 60)."
+          },
+          "returns": "None."
+        },
+        "setMotorRPM": {
+          "desc": "Configures the motor's rated shaft RPM at 100% speed used by turnMotorShaftAngle() (default 200 RPM).",
+          "params": {
+            "rpmAtFullSpeed": "Rated revolutions per minute at 100% power (must be > 0)."
+          },
+          "returns": "None."
+        },
+        "turnMotorShaftAngle": {
+          "desc": "Rotates a single motor shaft by an estimated open-loop angle based on setMotorRPM() (auto-brakes via updateMotors()).",
+          "params": {
+            "motorId": "Motor channel index: MOTOR_A (0), MOTOR_B (1), MOTOR_C (2), or MOTOR_D (3).",
+            "degrees": "Target shaft rotation in degrees (positive = forward, negative = reverse, 0 = stop).",
+            "speed": "Rotation speed magnitude clamped to 15..100 (default 60)."
+          },
+          "returns": "None."
+        },
+        "setMotorInvert": {
+          "desc": "Inverts the logical rotation direction of individual motors in software to compensate for mirrored mounting without rewiring.",
+          "params": {
+            "invA": "true to invert Motor A direction.",
+            "invB": "true to invert Motor B direction.",
+            "invC": "Optional: true to invert Motor C direction (default false).",
+            "invD": "Optional: true to invert Motor D direction (default false)."
+          },
+          "returns": "None."
+        },
+        "setMotorTrim": {
+          "desc": "Compensates straight-line chassis drift by throttling either the left side (A/C) or right side (B/D) during forward/backward driving.",
+          "params": {
+            "trim": "Signed trim percentage (-100..+100): negative throttles left motors, positive throttles right motors."
+          },
+          "returns": "None."
+        },
+        "stopMotors": {
+          "desc": "Stops all initialized motors immediately using electronic short brake (alias for brakeMotors()).",
+          "returns": "None."
+        },
+        "brakeMotors": {
+          "desc": "Cancels all active motor timers and applies an electronic short-circuit brake to all initialized motors.",
+          "returns": "None."
+        },
+        "coastMotors": {
+          "desc": "Cancels all active motor timers and disconnects drive power so all initialized motors coast freely to a stop.",
+          "returns": "None."
+        },
+        "isMotorBusy": {
+          "desc": "Checks whether any motor still has an active timed or angle-based move running.",
+          "returns": "true if at least one motor timer is active; false once all timed moves have finished."
+        },
+        "getMotorASpeed": {
+          "desc": "Returns the last commanded logical target speed for Motor A.",
+          "returns": "Signed target speed percentage (-100..+100)."
+        },
+        "getMotorBSpeed": {
+          "desc": "Returns the last commanded logical target speed for Motor B.",
+          "returns": "Signed target speed percentage (-100..+100)."
+        },
+        "getMotorCSpeed": {
+          "desc": "Returns the last commanded logical target speed for Motor C.",
+          "returns": "Signed target speed percentage (-100..+100)."
+        },
+        "getMotorDSpeed": {
+          "desc": "Returns the last commanded logical target speed for Motor D.",
+          "returns": "Signed target speed percentage (-100..+100)."
+        },
+        "updateMotors": {
+          "desc": "Checks non-blocking motor timers to auto-brake expired moves and resends motor state every 2000 ms to keep the shield's I2C translator awake.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "motor-i2c-external-vm-power",
+          "severity": "critical",
+          "category": "power",
+          "text": "Never power the motor VM terminal from the MCU 5V pin. Startup current spikes collapse the supply rail and reset the MCU — always wire VM and GND to a separate 5–15 V battery pack or bench supply."
+        },
+        {
+          "id": "motor-i2c-3v3-logic-only",
+          "severity": "critical",
+          "category": "power",
+          "text": "The shield's onboard STM32 translator runs on 3.3V logic (pin +3V3). Never connect 5V or motor voltage (VM) to the 3V3 pin."
+        },
+        {
+          "id": "motor-i2c-backside-jumpers",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Verify the back-side solder jumpers before powering on: the STBY middle pad must be bridged to I2C and the RST jumper must be bridged, otherwise the shield ignores commands or stays in standby."
+        },
+        {
+          "id": "motor-i2c-update-loop-required",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Timed/angle commands only auto-brake inside updateMotors(), which also sends a 2 s keep-alive packet. Call updateMotors() continuously in loop() and avoid blocking delay() during timed moves."
+        }
+      ]
+    },
+    "de": {
+      "title": "I2C Dual-DC-Motortreiber-Shield (TB6612FNG)",
+      "summary": "Heap-freier I2C-Treiber für bis zu zwei TB6612FNG-Shields (4 DC-Motoren) mit Fahrbefehlen, nicht-blockierenden Zeit-/Winkelfahrten, Trimmung, Invertierung und Keep-Alive.",
+      "cardinalityNote": "Unterstützt bis zu 2 TB6612FNG-I2C-Shields gleichzeitig (Motoren A/B an addr1, C/D an addr2) über Jumper-wählbare Adressen 0x30, 0x2F, 0x2E oder 0x2D.",
+      "loopHint": "updateMotors() dauerhaft in loop() aufrufen (>= 20 Hz, lange delay() vermeiden), damit Zeit-/Winkelbefehle automatisch bremsen und der 2-s-Keep-Alive gesendet wird.",
+      "apiDocs": {
+        "initMotorI2C": {
+          "desc": "Startet den I2C-Bus, setzt die 1-kHz-PWM-Frequenz am ersten (und optional zweiten) Shield, bremst alle Motoren und initialisiert den Heartbeat-Timer.",
+          "params": {
+            "addr1": "7-Bit-I2C-Adresse des ersten Shields für Motoren A & B (Standard: MOTOR_ADDR_0x30 = 0x30).",
+            "addr2": "Optionale 7-Bit-I2C-Adresse eines zweiten Shields für Motoren C & D (0x00 deaktiviert 4-Motor-Betrieb)."
+          },
+          "returns": "true, wenn alle konfigurierten Shields die Initialisierung bestätigt haben; sonst false."
+        },
+        "setMotorASpeed": {
+          "desc": "Setzt die Geschwindigkeit von Motor A mit optionaler nicht-blockierender Laufzeit; 0 aktiviert die Kurzschlussbremse.",
+          "params": {
+            "speed": "Geschwindigkeit in Prozent, begrenzt auf -100 (rückwärts) .. 0 (Bremse) .. +100 (vorwärts).",
+            "timeMs": "Optionale Laufzeit in Millisekunden (0 = Dauerbetrieb bis zur nächsten Änderung)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorBSpeed": {
+          "desc": "Setzt die Geschwindigkeit von Motor B mit optionaler nicht-blockierender Laufzeit; 0 aktiviert die Kurzschlussbremse.",
+          "params": {
+            "speed": "Geschwindigkeit in Prozent, begrenzt auf -100 (rückwärts) .. 0 (Bremse) .. +100 (vorwärts).",
+            "timeMs": "Optionale Laufzeit in Millisekunden (0 = Dauerbetrieb bis zur nächsten Änderung)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorCSpeed": {
+          "desc": "Setzt die Geschwindigkeit von Motor C am zweiten Shield mit optionaler Laufzeit (wird ignoriert, wenn addr2 = 0x00).",
+          "params": {
+            "speed": "Geschwindigkeit in Prozent, begrenzt auf -100 (rückwärts) .. 0 (Bremse) .. +100 (vorwärts).",
+            "timeMs": "Optionale Laufzeit in Millisekunden (0 = Dauerbetrieb bis zur nächsten Änderung)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorDSpeed": {
+          "desc": "Setzt die Geschwindigkeit von Motor D am zweiten Shield mit optionaler Laufzeit (wird ignoriert, wenn addr2 = 0x00).",
+          "params": {
+            "speed": "Geschwindigkeit in Prozent, begrenzt auf -100 (rückwärts) .. 0 (Bremse) .. +100 (vorwärts).",
+            "timeMs": "Optionale Laufzeit in Millisekunden (0 = Dauerbetrieb bis zur nächsten Änderung)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "driveMotorForward": {
+          "desc": "Fährt alle initialisierten Räder mit der angegebenen Geschwindigkeit (inkl. Seitentrimmung) vorwärts.",
+          "params": {
+            "speed": "Vorwärtsgeschwindigkeit (0..100; negative Werte werden als Betrag verwendet).",
+            "timeMs": "Optionale Fahrdauer in Millisekunden (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "driveMotorBackward": {
+          "desc": "Fährt alle initialisierten Räder mit der angegebenen Geschwindigkeit (inkl. Seitentrimmung) rückwärts.",
+          "params": {
+            "speed": "Rückwärtsgeschwindigkeit (0..100; Betrag wird rückwärts angewendet).",
+            "timeMs": "Optionale Fahrdauer in Millisekunden (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "turnMotorLeft": {
+          "desc": "Fährt eine Linkskurve, indem die linke Seite (A/C) gebremst und die rechte Seite (B/D) vorwärts angetrieben wird.",
+          "params": {
+            "speed": "Geschwindigkeit der äußeren Räder (0..100).",
+            "timeMs": "Optionale Kurvendauer in Millisekunden (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "turnMotorRight": {
+          "desc": "Fährt eine Rechtskurve, indem die linke Seite (A/C) vorwärts angetrieben und die rechte Seite (B/D) gebremst wird.",
+          "params": {
+            "speed": "Geschwindigkeit der äußeren Räder (0..100).",
+            "timeMs": "Optionale Kurvendauer in Millisekunden (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "pivotMotorLeft": {
+          "desc": "Dreht das Fahrgestell auf der Stelle gegen den Uhrzeigersinn (links rückwärts, rechts vorwärts).",
+          "params": {
+            "speed": "Drehgeschwindigkeit (0..100).",
+            "timeMs": "Optionale Drehdauer in Millisekunden (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "pivotMotorRight": {
+          "desc": "Dreht das Fahrgestell auf der Stelle im Uhrzeigersinn (links vorwärts, rechts rückwärts).",
+          "params": {
+            "speed": "Drehgeschwindigkeit (0..100).",
+            "timeMs": "Optionale Drehdauer in Millisekunden (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorTurnCalibration": {
+          "desc": "Legt die Open-Loop-Kalibrierung für turnMotorChassisAngle() fest, um Zielwinkel in Drehzeiten umzurechnen.",
+          "params": {
+            "msFor90Deg": "Gemessene Zeit in Millisekunden für eine 90°-Drehung (Standard: 450 ms; muss > 0 sein).",
+            "refSpeed": "Referenzgeschwindigkeit (15..100), bei der msFor90Deg gemessen wurde (Standard: 60)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "turnMotorChassisAngle": {
+          "desc": "Startet eine nicht-blockierende Drehung auf der Stelle anhand der Drehkalibrierung (bremst automatisch über updateMotors()).",
+          "params": {
+            "degrees": "Zielwinkel in Grad (positiv = rechts/Uhrzeigersinn, negativ = links/Gegenuhrzeigersinn, 0 = Stopp).",
+            "speed": "Drehgeschwindigkeit, begrenzt auf 15..100 (Standard: 60)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorRPM": {
+          "desc": "Speichert die Nenndrehzahl des Motors bei 100 % Leistung für turnMotorShaftAngle() (Standard: 200 U/min).",
+          "params": {
+            "rpmAtFullSpeed": "Nenndrehzahl in Umdrehungen pro Minute bei 100 % Leistung (muss > 0 sein)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "turnMotorShaftAngle": {
+          "desc": "Dreht eine einzelne Motorwelle im Open-Loop-Verfahren um den geschätzten Winkel anhand von setMotorRPM() (bremst automatisch über updateMotors()).",
+          "params": {
+            "motorId": "Motorkanal: MOTOR_A (0), MOTOR_B (1), MOTOR_C (2) oder MOTOR_D (3).",
+            "degrees": "Zielwinkel der Welle in Grad (positiv = vorwärts, negativ = rückwärts, 0 = Stopp).",
+            "speed": "Drehgeschwindigkeit, begrenzt auf 15..100 (Standard: 60)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorInvert": {
+          "desc": "Invertiert die logische Drehrichtung einzelner Motoren in Software, um spiegelbildliche Montage ohne Umverdrahten auszugleichen.",
+          "params": {
+            "invA": "true invertiert die Richtung von Motor A.",
+            "invB": "true invertiert die Richtung von Motor B.",
+            "invC": "Optional: true invertiert Motor C (Standard: false).",
+            "invD": "Optional: true invertiert Motor D (Standard: false)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setMotorTrim": {
+          "desc": "Gleicht Drift bei Geradeausfahrt aus, indem links (A/C) oder rechts (B/D) prozentual gedrosselt wird.",
+          "params": {
+            "trim": "Trimmwert (-100..+100): negativ drosselt linke Motoren, positiv drosselt rechte Motoren."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopMotors": {
+          "desc": "Stoppt alle initialisierten Motoren sofort mit elektronischer Kurzschlussbremse (Alias für brakeMotors()).",
+          "returns": "Kein Rückgabewert."
+        },
+        "brakeMotors": {
+          "desc": "Bricht alle laufenden Timer ab und legt an allen initialisierten Motoren die elektronische Kurzschlussbremse an.",
+          "returns": "Kein Rückgabewert."
+        },
+        "coastMotors": {
+          "desc": "Bricht alle laufenden Timer ab und trennt die Motorversorgung, sodass alle Motoren frei auslaufen.",
+          "returns": "Kein Rückgabewert."
+        },
+        "isMotorBusy": {
+          "desc": "Prüft, ob noch ein zeit- oder winkelgesteuerter Fahrbefehl aktiv ist.",
+          "returns": "true, solange mindestens ein Motor-Timer läuft; false, sobald alle Bewegungen beendet sind."
+        },
+        "getMotorASpeed": {
+          "desc": "Liefert die zuletzt gesetzte logische Zielgeschwindigkeit für Motor A.",
+          "returns": "Zielgeschwindigkeit in Prozent (-100..+100)."
+        },
+        "getMotorBSpeed": {
+          "desc": "Liefert die zuletzt gesetzte logische Zielgeschwindigkeit für Motor B.",
+          "returns": "Zielgeschwindigkeit in Prozent (-100..+100)."
+        },
+        "getMotorCSpeed": {
+          "desc": "Liefert die zuletzt gesetzte logische Zielgeschwindigkeit für Motor C.",
+          "returns": "Zielgeschwindigkeit in Prozent (-100..+100)."
+        },
+        "getMotorDSpeed": {
+          "desc": "Liefert die zuletzt gesetzte logische Zielgeschwindigkeit für Motor D.",
+          "returns": "Zielgeschwindigkeit in Prozent (-100..+100)."
+        },
+        "updateMotors": {
+          "desc": "Überwacht nicht-blockierende Motor-Timer für automatisches Bremsen und sendet alle 2000 ms ein Keep-Alive-Paket an den I2C-Übersetzer.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "motor-i2c-external-vm-power",
+          "severity": "critical",
+          "category": "power",
+          "text": "Motorleistung (VM) niemals vom 5V-Pin der MCU beziehen! Anlaufstromspitzen lassen die Spannung einbrechen und lösen Resets aus — VM und GND stets an einen eigenen 5–15-V-Akkupack oder ein Netzteil anschließen."
+        },
+        {
+          "id": "motor-i2c-3v3-logic-only",
+          "severity": "critical",
+          "category": "power",
+          "text": "Der STM32-Übersetzer auf dem Shield arbeitet mit 3,3-V-Logik (Pin +3V3). Niemals 5V oder Motorspannung (VM) an 3V3 anlegen!"
+        },
+        {
+          "id": "motor-i2c-backside-jumpers",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Rückseitige Lötbrücken prüfen: Der mittlere STBY-Pad muss mit I2C gebrückt sein und der RST-Jumper geschlossen sein, sonst ignoriert das Shield Befehle oder bleibt im Standby."
+        },
+        {
+          "id": "motor-i2c-update-loop-required",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Zeit- und Winkelbefehle bremsen nur innerhalb von updateMotors() automatisch, das zudem alle 2 s ein Keep-Alive-Paket sendet. updateMotors() dauerhaft in loop() aufrufen und blockierende delay() vermeiden."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Shield I2C me Dy Motorë DC (TB6612FNG)",
+      "summary": "Drejtues I2C pa alokim dinamik për deri në dy shield-e TB6612FNG (4 motorë DC) me komanda drejtimi, lëvizje jobllokuese me kohë/kënd, trim, invertim dhe keep-alive.",
+      "cardinalityNote": "Mbështet deri në 2 shield-e I2C TB6612FNG njëkohësisht (Motorët A/B në addr1, C/D në addr2) me adresa të zgjedhshme 0x30, 0x2F, 0x2E ose 0x2D.",
+      "loopHint": "Thirrni updateMotors() vazhdimisht në loop() (>= 20 Hz, shmangni delay() të gjata) për të frenuar automatikisht lëvizjet me kohë/kënd dhe për të dërguar keep-alive çdo 2 s.",
+      "apiDocs": {
+        "initMotorI2C": {
+          "desc": "Nis linjën I2C, vendos frekuencën PWM 1 kHz në shield-in kryesor (dhe opsionalisht në të dytin), frenon motorët dhe nis kohëmatësin keep-alive.",
+          "params": {
+            "addr1": "Adresa 7-bitëshe I2C e shield-it kryesor për Motorët A dhe B (parazgjedhja MOTOR_ADDR_0x30 = 0x30).",
+            "addr2": "Adresa opsionale 7-bitëshe I2C e shield-it të dytë për Motorët C dhe D (0x00 çaktivizon modalitetin 4-motorësh)."
+          },
+          "returns": "true nëse të gjitha shield-et e konfiguruara u përgjigjën; përndryshe false."
+        },
+        "setMotorASpeed": {
+          "desc": "Vendos shpejtësinë e Motorit A me kohëzgjatje opsionale jobllokuese; 0 aktivizon frenën elektronike.",
+          "params": {
+            "speed": "Përqindja e shpejtësisë e kufizuar në -100 (prapa) .. 0 (frenim) .. +100 (përpara).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = rrotullim i vazhdueshëm)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorBSpeed": {
+          "desc": "Vendos shpejtësinë e Motorit B me kohëzgjatje opsionale jobllokuese; 0 aktivizon frenën elektronike.",
+          "params": {
+            "speed": "Përqindja e shpejtësisë e kufizuar në -100 (prapa) .. 0 (frenim) .. +100 (përpara).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = rrotullim i vazhdueshëm)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorCSpeed": {
+          "desc": "Vendos shpejtësinë e Motorit C në shield-in e dytë me kohëzgjatje opsionale (injorohet nëse addr2 = 0x00).",
+          "params": {
+            "speed": "Përqindja e shpejtësisë e kufizuar në -100 (prapa) .. 0 (frenim) .. +100 (përpara).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = rrotullim i vazhdueshëm)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorDSpeed": {
+          "desc": "Vendos shpejtësinë e Motorit D në shield-in e dytë me kohëzgjatje opsionale (injorohet nëse addr2 = 0x00).",
+          "params": {
+            "speed": "Përqindja e shpejtësisë e kufizuar në -100 (prapa) .. 0 (frenim) .. +100 (përpara).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = rrotullim i vazhdueshëm)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "driveMotorForward": {
+          "desc": "Lëviz të gjitha rrotat e inicializuara përpara me shpejtësinë e dhënë (me trim anësor të aplikuar).",
+          "params": {
+            "speed": "Shpejtësia përpara (0..100; vlerat negative përdorin vlerën absolute).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = e vazhdueshme)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "driveMotorBackward": {
+          "desc": "Lëviz të gjitha rrotat e inicializuara prapa me shpejtësinë e dhënë (me trim anësor të aplikuar).",
+          "params": {
+            "speed": "Shpejtësia prapa (0..100; përdor vlerën absolute në drejtim të kundërt).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = e vazhdueshme)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "turnMotorLeft": {
+          "desc": "Kryen kthesë harkore majtas duke frenuar anën e majtë (A/C) dhe duke lëvizur anën e djathtë (B/D) përpara.",
+          "params": {
+            "speed": "Shpejtësia e rrotave të jashtme (0..100).",
+            "timeMs": "Kohëzgjatja opsionale e kthesës në milisekonda (0 = e vazhdueshme)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "turnMotorRight": {
+          "desc": "Kryen kthesë harkore djathtas duke lëvizur anën e majtë (A/C) përpara dhe duke frenuar anën e djathtë (B/D).",
+          "params": {
+            "speed": "Shpejtësia e rrotave të jashtme (0..100).",
+            "timeMs": "Kohëzgjatja opsionale e kthesës në milisekonda (0 = e vazhdueshme)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "pivotMotorLeft": {
+          "desc": "Rrotullon shasinë në vend në drejtim kundër akrepave të orës (majtas prapa, djathtas përpara).",
+          "params": {
+            "speed": "Shpejtësia e rrotullimit (0..100).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = e vazhdueshme)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "pivotMotorRight": {
+          "desc": "Rrotullon shasinë në vend në drejtim të akrepave të orës (majtas përpara, djathtas prapa).",
+          "params": {
+            "speed": "Shpejtësia e rrotullimit (0..100).",
+            "timeMs": "Kohëzgjatja opsionale në milisekonda (0 = e vazhdueshme)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorTurnCalibration": {
+          "desc": "Konfiguron kalibrimin open-loop që përdoret nga turnMotorChassisAngle() për të konvertuar gradët në kohë rrotullimi.",
+          "params": {
+            "msFor90Deg": "Koha e matur në milisekonda për një rrotullim 90° (parazgjedhja 450 ms; duhet > 0).",
+            "refSpeed": "Shpejtësia referuese (15..100) me të cilën u mat msFor90Deg (parazgjedhja 60)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "turnMotorChassisAngle": {
+          "desc": "Nis një rrotullim jobllokues në vend bazuar në kalibrimin e kthesës (frenon automatikisht përmes updateMotors()).",
+          "params": {
+            "degrees": "Këndi i synuar në gradë (pozitiv = djathtas, negativ = majtas, 0 = ndal).",
+            "speed": "Shpejtësia e rrotullimit e kufizuar në 15..100 (parazgjedhja 60)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorRPM": {
+          "desc": "Vendos shpejtësinë nominale RPM të motorit në 100% fuqi për turnMotorShaftAngle() (parazgjedhja 200 RPM).",
+          "params": {
+            "rpmAtFullSpeed": "Rrotullimet nominale në minutë në 100% fuqi (duhet > 0)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "turnMotorShaftAngle": {
+          "desc": "Rrotullon boshtin e një motori të vetëm me një kënd të vlerësuar open-loop bazuar në setMotorRPM() (frenon përmes updateMotors()).",
+          "params": {
+            "motorId": "Kanali i motorit: MOTOR_A (0), MOTOR_B (1), MOTOR_C (2) ose MOTOR_D (3).",
+            "degrees": "Këndi i synuar i boshtit në gradë (pozitiv = përpara, negativ = prapa, 0 = ndal).",
+            "speed": "Shpejtësia e rrotullimit e kufizuar në 15..100 (parazgjedhja 60)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorInvert": {
+          "desc": "Inverton drejtimin logjik të motorëve të veçantë në kod për të kompensuar montimin pasqyrë pa ndryshuar telat.",
+          "params": {
+            "invA": "true për të invertuar drejtimin e Motorit A.",
+            "invB": "true për të invertuar drejtimin e Motorit B.",
+            "invC": "Opsionale: true për të invertuar Motorin C (parazgjedhja false).",
+            "invD": "Opsionale: true për të invertuar Motorin D (parazgjedhja false)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setMotorTrim": {
+          "desc": "Kompenson devijimin në lëvizje të drejtë duke ulur fuqinë e anës së majtë (A/C) ose të djathtë (B/D).",
+          "params": {
+            "trim": "Vlera e trimit (-100..+100): vlerat negative ulin anën e majtë, ato pozitive ulin anën e djathtë."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopMotors": {
+          "desc": "Ndal menjëherë të gjithë motorët e inicializuar me frenim elektronik (alias për brakeMotors()).",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "brakeMotors": {
+          "desc": "Anulon të gjithë kohëmatësit aktivë dhe aplikon frenim elektronik me qark të shkurtër në të gjithë motorët.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "coastMotors": {
+          "desc": "Anulon kohëmatësit aktivë dhe shkëput energjinë në mënyrë që motorët të ndalen lirshëm.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isMotorBusy": {
+          "desc": "Kontrollon nëse ndonjë motor po ekzekuton ende një lëvizje me kohë ose kënd.",
+          "returns": "true nëse të paktën një kohëmatës motori është aktiv; false pasi të përfundojnë lëvizjet."
+        },
+        "getMotorASpeed": {
+          "desc": "Kthen shpejtësinë logjike aktuale të synuar për Motorin A.",
+          "returns": "Përqindja e shpejtësisë së synuar (-100..+100)."
+        },
+        "getMotorBSpeed": {
+          "desc": "Kthen shpejtësinë logjike aktuale të synuar për Motorin B.",
+          "returns": "Përqindja e shpejtësisë së synuar (-100..+100)."
+        },
+        "getMotorCSpeed": {
+          "desc": "Kthen shpejtësinë logjike aktuale të synuar për Motorin C.",
+          "returns": "Përqindja e shpejtësisë së synuar (-100..+100)."
+        },
+        "getMotorDSpeed": {
+          "desc": "Kthen shpejtësinë logjike aktuale të synuar për Motorin D.",
+          "returns": "Përqindja e shpejtësisë së synuar (-100..+100)."
+        },
+        "updateMotors": {
+          "desc": "Kontrollon kohëmatësit jobllokues për frenim automatik dhe ridërgon gjendjen e motorëve çdo 2000 ms për ta mbajtur zgjuar përkthyesin I2C.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "motor-i2c-external-vm-power",
+          "severity": "critical",
+          "category": "power",
+          "text": "Kurrë mos e furnizoni VM nga pini 5V i MCU! Rryma e nisjes ul tensionin dhe rinis MCU — lidheni gjithmonë VM dhe GND me një paketë të veçantë baterish 5–15 V ose burim laboratori."
+        },
+        {
+          "id": "motor-i2c-3v3-logic-only",
+          "severity": "critical",
+          "category": "power",
+          "text": "Përkthyesi STM32 në shield punon me logjikë 3.3V (pini +3V3). Mos lidhni kurrë 5V ose tensionin e motorit (VM) në pinin 3V3!"
+        },
+        {
+          "id": "motor-i2c-backside-jumpers",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Kontrolloni urat e saldimit në anën e pasme: pad-i i mesëm STBY duhet lidhur me I2C dhe ura RST duhet të jetë e mbyllur, përndryshe shield-i nuk reagon ose mbetet në standby."
+        },
+        {
+          "id": "motor-i2c-update-loop-required",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Lëvizjet me kohë/kënd frenojnë automatikisht vetëm brenda updateMotors(), i cili dërgon edhe paketën keep-alive çdo 2 s. Thirrni updateMotors() vazhdimisht në loop() dhe shmangni delay()."
+        }
+      ]
+    }
+  }
+}

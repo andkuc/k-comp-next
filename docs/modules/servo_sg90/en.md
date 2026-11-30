@@ -2,93 +2,121 @@
 slug: servo_sg90
 driverId: servo_sg90
 componentId: sg90-180
+icon: "⚙️"
 locale: en
-title: "SG90 Micro Servo (180° Positional)"
-subtitle: "50 Hz pulse-width-controlled micro actuator with closed-loop position feedback"
-electrical: "4.8 V–6.0 V power (100–250 mA running, up to 500–700 mA stall), 50 Hz control pulse (544–2400 µs width, 20 ms frame)"
+title: "SG90 Micro Servo"
+runningHeader: "K-Comp V2 – SG90 Micro Servo and kcomp_servo_sg90.h"
+pitfallsHeading: "⚠️ Pitfall: \"Wrong Function, Wrong Servo\""
+electrical: "5V power (external 5V supply for 2+ servos / load), 50 Hz pulse (544–2400 µs) on any digital output pin"
 flowDir: out
 flow:
   - "MCU"
-  - "50 Hz control pulse (544–2400 µs)"
-  - "Internal servo controller"
-  - "DC motor & gearbox"
-  - "Shaft angle (0°–180°)"
-flowNote: "Closed-loop potentiometer feedback inside the servo holds the shaft at the commanded pulse width."
+  - "Orange Signal Wire"
+  - "Internal Servo Controller"
+  - "DC Motor & Gearbox"
+  - "Physical Rotation"
+flowNote: "Pulse duration (544–2400 µs every 20 ms) tells the servo what angle to hold or speed to rotate at."
 hardwarePitfalls:
   - id: servo-hw-brownout
     severity: critical
     category: power
-    text: "SG90 stall current peaks at 500–700 mA; powering multiple or loaded servos from a USB 5 V rail causes MCU brown-out resets. Use a dedicated 5 V supply with shared GND."
+    text: "Stalled or multiple SG90 servos draw 500–700 mA peaks and can reset the MCU on USB power; use an external 5V supply with shared GND."
   - id: servo-hw-mechanical-stop
     severity: warning
     category: physics
-    text: "Forcing the horn past its 0°/180° mechanical end-stops strips the nylon gears and causes sustained stall current."
+    text: "Forcing the arm past its 0°/180° mechanical stops damages the plastic gears."
 ---
 
 ## Hardware & Physics
 
-The **SG90 Micro Servo** is a compact closed-loop rotary actuator combining a small DC motor, a multi-stage reduction gearbox, an internal position potentiometer, and a comparator IC. Rather than varying duty cycle from 0–100% like LED dimming, standard RC servos decode the **exact HIGH pulse width** arriving every **20 ms (50 Hz)**:
+### ⚙️ What is it?
 
-- **~544 µs pulse:** 0° end position
-- **1500 µs pulse:** 90° neutral center (or stop on 360° continuous variants)
-- **~2400 µs pulse:** 180° end position
+The **SG90 Micro Servo** is a small, lightweight motor used to create precise movements. Unlike a standard DC motor that spins freely, a servo can be told exactly where to point or how fast to spin. They are used for everything from robotic arms to driving wheels.
 
-### Wiring & Power Budget
+### ⚡ Electrical Explanation
 
-| Wire Color | Signal | Connection |
-| :--- | :--- | :--- |
-| Brown | `GND` | Common ground (0 V) — always tie external power GND to MCU GND |
-| Red | `VCC` | 5 V power rail (use external 5 V supply for ≥ 2 servos or heavy load) |
-| Orange | `SIG` | Control pulse output from **MCU** |
+Servos are controlled by sending a specific electrical pulse to them every `20ms` (`50 Hz`), similar in idea to a **PWM signal**.
+
+- __Wires:__ The servo usually has three wires: [Brown (GND/0V)]{.wire-brown}, [Red (Power/5V)]{.wire-red}, and [Orange (Control Signal)]{.wire-orange}.
+- __Signal:__ The **MCU** sends pulses through the orange wire (`544–2400 µs`). The duration (width) of this pulse tells the servo what angle to hold or what speed to rotate at.
+
+### Key Hardware Facts
+
+- **Connection:** Wired to **any Digital Output Pin** (e.g. `D6` — a hardware PWM pin is *not* required).
+- **Servo IDs:** Supports up to 4 servos (`ID 0` to `3`) simultaneously.
+- **Voltage:** `5V` *(for 2+ servos or heavy load, use a dedicated 5V supply with shared GND)*.
+- **Signal Flow:** **MCU** ➔ Orange Signal Wire ➔ Internal Servo Controller ➔ PWM Logic ➔ DC Motor & Gearbox ➔ Physical Rotation.
+
+### 🔄 Two Types of Servos
+
+The library supports two distinct behaviors:
+
+1. __Standard Positional (`180°`):__ Moves to a specific angle between `0°` and `180°` and holds that position. Used for joints, latches, or steering.
+2. __Continuous Rotation (`360°`):__ Spins continuously like a wheel. You control the __speed__ and __direction__, not the position.
 
 ## Driver & API
 
-Include `#include <kcomp_servo_sg90.h>`. The zero-dependency driver manages up to **4 independent servo channels (`id = 0..3`)** simultaneously without `Servo.h`:
-- **ATmega328P:** Uses a dedicated **Timer1 compare-match ISR (`TIMER1_COMPA`)** with direct port-register toggling, so **any digital output pin works** (a hardware PWM pin is NOT required). Because Timer1 is claimed exclusively, `analogWrite()` PWM on **`D9` and `D10` is disabled**, and the driver conflicts with other Timer1 ISR drivers (e.g. RF433).
-- **ESP32-S3:** Routes 14-bit 50 Hz hardware LEDC PWM to any output-capable GPIO.
+### 📚 `kcomp_servo_sg90.h`
 
-### Public Macros & Functions
+This library provides a simplified functional interface for controlling both positional and continuous rotation servos (without needing `Servo.h`).
 
-| Symbol | Phase | Behavior |
-| :--- | :--- | :--- |
-| `SERVO_TYPE_180` / `SERVO_TYPE_360` / `SERVO_MAX_COUNT` | Macro | Mode constants (`0`, `1`) and max channels (`4`) |
-| `bool initServo(uint8_t id, uint8_t pin, uint8_t type)` | `init` | Attaches channel `0..3` to any digital output `pin` and initializes 1500 µs neutral pulse |
-| `void setServoAngle(uint8_t id, uint8_t angle)` | `act` | Moves a `SERVO_TYPE_180` channel to `0..180°` (544–2400 µs); ignored on 360° channels |
-| `void setServoSpeed(uint8_t id, int8_t speed)` | `act` | Sets `-100..+100 %` speed on `SERVO_TYPE_360` channels; ignored on 180° channels |
-| `void stopServo(uint8_t id)` | `act` | Halts a `SERVO_TYPE_360` servo (1500 µs); `SERVO_TYPE_180` keeps holding its angle |
+**Usage:** `#include <kcomp_servo_sg90.h>`
 
-### Minimal Positional Example
+### Function Reference
+
+| Function Name | Description & Parameters |
+| :--- | :--- |
+| `bool initServo(uint8_t id, uint8_t pin, uint8_t type)` | **Setup:** Attaches a servo to a specific pin.<br />▪ `id`: The unique ID (`0`–`3`).<br />▪ `pin`: Any digital output pin number (e.g., `6`).<br />▪ `type`: Use `SERVO_TYPE_180` or `SERVO_TYPE_360`. |
+| `void setServoAngle(uint8_t id, uint8_t angle)` | **Control (180° Only):** Sets the target position.<br />▪ `angle`: Target in degrees (`0` to `180`). |
+| `void setServoSpeed(uint8_t id, int8_t speed)` | **Control (360° Only):** Sets direction and speed.<br />▪ `speed`: Percentage from `-100` (backward) to `100` (forward).<br />▪ `0` = Stop |
+| `void stopServo(uint8_t id)` | **Stop:** Halts the motor immediately.<br />▪ For `360°`: Sets speed to `0`.<br />▪ For `180°`: No effect (motor holds current angle). |
+
+### 📝 Sample Program
+
+Below is a simple program to test a standard `180°` servo on ID `0`.
 
 ```c
 #include <kcomp_servo_sg90.h>
 
-#define SERVO0_ID  0
-#define SERVO0_PIN 6
+#define MY_SERVO_PIN  6
+#define MY_SERVO_ID   0
 
 void setup() {
-  initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);
-  setServoAngle(SERVO0_ID, 90);
+  Serial.begin(115200);
+
+  // Initialize servo 0 on Pin 6 as a 180-degree type
+  initServo(MY_SERVO_ID, MY_SERVO_PIN, SERVO_TYPE_180);
+  Serial.println("Servo Ready!");
 }
 
 void loop() {
-  setServoAngle(SERVO0_ID, 0);
+  // Move to 0 degrees
+  setServoAngle(MY_SERVO_ID, 0);
+  delay(1000); // Wait for the arm to get there
+
+  // Move to 90 degrees (Middle)
+  setServoAngle(MY_SERVO_ID, 90);
   delay(1000);
-  setServoAngle(SERVO0_ID, 90);
-  delay(1000);
-  setServoAngle(SERVO0_ID, 180);
+
+  // Move to 180 degrees
+  setServoAngle(MY_SERVO_ID, 180);
   delay(1000);
 }
 ```
 
+💡 **Try it out:** You can find the full sample program **ServoSG90_AngleSweep** in the K-Comp examples folder!
+
 ## Pitfalls
 
-- **Timer1 disables PWM on `D9`/`D10` (ATmega328P):** Never pair `kcomp_servo_sg90` with `analogWrite()` on `D9` or `D10`, or with RF433 Timer1 libraries.
-- **No hardware PWM pin needed:** Unlike `analogWrite()`, `initServo()` works on any digital output pin (avoid `D0`/`D1` Serial pins).
-- **Power supply brown-outs:** Rapid direction reversals or stalled horns draw up to 700 mA. Add a separate 5 V supply (with common GND) and optional 470 µF decoupling capacitor if the MCU resets.
-- **Type mismatch silently ignored:** Calling `setServoAngle()` on a `SERVO_TYPE_360` channel (or `setServoSpeed()` on `SERVO_TYPE_180`) is safely ignored by the driver.
+The library includes safety checks. If you try to set an __angle__ on a __`360°` servo__, or set a __speed__ on a __`180°` servo__, the command will be ignored.
+
+**Why?** Sending an "angle" command to a wheel servo would just make it spin at a specific weird speed, which is confusing. The library prevents this mistake.
+
+- **Timer1 & Pins `D9`/`D10` (ATmega328P):** Because this library uses **Timer1** in the background (so any digital pin works), `analogWrite()` PWM on `D9`/`D10` is disabled and it conflicts with other Timer1 libraries (e.g. RF433).
+- **Power Supply:** Loaded or multiple servos draw `500–700 mA` peaks and can reset the MCU on USB — use an external `5V` supply with common `GND` when running 2+ servos.
 
 ## Lab Tasks
 
-1. **Task 1 — Calibrated Sweep (Basic):** Connect an SG90 to `D6`, sweep smoothly from `10°` to `170°` in `5°` steps using `millis()` (no blocking `delay()`), and observe how keeping a 10° safety margin avoids buzzing at the mechanical stops.
-2. **Task 2 — Dual-Channel Synchronization (Intermediate):** Attach two servos (`id = 0` on `D6`, `id = 1` on `D7`) and mirror their motion (`angle` vs. `180 - angle`) while verifying that `D9`/`D10` are left unused for `analogWrite()`.
-3. **Task 3 — Timer1 Resource & Type-Safety Audit (Troubleshooting):** Deliberately test what happens when calling `setServoSpeed()` on a `SERVO_TYPE_180` channel, and explain why connecting an LED fade on `D9` stops working once `initServo()` starts Timer1.
+1. **Smooth Sweep:** Sweep an SG90 on `D6` between `10°` and `170°` in `5°` steps using `millis()`.
+2. **Dual-Servo Control:** Drive two servos (`ID 0` on `D6`, `ID 1` on `D7`) in opposite directions.
+3. **Safety & Timer1 Check:** Verify `setServoSpeed()` is ignored on a `SERVO_TYPE_180` channel and explain why `D9`/`D10` PWM is disabled.

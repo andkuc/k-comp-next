@@ -1,0 +1,294 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "paj7620",
+  "componentIds": ["paj7620"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 8
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updatePAJ7620()",
+    "maxPeriodMs": 25,
+    "minCallHz": 40,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "paj7620",
+    "pdfPath": "dist/docs/paj7620/paj7620.{locale}.pdf"
+  },
+  "functions": {
+    "initPAJ7620": {
+      "phase": "init",
+      "call": "initPAJ7620(PAJ7620_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 25
+    },
+    "updatePAJ7620": {
+      "phase": "update",
+      "call": "updatePAJ7620()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getPAJ7620Gesture": {
+      "phase": "read",
+      "call": "getPAJ7620Gesture()",
+      "blocking": false
+    },
+    "setPAJ7620FastMode": {
+      "phase": "config",
+      "call": "setPAJ7620FastMode(true)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "setPAJ7620CooldownMs": {
+      "phase": "config",
+      "call": "setPAJ7620CooldownMs(250)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_paj7620.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initPAJ7620(PAJ7620_I2C_ADDR)) {",
+        "  Serial.println(\"PAJ7620U2 not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "if (updatePAJ7620()) {",
+        "  uint8_t gesture = getPAJ7620Gesture();",
+        "  Serial.println(gesture);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "PAJ7620U2 9-Gesture Optical Sensor",
+      "summary": "Zero-heap I2C driver with Flash-stored register tables, 120/240 fps frame-rate switching, and non-blocking rebound cooldown for nine 3D hand gestures.",
+      "cardinalityNote": "Stores the I2C address, cached gesture code, cooldown timestamp, and cooldown duration in 8 bytes of static SRAM; supports one active PAJ7620U2 at fixed address 0x73.",
+      "loopHint": "Call updatePAJ7620() on every loop() iteration without blocking delay() calls (target >= 40 Hz) and read getPAJ7620Gesture() immediately when it returns true.",
+      "apiDocs": {
+        "initPAJ7620": {
+          "desc": "Wakes the PAJ7620U2 on I2C, verifies Part ID 0x7620, and loads the 54-entry Bank 0/Bank 1 initialization table from Flash.",
+          "params": {
+            "address": "7-bit I2C address (default PAJ7620_I2C_ADDR = 0x73)."
+          },
+          "returns": "true if Part ID 0x7620 matched and register initialization completed; false otherwise."
+        },
+        "updatePAJ7620": {
+          "desc": "Resets the cached gesture, reads Bank 0 gesture status registers (0x43/0x44), and applies the non-blocking millis() cooldown filter.",
+          "returns": "true when a new gesture is accepted outside the cooldown window; false otherwise."
+        },
+        "getPAJ7620Gesture": {
+          "desc": "Returns the gesture code latched by the most recent updatePAJ7620() call (PAJ7620_GESTURE_* constant or PAJ7620_GESTURE_NONE).",
+          "returns": "8-bit gesture code (0x00 none, 0x01..0x80 directional/rotational, or 0xFF wave)."
+        },
+        "setPAJ7620FastMode": {
+          "desc": "Switches the internal optical sensor frame rate in Bank 1 register 0x65 between Normal (120 fps) and Fast (240 fps) gesture tracking.",
+          "params": {
+            "enable": "true for 240 fps fast swipe mode, false for standard 120 fps mode."
+          },
+          "returns": "None."
+        },
+        "setPAJ7620CooldownMs": {
+          "desc": "Sets the non-blocking cooldown period (default 250 ms) after an accepted gesture to suppress false rebound triggers as the hand exits the field of view.",
+          "params": {
+            "cooldownMs": "Cooldown duration in milliseconds (0 disables cooldown filtering)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "paj7620-blocking-delays",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Blocking delay() calls freeze loop() and cause missed or sluggish gesture detection. Use non-blocking millis() timers and call updatePAJ7620() every iteration."
+        },
+        {
+          "id": "paj7620-rebound-cooldown",
+          "severity": "warning",
+          "category": "api",
+          "text": "Pulling your hand back after a swipe can trigger the opposite gesture. Adjust setPAJ7620CooldownMs() (default 250 ms) if you see double triggers."
+        },
+        {
+          "id": "paj7620-cache-cleared-each-poll",
+          "severity": "warning",
+          "category": "api",
+          "text": "updatePAJ7620() resets cachedGesture to PAJ7620_GESTURE_NONE at the start of every call. Always read getPAJ7620Gesture() inside an if (updatePAJ7620()) block."
+        },
+        {
+          "id": "paj7620-range-and-ir-glare",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Keep hand motions 5–15 cm above the lens within the 60° field of view, and avoid direct sunlight or strong infrared lamps that can wash out the internal IR LED."
+        }
+      ]
+    },
+    "de": {
+      "title": "PAJ7620U2 9-Gesten-Optiksensor",
+      "summary": "Heap-freier I2C-Treiber mit Registertabellen im Flash, 120/240-fps-Umschaltung und nicht-blockierender Cooldown-Sperre für neun 3D-Handgesten.",
+      "cardinalityNote": "Speichert I2C-Adresse, zwischengespeicherte Geste, Zeitstempel und Cooldown-Dauer in 8 Byte statischem SRAM; unterstützt einen aktiven PAJ7620U2 auf der festen Adresse 0x73.",
+      "loopHint": "Rufe updatePAJ7620() in jedem loop()-Durchlauf ohne blockierendes delay() auf (Ziel >= 40 Hz) und lies getPAJ7620Gesture() direkt aus, wenn true zurückgegeben wird.",
+      "apiDocs": {
+        "initPAJ7620": {
+          "desc": "Weckt den PAJ7620U2 über I2C auf, prüft die Part-ID 0x7620 und lädt die 54 Bank-0/Bank-1-Registerpaare aus dem Flash.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard PAJ7620_I2C_ADDR = 0x73)."
+          },
+          "returns": "true, wenn Part-ID 0x7620 stimmt und die Initialisierung abgeschlossen wurde; sonst false."
+        },
+        "updatePAJ7620": {
+          "desc": "Setzt den Gesten-Cache zurück, liest die Bank-0-Gestenregister (0x43/0x44) aus und wendet den nicht-blockierenden millis()-Cooldown-Filter an.",
+          "returns": "true, wenn außerhalb der Cooldown-Zeit eine neue Geste erkannt wurde; sonst false."
+        },
+        "getPAJ7620Gesture": {
+          "desc": "Liefert den zuletzt von updatePAJ7620() übernommenen Gestencode (PAJ7620_GESTURE_*-Konstante oder PAJ7620_GESTURE_NONE).",
+          "returns": "8-Bit-Gestencode (0x00 keine, 0x01..0x80 Richtung/Drehung oder 0xFF Winken)."
+        },
+        "setPAJ7620FastMode": {
+          "desc": "Schaltet die interne Bildrate des Optiksensors in Bank-1-Register 0x65 zwischen Normal (120 fps) und Schnell (240 fps) um.",
+          "params": {
+            "enable": "true für 240-fps-Schnellmodus, false für den Standardmodus mit 120 fps."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setPAJ7620CooldownMs": {
+          "desc": "Setzt die nicht-blockierende Sperrzeit (Standard 250 ms) nach einer gültigen Geste, um Fehlauslösungen beim Zurückziehen der Hand zu unterdrücken.",
+          "params": {
+            "cooldownMs": "Sperrzeit in Millisekunden (0 deaktiviert den Cooldown-Filter)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "paj7620-blocking-delays",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Blockierende delay()-Aufrufe frieren loop() ein und führen zu verpassten Gesten. Nutze nicht-blockierende millis()-Timer und rufe updatePAJ7620() in jedem Durchlauf auf."
+        },
+        {
+          "id": "paj7620-rebound-cooldown",
+          "severity": "warning",
+          "category": "api",
+          "text": "Beim Zurückziehen der Hand kann versehentlich die Gegengeste ausgelöst werden. Erhöhe setPAJ7620CooldownMs() (Standard 250 ms) bei Doppelauslösungen."
+        },
+        {
+          "id": "paj7620-cache-cleared-each-poll",
+          "severity": "warning",
+          "category": "api",
+          "text": "updatePAJ7620() setzt cachedGesture zu Beginn jedes Aufrufs auf PAJ7620_GESTURE_NONE zurück. Lies getPAJ7620Gesture() immer direkt im if (updatePAJ7620())-Block."
+        },
+        {
+          "id": "paj7620-range-and-ir-glare",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Bewege die Hand 5–15 cm über der Linse im 60°-Sichtfeld und vermeide direktes Sonnenlicht oder starke IR-Quellen, die die integrierte IR-LED überstrahlen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Optik i 9 Gjesteve PAJ7620U2",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje me tabela regjistrash në Flash, ndërrim 120/240 fps dhe filtër jobllokues cooldown për nëntë gjeste 3D të dorës.",
+      "cardinalityNote": "Ruan adresën I2C, gjestin e fundit, kohën dhe kohëzgjatjen cooldown në 8 bajt SRAM statik; mbështet një PAJ7620U2 aktiv në adresën fikse 0x73.",
+      "loopHint": "Thirrni updatePAJ7620() në çdo cikël të loop() pa përdorur delay() bllokues (synoni >= 40 Hz) dhe lexoni getPAJ7620Gesture() menjëherë kur kthen true.",
+      "apiDocs": {
+        "initPAJ7620": {
+          "desc": "Zgjon PAJ7620U2 në I2C, verifikon ID-në 0x7620 dhe ngarkon tabelën 54-hyrshe të regjistrave Bank 0/Bank 1 nga Flash.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur PAJ7620_I2C_ADDR = 0x73)."
+          },
+          "returns": "true nëse ID-ja 0x7620 përputhet dhe inicializimi kryhet me sukses; përndryshe false."
+        },
+        "updatePAJ7620": {
+          "desc": "Rivendos gjestin e ruajtur, lexon regjistrat e gjesteve në Bank 0 (0x43/0x44) dhe zbaton filtrin jobllokues millis() cooldown.",
+          "returns": "true kur pranohet një gjest i ri jashtë dritares cooldown; përndryshe false."
+        },
+        "getPAJ7620Gesture": {
+          "desc": "Kthen kodin e gjestit të ruajtur nga thirrja e fundit updatePAJ7620() (konstante PAJ7620_GESTURE_* ose PAJ7620_GESTURE_NONE).",
+          "returns": "Kodi 8-bitësh i gjestit (0x00 asnjë, 0x01..0x80 drejtim/rrotullim ose 0xFF valëvitje)."
+        },
+        "setPAJ7620FastMode": {
+          "desc": "Ndryshon frekuencën e brendshme të kuadrove në regjistrin 0x65 të Bank 1 midis modalitetit Normal (120 fps) dhe të Shpejtë (240 fps).",
+          "params": {
+            "enable": "true për modalitetin e shpejtë 240 fps, false për modalitetin standard 120 fps."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setPAJ7620CooldownMs": {
+          "desc": "Vendos periudhën jobllokuese cooldown (parazgjedhur 250 ms) pas një gjesti të pranuar për të shmangur aktivizimet e rreme kur dora largohet.",
+          "params": {
+            "cooldownMs": "Kohëzgjatja cooldown në milisekonda (0 çaktivizon filtrin)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "paj7620-blocking-delays",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Thirrjet bllokuese delay() ngrijnë loop() dhe humbasin gjestet e shpejta. Përdorni kohëmatës jobllokues millis() dhe thirrni updatePAJ7620() në çdo cikël."
+        },
+        {
+          "id": "paj7620-rebound-cooldown",
+          "severity": "warning",
+          "category": "api",
+          "text": "Tërheqja e dorës pas një lëvizjeje mund të aktivizojë gjestin e kundërt. Rregulloni setPAJ7620CooldownMs() (parazgjedhur 250 ms) nëse shfaqen aktivizime të dyfishta."
+        },
+        {
+          "id": "paj7620-cache-cleared-each-poll",
+          "severity": "warning",
+          "category": "api",
+          "text": "updatePAJ7620() rivendos cachedGesture në PAJ7620_GESTURE_NONE në fillim të çdo thirrjeje. Lexoni getPAJ7620Gesture() gjithmonë brenda if (updatePAJ7620())."
+        },
+        {
+          "id": "paj7620-range-and-ir-glare",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Mbani lëvizjet e dorës 5–15 cm mbi lenten brenda fushës 60° dhe shmangni dritën direkte të diellit ose llambat e forta infra të kuqe."
+        }
+      ]
+    }
+  }
+}

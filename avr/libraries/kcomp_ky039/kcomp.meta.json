@@ -1,0 +1,209 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ky039",
+  "componentIds": ["ky039"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 58
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["analog_in"],
+      "noteCode": "analog_adc_pin"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateKY039()",
+    "maxPeriodMs": 5,
+    "minCallHz": 200,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ky039",
+    "pdfPath": "dist/docs/ky039/ky039.{locale}.pdf"
+  },
+  "functions": {
+    "initKY039": {
+      "phase": "init",
+      "call": "initKY039(KY039_PIN)",
+      "blocking": false
+    },
+    "updateKY039": {
+      "phase": "update",
+      "call": "updateKY039()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ky039.h>"],
+      "defines": ["#define KY039_PIN A0"],
+      "globals": [],
+      "setup": [
+        "initKY039(KY039_PIN);"
+      ],
+      "loop": [
+        "KY039Data pulse = updateKY039();",
+        "if (pulse.beatDetected) {",
+        "  Serial.print(\"BPM: \");",
+        "  Serial.print(pulse.bpm);",
+        "  Serial.print(\" | HRV: \");",
+        "  Serial.print(pulse.intervalDiffMs);",
+        "  Serial.println(\" ms\");",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "KY-039 Optical Pulse / Heartbeat Sensor",
+      "summary": "Zero-dependency analog PPG driver with 20 ms mains-canceling chunk averaging, 5-window moving filter, rising-edge beat detection, weighted BPM, and beat-to-beat interval delta.",
+      "cardinalityNote": "Stores ADC pin, 5-sample filter buffer, and beat interval history in module-private static globals; supports one KY-039 sensor per program.",
+      "loopHint": "Call updateKY039() continuously in loop() (<= 5 ms / >= 200 Hz) with zero blocking delay() calls so each 20 ms chunk averages multiple ADC readings.",
+      "apiDocs": {
+        "initKY039": {
+          "desc": "Configures the analog signal pin as INPUT and resets the 20 ms accumulator, 5-step moving-average filter, and beat interval history.",
+          "params": {
+            "pin": "Analog ADC pin connected to the KY-039 'S' signal output (e.g. A0 or A3)."
+          },
+          "returns": "None."
+        },
+        "updateKY039": {
+          "desc": "Reads one ADC sample, averages samples across 20 ms chunks (rejecting 50 Hz flicker), updates the 5-chunk moving average, detects sustained rising pulse edges, and computes weighted BPM and HRV delta.",
+          "returns": "KY039Data struct with beatDetected (true for one call on a detected beat), weighted bpm (0 until 4 beats settle), intervalDiffMs, and filteredSignal."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ky039-delay-death-trap",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Any blocking delay() starves the 20 ms integration chunks and causes chunkStartMs to lag behind millis(), breaking 50 Hz flicker rejection and missing heartbeats. Always use non-blocking millis() timing."
+        },
+        {
+          "id": "ky039-finger-pressure",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Pressing your finger firmly onto the IR LED and phototransistor squeezes blood out of the fingertip capillaries (blanching) and flattens the pulse wave. Rest your finger lightly without pushing down."
+        },
+        {
+          "id": "ky039-ambient-light",
+          "severity": "warning",
+          "category": "physics",
+          "text": "The exposed phototransistor is sensitive to ambient room light and lamp flicker. Shield the fingertip from direct overhead lamps for a cleaner PPG waveform."
+        },
+        {
+          "id": "ky039-warmup-beats",
+          "severity": "tip",
+          "category": "api",
+          "text": "bpm and intervalDiffMs remain 0 until 4 consecutive beats (3 intervals) have been measured to populate the 40%/30%/30% weighted average."
+        }
+      ]
+    },
+    "de": {
+      "title": "KY-039 Optischer Puls- & Herzschlagsensor",
+      "summary": "Abhängigkeitsfreier analoger PPG-Treiber mit 20-ms-Blockmittelung (50-Hz-Entstörung), 5-Fenster-Gleitmittel, Flankenerkennung, gewichtetem BPM und Schlag-zu-Schlag-Differenz.",
+      "cardinalityNote": "Speichert ADC-Pin, 5-Element-Filterpuffer und Schlagintervalle in modulprivaten statischen Variablen; unterstützt einen KY-039 pro Programm.",
+      "loopHint": "updateKY039() kontinuierlich in loop() aufrufen (<= 5 ms / >= 200 Hz) ohne blockierendes delay(), damit jeder 20-ms-Block mehrere ADC-Messungen mittelt.",
+      "apiDocs": {
+        "initKY039": {
+          "desc": "Konfiguriert den analogen Signalpin als INPUT und setzt 20-ms-Akkumulator, 5-Schritt-Gleitmittel und Intervallhistorie zurück.",
+          "params": {
+            "pin": "Analoger ADC-Pin für den KY-039-Signalausgang 'S' (z. B. A0 oder A3)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "updateKY039": {
+          "desc": "Liest einen ADC-Wert, mittelt Samples über 20-ms-Blöcke (unterdrückt 50-Hz-Flimmern), aktualisiert das 5-Block-Gleitmittel, erkennt steigende Pulsflanken und berechnet gewichtete BPM sowie HRV-Differenz.",
+          "returns": "KY039Data-Struct mit beatDetected (true für genau einen Aufruf pro Schlag), gewichtetem bpm (0 bis 4 Schläge erfasst sind), intervalDiffMs und filteredSignal."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ky039-delay-death-trap",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Jedes blockierende delay() stört die 20-ms-Integrationsblöcke, lässt chunkStartMs hinter millis() zurückfallen und verschluckt Herzschläge. Immer nicht-blockierendes millis()-Timing verwenden."
+        },
+        {
+          "id": "ky039-finger-pressure",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Zu starkes Aufdrücken presst das Blut aus den Fingerkapillaren und glättet die Pulswelle komplett weg. Finger nur ganz leicht auflegen."
+        },
+        {
+          "id": "ky039-ambient-light",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Der offene Fototransistor reagiert stark auf Umgebungslicht und Lampenflimmern. Finger vor direktem Deckenlicht abschirmen."
+        },
+        {
+          "id": "ky039-warmup-beats",
+          "severity": "tip",
+          "category": "api",
+          "text": "bpm und intervalDiffMs bleiben 0, bis 4 aufeinanderfolgende Schläge (3 Intervalle) für den gewichteten 40-%-/30-%-/30-%-Durchschnitt erfasst wurden."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Optik i Pulsit dhe Rrahjeve të Zemrës KY-039",
+      "summary": "Drejtues analog PPG pa varësi të jashtme me mesatarizim blloqesh 20 ms (kundër dridhjes 50 Hz), filtër lëvizës 5-hapësh, zbulim rrahjesh, BPM të peshuar dhe diferencë HRV.",
+      "cardinalityNote": "Ruan pinin ADC, buferin e filtrit me 5 elemente dhe historikun e intervaleve në variabla statike private; mbështet një sensor KY-039 për program.",
+      "loopHint": "Thirrni updateKY039() vazhdimisht në loop() (<= 5 ms / >= 200 Hz) pa thirrje bllokuese delay(), në mënyrë që çdo bllok 20 ms të mesatarizojë disa lexime ADC.",
+      "apiDocs": {
+        "initKY039": {
+          "desc": "Konfiguron pinin analog të sinjalit si INPUT dhe rivendos akumulatorin 20 ms, filtrin lëvizës 5-hapësh dhe historikun e rrahjeve.",
+          "params": {
+            "pin": "Pini analog ADC i lidhur me daljen 'S' të KY-039 (p.sh. A0 ose A3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "updateKY039": {
+          "desc": "Lexon një mostër ADC, mesatarizon mostrat në blloqe 20 ms (duke shuar dridhjen 50 Hz), përditëson filtrin 5-bllokësh, zbulon rritjet e pulsit dhe llogarit BPM të peshuar dhe HRV.",
+          "returns": "Strukturë KY039Data me beatDetected (true për një thirrje kur zbulohet rrahje), bpm të peshuar (0 derisa të kapen 4 rrahje), intervalDiffMs dhe filteredSignal."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ky039-delay-death-trap",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Çdo delay() bllokues prish blloqet e integrimit 20 ms, bën që chunkStartMs të mbetet pas millis() dhe humbet rrahjet e zemrës. Përdorni gjithmonë kohëmatje jobllokuese me millis()."
+        },
+        {
+          "id": "ky039-finger-pressure",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Shtypja e fortë e gishtit mbi LED-in IR dhe fototranzistorin shtrydh gjakun nga kapilarët dhe shuan valën e pulsit. Mbështetni gishtin lehtë pa e shtypur."
+        },
+        {
+          "id": "ky039-ambient-light",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Fototranzistori i ekspozuar është i ndjeshëm ndaj dritës së ambientit dhe dridhjes së llambave. Mbroni majën e gishtit nga drita direkte e tavanit."
+        },
+        {
+          "id": "ky039-warmup-beats",
+          "severity": "tip",
+          "category": "api",
+          "text": "bpm dhe intervalDiffMs mbeten 0 derisa të maten 4 rrahje radhazi (3 intervale) për të mbushur mesataren e peshuar 40%/30%/30%."
+        }
+      ]
+    }
+  }
+}

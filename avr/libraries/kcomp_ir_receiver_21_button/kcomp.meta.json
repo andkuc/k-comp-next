@@ -1,0 +1,224 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ir_receiver_21_button",
+  "componentIds": ["ir-rx-21"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_isr_state"
+  },
+  "sramBytes": {
+    "default": 14
+  },
+  "mcuResources": {
+    "interrupts": ["INT0_OR_INT1"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["digital_in", "ext_interrupt"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "ext_interrupt_d2_or_d3_on_atmega328p"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ir_receiver_21_button",
+    "pdfPath": "dist/docs/ir_receiver_21_button/ir_receiver_21_button.{locale}.pdf"
+  },
+  "functions": {
+    "initIRReceiver": {
+      "phase": "init",
+      "call": "initIRReceiver(IR_RX_PIN)",
+      "blocking": false
+    },
+    "isIRAvailable": {
+      "phase": "read",
+      "call": "isIRAvailable()",
+      "blocking": false
+    },
+    "getIRCommand": {
+      "phase": "read",
+      "call": "getIRCommand()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ir_receiver_21_button.h>"],
+      "defines": ["#define IR_RX_PIN 2"],
+      "globals": [],
+      "setup": [
+        "initIRReceiver(IR_RX_PIN);"
+      ],
+      "loop": [
+        "if (isIRAvailable()) {",
+        "  uint32_t code = getIRCommand();",
+        "  Serial.println(code, HEX);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "21-Button Infrared Receiver (NEC 38 kHz)",
+      "summary": "Timer-free falling-edge interrupt decoder for 38 kHz 32-bit NEC infrared remotes with built-in 21-button command constants.",
+      "cardinalityNote": "Stores ISR pulse timing and decoded command in module-private static globals; supports one IR receiver instance per sketch.",
+      "loopHint": "Decoding runs in the background via external pin interrupt; poll isIRAvailable() frequently in loop() and avoid long delay() calls so repeat pulses do not clear an unread frame.",
+      "apiDocs": {
+        "initIRReceiver": {
+          "desc": "Configures the pin with INPUT_PULLUP, resets decoder state, and attaches the falling-edge NEC interrupt handler.",
+          "params": {
+            "interruptPin": "External hardware interrupt pin (MUST be D2 or D3 on ATmega328P; any interrupt-capable GPIO on ESP32-S3)."
+          },
+          "returns": "None."
+        },
+        "isIRAvailable": {
+          "desc": "Checks whether a complete 32-bit NEC frame has been decoded, latches it atomically for getIRCommand(), and clears the ready flag.",
+          "returns": "true once per newly decoded 32-bit NEC command; false otherwise."
+        },
+        "getIRCommand": {
+          "desc": "Returns the 32-bit NEC command code latched by the most recent isIRAvailable() call (compare against IR_BTN_* macros).",
+          "returns": "32-bit unsigned NEC hex code (e.g. IR_BTN_POWER = 0xFFA25D)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ir-rx-d2-d3-interrupt-only",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "On ATmega328P, attachInterrupt() works ONLY on Digital Pins D2 (INT0) and D3 (INT1). Wiring the receiver to D4 or any other pin flashes its LED but leaves the code completely blind."
+        },
+        {
+          "id": "ir-rx-delay-misses-press",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Holding a button sends NEC repeat pulses (~11.25 ms) which reset the ISR bit collector. Avoid long delay() calls in loop() so isIRAvailable() reads each command promptly."
+        },
+        {
+          "id": "ir-rx-no-timer-conflict",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Unlike Timer2-based IR libraries, this driver uses micros() inside an external pin ISR and does not conflict with PWM or buzzer timers."
+        },
+        {
+          "id": "ir-rx-d3-start-button-dip",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "On K-Comp V2, D3 is shared with the onboard Start button when DIP S1-4 is enabled. Prefer D2 or disable DIP S1-4 when wiring the IR receiver to D3."
+        }
+      ]
+    },
+    "de": {
+      "title": "21-Tasten-Infrarotempfänger (NEC 38 kHz)",
+      "summary": "Timer-freier Interrupt-Decoder auf fallender Flanke für 38-kHz-NEC-Infrarotfernbedienungen (32 Bit) mit fertigen 21-Tasten-Konstanten.",
+      "cardinalityNote": "Speichert ISR-Pulszeiten und den empfangenen Code in modulprivaten statischen Variablen; unterstützt einen IR-Empfänger pro Programm.",
+      "loopHint": "Die Dekodierung läuft im Hintergrund per externem Pin-Interrupt; isIRAvailable() regelmäßig in loop() abfragen und lange delay()-Pausen vermeiden.",
+      "apiDocs": {
+        "initIRReceiver": {
+          "desc": "Konfiguriert den Pin als INPUT_PULLUP, setzt den Decoder zurück und hängt die NEC-Interrupt-Routine an die fallende Flanke.",
+          "params": {
+            "interruptPin": "Externer Hardware-Interrupt-Pin (MUSS D2 oder D3 auf dem ATmega328P sein; beliebiger GPIO auf ESP32-S3)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "isIRAvailable": {
+          "desc": "Prüft, ob ein vollständiger 32-Bit-NEC-Frame empfangen wurde, speichert ihn atomar für getIRCommand() und löscht das Ready-Flag.",
+          "returns": "Genau einmal true pro neu dekodiertem 32-Bit-NEC-Befehl; sonst false."
+        },
+        "getIRCommand": {
+          "desc": "Liefert den 32-Bit-NEC-Befehlscode, der beim letzten Aufruf von isIRAvailable() übernommen wurde (vergleichbar mit IR_BTN_*-Makros).",
+          "returns": "Vorzeichenloser 32-Bit-NEC-Hexcode (z. B. IR_BTN_POWER = 0xFFA25D)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ir-rx-d2-d3-interrupt-only",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Auf dem ATmega328P funktioniert attachInterrupt() NUR an Digital-Pin D2 (INT0) und D3 (INT1). An D4 oder anderen Pins blinkt zwar die Modul-LED, der Code bleibt aber komplett blind."
+        },
+        {
+          "id": "ir-rx-delay-misses-press",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Gedrückt gehaltene Tasten senden NEC-Repeat-Pulse (~11,25 ms), die den ISR-Sammler zurücksetzen. Lange delay()-Aufrufe in loop() vermeiden, damit isIRAvailable() jeden Tastendruck rechtzeitig ausliest."
+        },
+        {
+          "id": "ir-rx-no-timer-conflict",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Anders als Timer2-basierte IR-Bibliotheken nutzt dieser Treiber micros() in einer Pin-ISR und kollidiert nicht mit PWM- oder Buzzer-Timern."
+        },
+        {
+          "id": "ir-rx-d3-start-button-dip",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Auf K-Comp V2 teilt sich D3 die Leitung mit dem Start-Taster, wenn DIP S1-4 aktiv ist. Bevorzuge D2 oder schalte DIP S1-4 aus, falls der IR-Empfänger an D3 hängt."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Marrësi Infrakuq me 21 Butona (NEC 38 kHz)",
+      "summary": "Dekodues me ndërprerje në skajin rënës pa timer për telekomanda infrakuqe NEC 38 kHz (32-bit) me konstante të gatshme për 21 butona.",
+      "cardinalityNote": "Ruan kohën e pulseve ISR dhe komandën e dekoduar në variabla statike private; mbështet një marrës IR për program.",
+      "loopHint": "Dekodimi punon në sfond përmes ndërprerjes së jashtme të pinit; kontrolloni shpesh isIRAvailable() në loop() dhe shmangni thirrjet e gjata delay().",
+      "apiDocs": {
+        "initIRReceiver": {
+          "desc": "Konfiguron pinin me INPUT_PULLUP, rivendos gjendjen e dekoduesit dhe lidh rutinën e ndërprerjes NEC në skajin rënës.",
+          "params": {
+            "interruptPin": "Pin harduerik ndërprerjeje (DUHET të jetë D2 ose D3 në ATmega328P; çdo GPIO me ndërprerje në ESP32-S3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isIRAvailable": {
+          "desc": "Kontrollon nëse është marrë një kornizë e plotë 32-bitëshe NEC, e ruan në mënyrë atomike për getIRCommand() dhe pastron flamurin e gatishmërisë.",
+          "returns": "true një herë për çdo komandë të re 32-bitëshe NEC; përndryshe false."
+        },
+        "getIRCommand": {
+          "desc": "Kthen kodin 32-bitësh NEC të kapur nga thirrja e fundit e isIRAvailable() (krahasohet me makrot IR_BTN_*).",
+          "returns": "Kod heksadecimal 32-bitësh NEC (p.sh. IR_BTN_POWER = 0xFFA25D)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ir-rx-d2-d3-interrupt-only",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Në ATmega328P, attachInterrupt() funksionon VETËM në pinet dixhitale D2 (INT0) dhe D3 (INT1). Lidhja në D4 ose pin tjetër ndez LED-in e modulit, por kodi nuk lexon asgjë."
+        },
+        {
+          "id": "ir-rx-delay-misses-press",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Mbajtja shtypur e një butoni dërgon pulse përsëritjeje NEC (~11.25 ms) që rivendosin grumbulluesin ISR. Shmangni delay() të gjata në loop() që isIRAvailable() ta lexojë komandën në kohë."
+        },
+        {
+          "id": "ir-rx-no-timer-conflict",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Ndryshe nga bibliotekat IR që përdorin Timer2, ky drejtues përdor micros() brenda një ISR pini dhe nuk bie ndesh me timer-at e PWM apo buzzer-it."
+        },
+        {
+          "id": "ir-rx-d3-start-button-dip",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Në K-Comp V2, pini D3 ndahet me butonin Start kur DIP S1-4 është i aktivizuar. Përdorni D2 ose fikni DIP S1-4 kur lidhni marrësin IR në D3."
+        }
+      ]
+    }
+  }
+}

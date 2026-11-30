@@ -1,0 +1,273 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "sps30",
+  "componentIds": ["sps30"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_i2c_address_and_static_state"
+  },
+  "sramBytes": {
+    "default": 24
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "sps30",
+    "pdfPath": "dist/docs/sps30/sps30.{locale}.pdf"
+  },
+  "functions": {
+    "initSPS30": {
+      "phase": "init",
+      "call": "initSPS30(SPS30_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 50
+    },
+    "getSPS30Data": {
+      "phase": "read",
+      "call": "getSPS30Data()",
+      "blocking": true,
+      "maxBlockingMs": 4
+    },
+    "getSPS30AirQualityLevel": {
+      "phase": "read",
+      "call": "getSPS30AirQualityLevel()",
+      "blocking": false
+    },
+    "getSPS30PollutionSource": {
+      "phase": "read",
+      "call": "getSPS30PollutionSource()",
+      "blocking": false
+    },
+    "getSPS30AirQualityScore": {
+      "phase": "read",
+      "call": "getSPS30AirQualityScore()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_sps30.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initSPS30(SPS30_I2C_ADDR)) {",
+        "  Serial.println(\"SPS30 not found on I2C bus (check 5V & SEL->GND)\");",
+        "}"
+      ],
+      "loop": [
+        "SPS30Data air = getSPS30Data();",
+        "if (air.isValid) {",
+        "  uint8_t score = getSPS30AirQualityScore();",
+        "  uint8_t source = getSPS30PollutionSource();",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "SPS30 Particulate Matter & Air Quality Sensor",
+      "summary": "Zero-heap I2C driver for optical PM1.0/2.5/4/10 mass and number concentrations, typical particle size, EPA AQI tiers, and heuristic source classification.",
+      "cardinalityNote": "Hardware I2C address is fixed at 0x69 and the driver caches the latest SPS30Data frame in static module state; supports one SPS30 per bus.",
+      "loopHint": "Poll getSPS30Data() every 500–1000 ms (sensor updates at ~1 Hz) and read the derived AQI/source helpers only when air.isValid is true.",
+      "apiDocs": {
+        "initSPS30": {
+          "desc": "Starts the I2C bus, verifies ACK at the SPS30 address (0x69), sends the CRC-protected start-measurement command in 16-bit unsigned integer mode, and waits 50 ms for the fan to spin up.",
+          "params": {
+            "address": "7-bit I2C address (default SPS30_I2C_ADDR = 0x69)."
+          },
+          "returns": "true if the SPS30 acknowledged and entered measurement mode; false if missing or in UART mode."
+        },
+        "getSPS30Data": {
+          "desc": "Polls the SPS30 data-ready register; when a fresh 1 Hz sample is available, reads the 30-byte uint16 frame and refreshes the cached SPS30Data struct.",
+          "returns": "SPS30Data struct with isValid=true when a new frame was read; isValid=false if data is not yet ready or an I2C error occurred."
+        },
+        "getSPS30AirQualityLevel": {
+          "desc": "Maps the cached PM2.5 mass concentration (µg/m³) from the latest valid sample to US EPA AQI categories.",
+          "returns": "SPS30AirQuality enum value (SPS30_AQI_GOOD through SPS30_AQI_HAZARDOUS)."
+        },
+        "getSPS30PollutionSource": {
+          "desc": "Applies a heuristic PM1.0/PM10 ratio test on the latest cached sample to distinguish combustion smoke (>= 0.70) from coarse dust (<= 0.40).",
+          "returns": "SPS30PollutionSource enum value (SPS30_SOURCE_CLEAN, SPS30_SOURCE_COMBUSTION, SPS30_SOURCE_DUST, or SPS30_SOURCE_MIXED)."
+        },
+        "getSPS30AirQualityScore": {
+          "desc": "Converts the cached PM2.5 value into a linear 0..100 cleanliness score (100 - 2 * pm2_5, clamped to 0..100).",
+          "returns": "Integer score from 0 (heavily polluted, PM2.5 >= 50 µg/m³) to 100 (clean air)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "sps30-sel-pin-i2c-mode",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "The SPS30 interface select pin (SEL, pin 4) MUST be wired to GND to enable I2C mode. If SEL is left floating, the sensor stays in UART mode and initSPS30() always returns false."
+        },
+        {
+          "id": "sps30-uint16-65535-saturation",
+          "severity": "warning",
+          "category": "api",
+          "text": "To fit inside the 32-byte AVR Wire buffer and save SRAM, this driver runs the SPS30 in 16-bit integer mode (30-byte frame). Heavy smoke (e.g. a candle) can saturate counts at 65535."
+        },
+        {
+          "id": "sps30-5v-fan-power",
+          "severity": "warning",
+          "category": "power",
+          "text": "The SPS30 requires a stable 5 V supply (around 60 mA continuous, ~80 mA fan startup peak). Powering it from 3.3 V prevents the fan and laser from operating reliably."
+        },
+        {
+          "id": "sps30-cached-helpers-require-poll",
+          "severity": "tip",
+          "category": "api",
+          "text": "getSPS30AirQualityLevel(), getSPS30PollutionSource(), and getSPS30AirQualityScore() read the cached latestSpsData struct. Always call getSPS30Data() first and check air.isValid."
+        }
+      ]
+    },
+    "de": {
+      "title": "SPS30 Feinstaub- & Luftqualitätssensor",
+      "summary": "Heap-freier I2C-Treiber für optische PM1.0/2.5/4/10-Massen- und Anzahlkonzentrationen, typische Partikelgröße, EPA-AQI-Stufen und heuristische Quellenerkennung.",
+      "cardinalityNote": "Die I2C-Adresse ist hardwareseitig auf 0x69 festgelegt und der Treiber speichert den letzten SPS30Data-Frame statisch; unterstützt einen SPS30 pro Bus.",
+      "loopHint": "getSPS30Data() alle 500–1000 ms abfragen (Sensor liefert ~1 Hz) und die AQI-/Quellen-Hilfsfunktionen nur auswerten, wenn air.isValid true ist.",
+      "apiDocs": {
+        "initSPS30": {
+          "desc": "Startet den I2C-Bus, prüft die Antwort an der SPS30-Adresse (0x69), sendet den CRC-gesicherten Startbefehl im 16-Bit-Integer-Modus und wartet 50 ms auf den Lüfteranlauf.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard SPS30_I2C_ADDR = 0x69)."
+          },
+          "returns": "true, wenn der SPS30 antwortet und die Messung startet; false bei fehlendem Sensor oder UART-Modus."
+        },
+        "getSPS30Data": {
+          "desc": "Prüft das Data-Ready-Register des SPS30; liegt ein neuer 1-Hz-Messwert vor, werden 30 Bytes gelesen und die interne SPS30Data-Struktur aktualisiert.",
+          "returns": "SPS30Data-Struct mit isValid=true bei neuem Messframe; isValid=false, wenn noch keine neuen Daten vorliegen oder ein I2C-Fehler auftrat."
+        },
+        "getSPS30AirQualityLevel": {
+          "desc": "Ordnet die zwischengespeicherte PM2.5-Massenkonzentration (µg/m³) den US-EPA-Luftqualitätsstufen zu.",
+          "returns": "SPS30AirQuality-Enum-Wert (SPS30_AQI_GOOD bis SPS30_AQI_HAZARDOUS)."
+        },
+        "getSPS30PollutionSource": {
+          "desc": "Nutzt das PM1.0/PM10-Verhältnis des letzten Messwerts, um Verbrennungsrauch (>= 0.70) heuristisch von grobem Staub (<= 0.40) zu unterscheiden.",
+          "returns": "SPS30PollutionSource-Enum-Wert (SPS30_SOURCE_CLEAN, SPS30_SOURCE_COMBUSTION, SPS30_SOURCE_DUST oder SPS30_SOURCE_MIXED)."
+        },
+        "getSPS30AirQualityScore": {
+          "desc": "Rechnet den zwischengespeicherten PM2.5-Wert in einen linearen 0..100-Sauberkeitswert um (100 - 2 * pm2_5, begrenzt auf 0..100).",
+          "returns": "Ganzzahl von 0 (stark belastet, PM2.5 >= 50 µg/m³) bis 100 (saubere Luft)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "sps30-sel-pin-i2c-mode",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der Schnittstellen-Pin SEL (Pin 4) des SPS30 MUSS mit GND verbunden sein, um I2C zu aktivieren. Bleibt SEL offen, arbeitet der Sensor im UART-Modus und initSPS30() liefert immer false."
+        },
+        {
+          "id": "sps30-uint16-65535-saturation",
+          "severity": "warning",
+          "category": "api",
+          "text": "Um in den 32-Byte-AVR-Wire-Puffer zu passen und SRAM zu sparen, nutzt der Treiber den 16-Bit-Integer-Modus (30-Byte-Frame). Starker Rauch (z. B. Kerze) sättigt Zählwerte bei 65535."
+        },
+        {
+          "id": "sps30-5v-fan-power",
+          "severity": "warning",
+          "category": "power",
+          "text": "Der SPS30 benötigt stabile 5 V (ca. 60 mA dauerhaft, ~80 mA Anlaufstrom für den Lüfter). Bei 3,3 V laufen Lüfter und Laser nicht zuverlässig."
+        },
+        {
+          "id": "sps30-cached-helpers-require-poll",
+          "severity": "tip",
+          "category": "api",
+          "text": "getSPS30AirQualityLevel(), getSPS30PollutionSource() und getSPS30AirQualityScore() lesen den zwischengespeicherten letzten Frame. Immer zuerst getSPS30Data() aufrufen und air.isValid prüfen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Grimcave & Cilësisë së Ajrit SPS30",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për përqendrimet optike PM1.0/2.5/4/10 në masë dhe numër, madhësinë tipike të grimcave, kategoritë EPA AQI dhe zbulimin heuristik të burimit.",
+      "cardinalityNote": "Adresa harduerike I2C është fikse 0x69 dhe drejtuesi ruan kornizën e fundit SPS30Data në memorie statike; mbështet një SPS30 për linjë.",
+      "loopHint": "Kontrolloni getSPS30Data() çdo 500–1000 ms (sensori përditësohet ~1 Hz) dhe lexoni funksionet ndihmëse AQI/burim vetëm kur air.isValid është true.",
+      "apiDocs": {
+        "initSPS30": {
+          "desc": "Nis linjën I2C, verifikon përgjigjen në adresën e SPS30 (0x69), dërgon komandën e nisjes me CRC në modalitetin 16-bitësh pa shenjë dhe pret 50 ms që ventilatori të rrotullohet.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur SPS30_I2C_ADDR = 0x69)."
+          },
+          "returns": "true nëse SPS30 u përgjigj dhe nisi matjen; false nëse mungon ose është në modalitet UART."
+        },
+        "getSPS30Data": {
+          "desc": "Kontrollon regjistrin data-ready të SPS30; kur ka një matje të re 1 Hz, lexon kornizën 30-bajtëshe uint16 dhe përditëson strukturën e ruajtur SPS30Data.",
+          "returns": "Strukturë SPS30Data me isValid=true kur u lexua kornizë e re; isValid=false nëse të dhënat nuk janë gati ose ka gabim I2C."
+        },
+        "getSPS30AirQualityLevel": {
+          "desc": "Harton përqendrimin e ruajtur të masës PM2.5 (µg/m³) nga matja e fundit e vlefshme në kategoritë zyrtare US EPA AQI.",
+          "returns": "Vlerë enum SPS30AirQuality (nga SPS30_AQI_GOOD deri te SPS30_AQI_HAZARDOUS)."
+        },
+        "getSPS30PollutionSource": {
+          "desc": "Zbaton raportin heuristik PM1.0/PM10 mbi matjen e fundit për të dalluar tymin e djegies (>= 0.70) nga pluhuri i trashë (<= 0.40).",
+          "returns": "Vlerë enum SPS30PollutionSource (SPS30_SOURCE_CLEAN, SPS30_SOURCE_COMBUSTION, SPS30_SOURCE_DUST ose SPS30_SOURCE_MIXED)."
+        },
+        "getSPS30AirQualityScore": {
+          "desc": "Konverton vlerën e ruajtur PM2.5 në një pikëzim linear pastërtie 0..100 (100 - 2 * pm2_5, e kufizuar në 0..100).",
+          "returns": "Numër i plotë nga 0 (shumë i ndotur, PM2.5 >= 50 µg/m³) në 100 (ajër i pastër)."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "sps30-sel-pin-i2c-mode",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Pini i zgjedhjes së ndërfaqes SEL (pini 4) i SPS30 DUHET të lidhet me GND për të aktivizuar I2C. Nëse SEL lihet i palidhur, sensori mbetet në modalitet UART dhe initSPS30() kthen gjithmonë false."
+        },
+        {
+          "id": "sps30-uint16-65535-saturation",
+          "severity": "warning",
+          "category": "api",
+          "text": "Për t'u përshtatur me buferin 32-bajtësh Wire në AVR dhe për të kursyer SRAM, ky drejtues përdor modalitetin 16-bitësh (kornizë 30 bajt). Tymi i dendur (p.sh. qiri) ngop numërimin në 65535."
+        },
+        {
+          "id": "sps30-5v-fan-power",
+          "severity": "warning",
+          "category": "power",
+          "text": "SPS30 kërkon furnizim të qëndrueshëm 5 V (~60 mA vazhdimisht, ~80 mA në nisje të ventilatorit). Furnizimi me 3.3 V pengon funksionimin e saktë të ventilatorit dhe lazerit."
+        },
+        {
+          "id": "sps30-cached-helpers-require-poll",
+          "severity": "tip",
+          "category": "api",
+          "text": "getSPS30AirQualityLevel(), getSPS30PollutionSource() dhe getSPS30AirQualityScore() lexojnë kornizën e fundit të ruajtur. Thirrni gjithmonë getSPS30Data() më parë dhe kontrolloni air.isValid."
+        }
+      ]
+    }
+  }
+}

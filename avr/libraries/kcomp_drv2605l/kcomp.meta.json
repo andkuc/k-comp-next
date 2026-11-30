@@ -1,0 +1,375 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "drv2605l",
+  "componentIds": ["drv2605l"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_i2c_address_0x5a"
+  },
+  "sramBytes": {
+    "default": 1
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "drv2605l",
+    "pdfPath": "dist/docs/drv2605l/drv2605l.{locale}.pdf"
+  },
+  "functions": {
+    "initDRV2605L": {
+      "phase": "init",
+      "call": "initDRV2605L(DRV2605L_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 5
+    },
+    "playDRV2605LEffect": {
+      "phase": "act",
+      "call": "playDRV2605LEffect(VIBE_STRONG_CLICK_100)",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "stopDRV2605L": {
+      "phase": "act",
+      "call": "stopDRV2605L()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "setDRV2605LSequenceSlot": {
+      "phase": "config",
+      "call": "setDRV2605LSequenceSlot(0, VIBE_SOFT_BUMP_100)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "playDRV2605LSequence": {
+      "phase": "act",
+      "call": "playDRV2605LSequence()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "setDRV2605LAudioMode": {
+      "phase": "config",
+      "call": "setDRV2605LAudioMode()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "setDRV2605LRomMode": {
+      "phase": "config",
+      "call": "setDRV2605LRomMode()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "setDRV2605LRealTimeMode": {
+      "phase": "config",
+      "call": "setDRV2605LRealTimeMode()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "setDRV2605LIntensity": {
+      "phase": "act",
+      "call": "setDRV2605LIntensity(127)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_drv2605l.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initDRV2605L(DRV2605L_I2C_ADDR)) {",
+        "  Serial.println(\"DRV2605L not found on I2C bus (0x5A)\");",
+        "}"
+      ],
+      "loop": [
+        "playDRV2605LEffect(VIBE_STRONG_CLICK_100);",
+        "delay(1000);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "DRV2605L Haptic Motor Driver & Audio Engine",
+      "summary": "Zero-heap I2C haptic coprocessor driver (0x5A) supporting ROM waveform effects, 8-slot sequences, Real-Time Playback (RTP), and Audio-to-Vibe mode.",
+      "cardinalityNote": "The DRV2605L has a fixed 7-bit I2C address (0x5A) and the driver stores one active address in static state; only one instance is supported per I2C bus.",
+      "loopHint": "No periodic loop update is required; ROM waveforms, sequences, and Audio-to-Vibe run autonomously on the DRV2605L hardware coprocessor.",
+      "apiDocs": {
+        "initDRV2605L": {
+          "desc": "Starts the I2C bus, checks for an ACK from the DRV2605L, clears sequence and overdrive registers, selects ERM open-loop mode, and loads ERM Waveform Library 1.",
+          "params": {
+            "address": "7-bit I2C address of the DRV2605L (defaults to DRV2605L_I2C_ADDR = 0x5A)."
+          },
+          "returns": "true if the DRV2605L acknowledged and accepted configuration; false otherwise."
+        },
+        "playDRV2605LEffect": {
+          "desc": "Switches to internal ROM trigger mode, loads effectId into slot 0 followed by VIBE_STOP in slot 1, and triggers immediate playback.",
+          "params": {
+            "effectId": "Predefined ROM haptic waveform macro (e.g., VIBE_STRONG_CLICK_100, VIBE_HEARTBEAT) or waveform ID 1..123."
+          },
+          "returns": "None."
+        },
+        "stopDRV2605L": {
+          "desc": "Clears the GO register to halt active ROM waveform or sequence playback immediately.",
+          "returns": "None."
+        },
+        "setDRV2605LSequenceSlot": {
+          "desc": "Writes a ROM waveform ID into one of the eight internal waveform sequence slots (0..7); values above 7 are ignored.",
+          "params": {
+            "slotNumber": "Sequence slot index from 0 to 7.",
+            "effectId": "ROM haptic waveform macro to store, or VIBE_STOP (0) to mark the end of the sequence."
+          },
+          "returns": "None."
+        },
+        "playDRV2605LSequence": {
+          "desc": "Switches to internal ROM trigger mode and plays the programmed sequence starting at slot 0 until VIBE_STOP (0) or slot 7 finishes.",
+          "returns": "None."
+        },
+        "setDRV2605LAudioMode": {
+          "desc": "Enables AC coupling and analog input on the IN pin and switches the DRV2605L into Audio-to-Vibe mode.",
+          "returns": "None."
+        },
+        "setDRV2605LRomMode": {
+          "desc": "Restores standard digital control bits and returns the DRV2605L to internal ROM waveform trigger mode.",
+          "returns": "None."
+        },
+        "setDRV2605LRealTimeMode": {
+          "desc": "Bypasses the ROM waveform engine and switches to Real-Time Playback (RTP) mode for direct intensity control.",
+          "returns": "None."
+        },
+        "setDRV2605LIntensity": {
+          "desc": "Writes the raw Real-Time Playback drive register while in RTP mode (held until changed or switched back to ROM mode).",
+          "params": {
+            "intensity": "Raw vibration drive strength from 0 (off) to 255 (maximum drive)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "drv2605l-missing-vibe-stop",
+          "severity": "warning",
+          "category": "api",
+          "text": "Always terminate multi-slot sequences by placing VIBE_STOP (0) in the slot right after your last effect, otherwise stale effects in later slots keep playing."
+        },
+        {
+          "id": "drv2605l-audio-common-ground",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "In Audio-to-Vibe mode, the audio source must share a common GND with the MCU; without common ground, the IN pin signal produces no vibration."
+        },
+        {
+          "id": "drv2605l-rtp-stop-requires-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "stopDRV2605L() only clears the ROM GO bit. To stop vibration in Real-Time Playback mode, call setDRV2605LIntensity(0) and return to ROM mode with setDRV2605LRomMode()."
+        },
+        {
+          "id": "drv2605l-fixed-address-erm",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "The DRV2605L uses a fixed I2C address (0x5A) and initDRV2605L() configures ERM open-loop Library 1; only one module can share an I2C bus without a multiplexer."
+        }
+      ]
+    },
+    "de": {
+      "title": "DRV2605L Haptik-Motortreiber & Audio-Engine",
+      "summary": "Heap-freier I2C-Haptik-Koprozessortreiber (0x5A) für ROM-Wellenformen, 8-Slot-Sequenzen, Echtzeit-Wiedergabe (RTP) und Audio-to-Vibe-Modus.",
+      "cardinalityNote": "Der DRV2605L besitzt eine feste 7-Bit-I2C-Adresse (0x5A) und der Treiber speichert eine aktive Adresse statisch; pro I2C-Bus wird genau eine Instanz unterstützt.",
+      "loopHint": "Keine periodische Update-Funktion erforderlich; ROM-Effekte, Sequenzen und Audio-to-Vibe laufen eigenständig auf dem DRV2605L-Koprozessor.",
+      "apiDocs": {
+        "initDRV2605L": {
+          "desc": "Startet den I2C-Bus, prüft die Antwort des DRV2605L, setzt Sequenz- und Overdrive-Register zurück, wählt den ERM-Open-Loop-Modus und lädt ERM-Bibliothek 1.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse des DRV2605L (Standard: DRV2605L_I2C_ADDR = 0x5A)."
+          },
+          "returns": "true, wenn der DRV2605L antwortet und konfiguriert wurde; sonst false."
+        },
+        "playDRV2605LEffect": {
+          "desc": "Schaltet in den internen ROM-Trigger-Modus, schreibt effectId in Slot 0 gefolgt von VIBE_STOP in Slot 1 und startet die Wiedergabe sofort.",
+          "params": {
+            "effectId": "Vordefiniertes ROM-Effektmakro (z. B. VIBE_STRONG_CLICK_100, VIBE_HEARTBEAT) oder Effekt-ID 1..123."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopDRV2605L": {
+          "desc": "Löscht das GO-Register, um laufende ROM-Effekte oder Sequenzen sofort anzuhalten.",
+          "returns": "Kein Rückgabewert."
+        },
+        "setDRV2605LSequenceSlot": {
+          "desc": "Speichert eine ROM-Effekt-ID in einem der acht internen Sequenz-Slots (0..7); Werte über 7 werden ignoriert.",
+          "params": {
+            "slotNumber": "Sequenz-Slot-Index von 0 bis 7.",
+            "effectId": "Zu ladendes ROM-Effektmakro oder VIBE_STOP (0) als Endmarkierung."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "playDRV2605LSequence": {
+          "desc": "Schaltet in den internen ROM-Trigger-Modus und spielt die programmierte Sequenz ab Slot 0 bis VIBE_STOP (0) oder Slot 7 ab.",
+          "returns": "Kein Rückgabewert."
+        },
+        "setDRV2605LAudioMode": {
+          "desc": "Aktiviert AC-Kopplung und Analogeingang am IN-Pin und versetzt den DRV2605L in den Audio-to-Vibe-Modus.",
+          "returns": "Kein Rückgabewert."
+        },
+        "setDRV2605LRomMode": {
+          "desc": "Stellt die regulären Steuerbits wieder her und kehrt in den internen ROM-Wellenform-Modus zurück.",
+          "returns": "Kein Rückgabewert."
+        },
+        "setDRV2605LRealTimeMode": {
+          "desc": "Umgeht die ROM-Effekte und aktiviert den Echtzeit-Modus (RTP) für direkte Intensitätssteuerung.",
+          "returns": "Kein Rückgabewert."
+        },
+        "setDRV2605LIntensity": {
+          "desc": "Schreibt den rohen RTP-Stärkewert im Echtzeit-Modus (wird gehalten, bis er geändert oder der ROM-Modus gewählt wird).",
+          "params": {
+            "intensity": "Rohe Vibrationsstärke von 0 (aus) bis 255 (maximale Leistung)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "drv2605l-missing-vibe-stop",
+          "severity": "warning",
+          "category": "api",
+          "text": "Beende jede Mehr-Slot-Sequenz mit VIBE_STOP (0) im Slot direkt nach dem letzten Effekt, sonst laufen alte Einträge in nachfolgenden Slots weiter."
+        },
+        {
+          "id": "drv2605l-audio-common-ground",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Im Audio-to-Vibe-Modus muss die Audioquelle eine gemeinsame Masse (GND) mit der MCU teilen; ohne gemeinsames GND bleibt der Motor am IN-Pin stumm."
+        },
+        {
+          "id": "drv2605l-rtp-stop-requires-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "stopDRV2605L() löscht nur das ROM-GO-Bit. Im Echtzeit-Modus (RTP) zum Stoppen setDRV2605LIntensity(0) und anschließend setDRV2605LRomMode() aufrufen."
+        },
+        {
+          "id": "drv2605l-fixed-address-erm",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Der DRV2605L hat die feste I2C-Adresse 0x5A und initDRV2605L() konfiguriert ERM-Open-Loop-Bibliothek 1; ohne Multiplexer ist nur ein Modul pro I2C-Bus möglich."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Drejtuesi Haptik DRV2605L dhe Motori Audio-to-Vibe",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje (0x5A) për efekte haptike ROM, sekuenca me 8 vende, luajtje në kohë reale (RTP) dhe modalitetin Audio-to-Vibe.",
+      "cardinalityNote": "DRV2605L ka adresë fikse 7-bitëshe I2C (0x5A) dhe drejtuesi ruan një adresë aktive statike; mbështetet vetëm një instancë për linjë I2C.",
+      "loopHint": "Nuk kërkohet thirrje periodike në loop(); efektet ROM, sekuencat dhe Audio-to-Vibe ekzekutohen në mënyrë autonome në koprocesorin DRV2605L.",
+      "apiDocs": {
+        "initDRV2605L": {
+          "desc": "Nis linjën I2C, verifikon përgjigjen e DRV2605L, pastron regjistrat e sekuencës dhe overdrive, zgjedh modalitetin ERM open-loop dhe ngarkon bibliotekën ERM 1.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C e DRV2605L (parazgjedhja DRV2605L_I2C_ADDR = 0x5A)."
+          },
+          "returns": "true nëse DRV2605L përgjigjet dhe pranon konfigurimin; përndryshe false."
+        },
+        "playDRV2605LEffect": {
+          "desc": "Kalon në modalitetin ROM, vendos effectId në slotin 0 të ndjekur nga VIBE_STOP në slotin 1 dhe nis menjëherë efektin.",
+          "params": {
+            "effectId": "Makroja e paracaktuar e efektit ROM (p.sh., VIBE_STRONG_CLICK_100, VIBE_HEARTBEAT) ose ID 1..123."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopDRV2605L": {
+          "desc": "Pastron regjistrin GO për të ndalur menjëherë efektin ose sekuencën aktive ROM.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setDRV2605LSequenceSlot": {
+          "desc": "Shkruan një ID efekti ROM në një nga tetë vendet e brendshme të sekuencës (0..7); vlerat mbi 7 injorohen.",
+          "params": {
+            "slotNumber": "Indeksi i vendit të sekuencës nga 0 në 7.",
+            "effectId": "Makroja e efektit ROM për t'u ruajtur, ose VIBE_STOP (0) për të shënuar fundin e sekuencës."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "playDRV2605LSequence": {
+          "desc": "Kalon në modalitetin e brendshëm ROM dhe luan sekuencën e programuar duke filluar nga sloti 0 deri te VIBE_STOP (0) ose sloti 7.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setDRV2605LAudioMode": {
+          "desc": "Aktivizon çiftimin AC dhe hyrjen analoge në pinin IN dhe kalon DRV2605L në modalitetin Audio-to-Vibe.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setDRV2605LRomMode": {
+          "desc": "Rikthen bitet standarde të kontrollit dhe kthen DRV2605L në modalitetin e efekteve të brendshme ROM.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setDRV2605LRealTimeMode": {
+          "desc": "Anashkalon efektet ROM dhe kalon në modalitetin Real-Time Playback (RTP) për kontroll të drejtpërdrejtë të intensitetit.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setDRV2605LIntensity": {
+          "desc": "Shkruan vlerën e papërpunuar të fuqisë në regjistrin RTP gjatë modalitetit në kohë reale (mbahet derisa të ndryshohet ose të ktheheni në ROM).",
+          "params": {
+            "intensity": "Forca e papërpunuar e dridhjes nga 0 (fikur) në 255 (fuqia maksimale)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "drv2605l-missing-vibe-stop",
+          "severity": "warning",
+          "category": "api",
+          "text": "Përfundoni gjithmonë çdo sekuencë me VIBE_STOP (0) në slotin menjëherë pas efektit të fundit; përndryshe efektet e vjetra në slotet e mbetura vazhdojnë të luhen."
+        },
+        {
+          "id": "drv2605l-audio-common-ground",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Në modalitetin Audio-to-Vibe, burimi i audios duhet të ketë masë të përbashkët (GND) me MCU; pa GND të përbashkët, motori nuk dridhet."
+        },
+        {
+          "id": "drv2605l-rtp-stop-requires-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "stopDRV2605L() pastron vetëm bitin GO të ROM. Për ta ndalur dridhjen në modalitetin RTP, thirrni setDRV2605LIntensity(0) dhe pastaj setDRV2605LRomMode()."
+        },
+        {
+          "id": "drv2605l-fixed-address-erm",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "DRV2605L përdor adresë fikse I2C (0x5A) dhe initDRV2605L() konfiguron bibliotekën ERM 1; vetëm një modul mund të lidhet në një linjë I2C pa multiplekser."
+        }
+      ]
+    }
+  }
+}

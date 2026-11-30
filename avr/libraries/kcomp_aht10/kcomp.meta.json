@@ -1,0 +1,256 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "aht10",
+  "componentIds": ["aht10"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 1
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 80,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "aht10",
+    "pdfPath": "dist/docs/aht10/aht10.{locale}.pdf"
+  },
+  "functions": {
+    "initAHT10": {
+      "phase": "init",
+      "call": "initAHT10(AHT10_ADDR_DEFAULT)",
+      "blocking": true,
+      "maxBlockingMs": 50
+    },
+    "resetAHT10": {
+      "phase": "config",
+      "call": "resetAHT10()",
+      "blocking": true,
+      "maxBlockingMs": 20
+    },
+    "getAHT10Temperature": {
+      "phase": "read",
+      "call": "getAHT10Temperature()",
+      "blocking": true,
+      "maxBlockingMs": 80
+    },
+    "getAHT10Humidity": {
+      "phase": "read",
+      "call": "getAHT10Humidity()",
+      "blocking": true,
+      "maxBlockingMs": 80
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_aht10.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initAHT10(AHT10_ADDR_DEFAULT)) {",
+        "  Serial.println(\"AHT10 not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "float tempC = getAHT10Temperature();",
+        "float humidityPct = getAHT10Humidity();"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "AHT10 Temperature & Humidity Sensor",
+      "summary": "Zero-heap I2C driver for calibrated 20-bit ambient temperature (°C) and relative humidity (%RH) readings.",
+      "cardinalityNote": "Stores the active I2C address in a single module-private static byte; supports one active AHT10 instance per sketch.",
+      "loopHint": "No periodic update function is required, but each read blocks for 80 ms during internal conversion; poll every 2–5 s to avoid self-heating and starving fast button loops.",
+      "apiDocs": {
+        "initAHT10": {
+          "desc": "Starts the I2C bus, stores the sensor address, sends the factory calibration command (0xE1), and waits 50 ms for stabilization.",
+          "params": {
+            "address": "7-bit I2C address (AHT10_ADDR_DEFAULT = 0x38 or AHT10_ADDR_ALT = 0x39)."
+          },
+          "returns": "true if the AHT10 acknowledged the calibration command; false if missing on the I2C bus."
+        },
+        "resetAHT10": {
+          "desc": "Sends the soft-reset command (0xBA) to reboot the AHT10 internal state machine and waits 20 ms.",
+          "returns": "true if the sensor acknowledged the reset command; false on I2C error."
+        },
+        "getAHT10Temperature": {
+          "desc": "Triggers a fresh measurement (blocking 80 ms), reads the 6-byte I2C frame, and converts the 20-bit temperature value to °C.",
+          "returns": "Ambient temperature in degrees Celsius (°C), or NAN on I2C communication failure."
+        },
+        "getAHT10Humidity": {
+          "desc": "Triggers a fresh measurement (blocking 80 ms), reads the 6-byte I2C frame, and converts the 20-bit relative humidity value to %RH.",
+          "returns": "Relative humidity in percent (0..100 %RH), or NAN on I2C communication failure."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "aht10-blocking-80ms-conversion",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Both getAHT10Temperature() and getAHT10Humidity() block for 80 ms per call (160 ms when called back-to-back) while waiting for internal conversion. Space reads with millis() so fast event loops (like buttons) are not starved."
+        },
+        {
+          "id": "aht10-self-heating",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Polling the AHT10 continuously without breaks warms the sensor die and skews readings upward. Limit reads to once every 2 to 5 seconds."
+        },
+        {
+          "id": "aht10-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Calling initAHT10() again overwrites the stored static I2C address (0x38 or 0x39). Only one AHT10 instance can be active per sketch."
+        },
+        {
+          "id": "aht10-i2c-bus-sharing-quirk",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Early AHT10 silicon can occasionally misbehave when sharing an I2C bus with unrelated devices; verify initAHT10() returns true and check for NAN values."
+        }
+      ]
+    },
+    "de": {
+      "title": "AHT10 Temperatur- & Luftfeuchtigkeitssensor",
+      "summary": "Heap-freier I2C-Treiber für kalibrierte 20-Bit-Messungen von Umgebungstemperatur (°C) und relativer Luftfeuchtigkeit (%RH).",
+      "cardinalityNote": "Speichert die aktive I2C-Adresse in einem einzelnen modulprivaten statischen Byte; unterstützt eine aktive AHT10-Instanz pro Programm.",
+      "loopHint": "Keine periodische Update-Funktion erforderlich, aber jeder Leseaufruf blockiert 80 ms für die interne Wandlung; nur alle 2–5 s abfragen, um Eigenerwärmung und Blockaden schneller Taster-Schleifen zu vermeiden.",
+      "apiDocs": {
+        "initAHT10": {
+          "desc": "Startet den I2C-Bus, speichert die Sensoradresse, sendet den Kalibrierbefehl (0xE1) und wartet 50 ms zur Stabilisierung.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (AHT10_ADDR_DEFAULT = 0x38 oder AHT10_ADDR_ALT = 0x39)."
+          },
+          "returns": "true, wenn der AHT10 den Kalibrierbefehl bestätigt; false, wenn der Sensor am I2C-Bus fehlt."
+        },
+        "resetAHT10": {
+          "desc": "Sendet den Soft-Reset-Befehl (0xBA) zum Neustart der internen AHT10-Zustandsmaschine und wartet 20 ms.",
+          "returns": "true bei erfolgreichem I2C-ACK; false bei einem Kommunikationsfehler."
+        },
+        "getAHT10Temperature": {
+          "desc": "Löst eine neue Messung aus (blockiert 80 ms), liest den 6-Byte-I2C-Frame und rechnet den 20-Bit-Temperaturwert in °C um.",
+          "returns": "Umgebungstemperatur in Grad Celsius (°C) oder NAN bei einem I2C-Fehler."
+        },
+        "getAHT10Humidity": {
+          "desc": "Löst eine neue Messung aus (blockiert 80 ms), liest den 6-Byte-I2C-Frame und rechnet den 20-Bit-Feuchtewert in %RH um.",
+          "returns": "Relative Luftfeuchtigkeit in Prozent (0..100 %RH) oder NAN bei einem I2C-Fehler."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "aht10-blocking-80ms-conversion",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Sowohl getAHT10Temperature() als auch getAHT10Humidity() blockieren pro Aufruf 80 ms (160 ms hintereinander). Abfragen mit millis() takten, damit schnelle Event-Schleifen (z. B. Taster) nicht blockiert werden."
+        },
+        {
+          "id": "aht10-self-heating",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Dauerhaftes Auslesen ohne Pause erwärmt den Sensorchip und verfälscht Temperatur und Luftfeuchte. Messungen auf alle 2 bis 5 Sekunden begrenzen."
+        },
+        {
+          "id": "aht10-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Ein weiterer Aufruf von initAHT10() überschreibt die gespeicherte I2C-Adresse (0x38 oder 0x39). Pro Programm kann nur ein AHT10 aktiv sein."
+        },
+        {
+          "id": "aht10-i2c-bus-sharing-quirk",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Frühe AHT10-Chips reagieren am gemeinsamen I2C-Bus mit anderen Sensoren teils empfindlich; Rückgabewert von initAHT10() prüfen und Messwerte auf NAN testen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Temperaturës dhe Lagështisë AHT10",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për matje të kalibruara 20-bitëshe të temperaturës së ambientit (°C) dhe lagështisë relative (%RH).",
+      "cardinalityNote": "Ruan adresën aktive I2C në një bajt të vetëm statik privat të modulit; mbështet një instancë aktive AHT10 për program.",
+      "loopHint": "Nuk kërkohet funksion periodik përditësimi, por çdo lexim bllokon 80 ms gjatë konvertimit të brendshëm; lexoni çdo 2–5 s për të shmangur vetë-ngrohjen dhe bllokimin e butonave.",
+      "apiDocs": {
+        "initAHT10": {
+          "desc": "Nis linjën I2C, ruan adresën e sensorit, dërgon komandën e kalibrimit (0xE1) dhe pret 50 ms për stabilizim.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (AHT10_ADDR_DEFAULT = 0x38 ose AHT10_ADDR_ALT = 0x39)."
+          },
+          "returns": "true nëse AHT10 konfirmon komandën e kalibrimit; false nëse sensori mungon në linjën I2C."
+        },
+        "resetAHT10": {
+          "desc": "Dërgon komandën e rinisjes softuerike (0xBA) për të rifilluar sensorin AHT10 dhe pret 20 ms.",
+          "returns": "true nëse sensori konfirmon komandën; false në rast gabimi I2C."
+        },
+        "getAHT10Temperature": {
+          "desc": "Nis një matje të re (bllokon 80 ms), lexon kornizën 6-bajtëshe I2C dhe konverton vlerën 20-bitëshe të temperaturës në °C.",
+          "returns": "Temperatura e ambientit në gradë Celsius (°C), ose NAN në rast gabimi I2C."
+        },
+        "getAHT10Humidity": {
+          "desc": "Nis një matje të re (bllokon 80 ms), lexon kornizën 6-bajtëshe I2C dhe konverton vlerën 20-bitëshe të lagështisë relative në %RH.",
+          "returns": "Lagështia relative në përqindje (0..100 %RH), ose NAN në rast gabimi I2C."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "aht10-blocking-80ms-conversion",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Si getAHT10Temperature() ashtu edhe getAHT10Humidity() bllokojnë 80 ms për thirrje (160 ms radhazi) gjatë konvertimit të brendshëm. Hapni intervalet me millis() që të mos pengoni lakun e butonave."
+        },
+        {
+          "id": "aht10-self-heating",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Leximi i pandërprerë pa pauza ngroh çipin e sensorit dhe shtrembëron matjet. Kufizoni leximet në një herë çdo 2 deri 5 sekonda."
+        },
+        {
+          "id": "aht10-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Thirrja e sërishme e initAHT10() mbishkruan adresën statike I2C (0x38 ose 0x39). Vetëm një instancë AHT10 mund të jetë aktive për program."
+        },
+        {
+          "id": "aht10-i2c-bus-sharing-quirk",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Çipet e hershme AHT10 ndonjëherë janë të ndjeshme kur ndajnë linjën I2C me pajisje të tjera; verifikoni që initAHT10() kthen true dhe kontrolloni për NAN."
+        }
+      ]
+    }
+  }
+}

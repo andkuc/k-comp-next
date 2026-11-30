@@ -1,0 +1,375 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "pn532",
+  "componentIds": ["pn532"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_i2c_address_0x24"
+  },
+  "sramBytes": {
+    "default": 16
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 200,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "pn532",
+    "pdfPath": "dist/docs/pn532/pn532.{locale}.pdf"
+  },
+  "functions": {
+    "initPN532": {
+      "phase": "init",
+      "call": "initPN532(PN532_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 1200
+    },
+    "scanPN532Tag": {
+      "phase": "read",
+      "call": "scanPN532Tag()",
+      "blocking": true,
+      "maxBlockingMs": 200
+    },
+    "getPN532TagType": {
+      "phase": "read",
+      "call": "getPN532TagType()",
+      "blocking": false
+    },
+    "getPN532UidLength": {
+      "phase": "read",
+      "call": "getPN532UidLength()",
+      "blocking": false
+    },
+    "getPN532Uid": {
+      "phase": "read",
+      "call": "getPN532Uid(uidBuffer, 7)",
+      "blocking": false
+    },
+    "readPN532TagMemory": {
+      "phase": "read",
+      "call": "readPN532TagMemory(4, dataBuffer)",
+      "blocking": true,
+      "maxBlockingMs": 1150
+    },
+    "writePN532TagMemory": {
+      "phase": "act",
+      "call": "writePN532TagMemory(4, writeBuffer)",
+      "blocking": true,
+      "maxBlockingMs": 1150
+    },
+    "setPN532MifareKey": {
+      "phase": "config",
+      "call": "setPN532MifareKey(customKey)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_pn532.h>"],
+      "defines": ["#define PN532_TARGET_SLOT 4"],
+      "globals": [
+        "uint8_t dataBuffer[16];"
+      ],
+      "setup": [
+        "if (!initPN532()) {",
+        "  Serial.println(\"PN532 not found! Check I2C wiring & DIP switches.\");",
+        "}"
+      ],
+      "loop": [
+        "if (scanPN532Tag() == PN532_OK) {",
+        "  if (readPN532TagMemory(PN532_TARGET_SLOT, dataBuffer) == PN532_OK) {",
+        "    Serial.println(\"Tag read OK!\");",
+        "  }",
+        "  delay(1000);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "PN532 NFC / RFID Controller (13.56 MHz)",
+      "summary": "Zero-heap I2C driver for scanning, reading, and writing 16-byte slots on ISO14443A MIFARE Classic and NTAG/Ultralight NFC tags.",
+      "cardinalityNote": "Uses fixed I2C address 0x24 and module-private static tag/key state; supports one PN532 controller on the I2C bus.",
+      "loopHint": "No mandatory update call is required; poll scanPN532Tag() whenever you want to detect a tag (blocks up to ~200 ms per scan).",
+      "apiDocs": {
+        "initPN532": {
+          "desc": "Starts I2C, wakes the PN532 from standby, and sends SAMConfiguration to enable contactless 13.56 MHz target scanning.",
+          "params": {
+            "address": "7-bit I2C address (default PN532_I2C_ADDR = 0x24)."
+          },
+          "returns": "true if the PN532 acknowledged SAMConfiguration; false if missing or DIP switches are wrong."
+        },
+        "scanPN532Tag": {
+          "desc": "Polls the RF field for an ISO14443A (106 kbps) NFC tag and caches its UID, UID length, and card architecture internally.",
+          "returns": "PN532_OK (0) when a tag is found, PN532_NO_CARD (-3) if none is present, or PN532_ERROR (-1) on bus error."
+        },
+        "getPN532TagType": {
+          "desc": "Returns the detected card architecture of the last tag scanned by scanPN532Tag().",
+          "returns": "PN532_CARD_MIFARE_CLASSIC (1), PN532_CARD_NTAG (2), or PN532_CARD_UNKNOWN (0)."
+        },
+        "getPN532UidLength": {
+          "desc": "Returns the UID byte length of the last scanned tag (typically 4 bytes for MIFARE Classic or 7 bytes for NTAG).",
+          "returns": "UID length in bytes (0 if no tag has been scanned yet)."
+        },
+        "getPN532Uid": {
+          "desc": "Copies up to maxLen bytes of the cached tag UID into the caller-supplied byte array.",
+          "params": {
+            "uidArray": "Destination byte buffer (at least 7 bytes recommended).",
+            "maxLen": "Maximum number of UID bytes to copy (default 7U)."
+          },
+          "returns": "None."
+        },
+        "readPN532TagMemory": {
+          "desc": "Reads exactly 16 bytes from a tag memory slot (1 MIFARE block with automatic Key A auth, or 4 consecutive NTAG pages).",
+          "params": {
+            "slot": "Target memory slot index (e.g. safe user slot 4).",
+            "bufferArray": "Destination buffer of at least 16 bytes."
+          },
+          "returns": "PN532_OK (0) on success, PN532_NO_CARD (-3), PN532_AUTH_FAIL (-4), or PN532_ERROR (-1)."
+        },
+        "writePN532TagMemory": {
+          "desc": "Writes exactly 16 bytes permanently to a tag memory slot (1 MIFARE block or 4 consecutive NTAG pages starting at slot).",
+          "params": {
+            "slot": "Target memory slot index (NEVER write MIFARE sector trailers 3, 7, 11, 15 or NTAG pages 0–3!).",
+            "dataArray": "Source buffer containing 16 bytes to write."
+          },
+          "returns": "PN532_OK (0) on success, PN532_NO_CARD (-3), PN532_AUTH_FAIL (-4), or PN532_ERROR (-1)."
+        },
+        "setPN532MifareKey": {
+          "desc": "Overrides the 6-byte MIFARE Classic Key A used for sector authentication (factory default is 0xFF x 6).",
+          "params": {
+            "keyArray": "Pointer to a 6-byte authentication key array."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "pn532-dip-switches-i2c",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "The tiny mode DIP switches on the PN532 breakout MUST be set to I2C mode (Switch 1 = ON, Switch 2 = OFF). In HSU or SPI mode, initPN532() always returns false."
+        },
+        {
+          "id": "pn532-mifare-trailer-brick",
+          "severity": "critical",
+          "category": "api",
+          "text": "On MIFARE Classic 1K tags, NEVER write to Slot 0 (UID) or sector trailers 3, 7, 11, 15, ... — overwriting access bits or keys can permanently lock the sector!"
+        },
+        {
+          "id": "pn532-ntag-4-page-stride",
+          "severity": "warning",
+          "category": "api",
+          "text": "On NTAG/Ultralight tags, each 16-byte slot spans 4 physical 4-byte pages. Never write pages 0–3, and step by 4 (Slot 4, 8, 12...) to avoid overlapping data."
+        },
+        {
+          "id": "pn532-scan-before-rw",
+          "severity": "tip",
+          "category": "api",
+          "text": "Always call scanPN532Tag() and verify PN532_OK before calling readPN532TagMemory() or writePN532TagMemory(), keeping the tag steady on the antenna."
+        }
+      ]
+    },
+    "de": {
+      "title": "PN532 NFC- / RFID-Controller (13,56 MHz)",
+      "summary": "Heap-freier I2C-Treiber zum Scannen, Lesen und Schreiben von 16-Byte-Slots auf ISO14443A MIFARE-Classic- und NTAG/Ultralight-NFC-Tags.",
+      "cardinalityNote": "Nutzt die feste I2C-Adresse 0x24 sowie modulprivate statische Tag-/Schlüsseldaten; unterstützt einen PN532-Controller am I2C-Bus.",
+      "loopHint": "Keine verpflichtende Update-Funktion nötig; scanPN532Tag() bei Bedarf aufrufen (blockiert bis zu ~200 ms pro Scan).",
+      "apiDocs": {
+        "initPN532": {
+          "desc": "Startet I2C, weckt den PN532 aus dem Standby und sendet SAMConfiguration zum Aktivieren der kontaktlosen 13,56-MHz-Erkennung.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard PN532_I2C_ADDR = 0x24)."
+          },
+          "returns": "true, wenn der PN532 SAMConfiguration bestätigt; false bei fehlendem Modul oder falschen DIP-Schaltern."
+        },
+        "scanPN532Tag": {
+          "desc": "Sucht im HF-Feld nach einem ISO14443A-Tag (106 kbps) und speichert dessen UID, UID-Länge und Kartentyp intern zwischen.",
+          "returns": "PN532_OK (0) bei erkanntem Tag, PN532_NO_CARD (-3) ohne Tag oder PN532_ERROR (-1) bei Busfehler."
+        },
+        "getPN532TagType": {
+          "desc": "Gibt die erkannte Kartenarchitektur des zuletzt mit scanPN532Tag() gescannten Tags zurück.",
+          "returns": "PN532_CARD_MIFARE_CLASSIC (1), PN532_CARD_NTAG (2) oder PN532_CARD_UNKNOWN (0)."
+        },
+        "getPN532UidLength": {
+          "desc": "Gibt die Byte-Länge der UID des zuletzt gescannten Tags zurück (typisch 4 Byte bei MIFARE Classic, 7 Byte bei NTAG).",
+          "returns": "UID-Länge in Bytes (0, wenn noch kein Tag gescannt wurde)."
+        },
+        "getPN532Uid": {
+          "desc": "Kopiert bis zu maxLen Bytes der gespeicherten Tag-UID in das übergebene Byte-Array.",
+          "params": {
+            "uidArray": "Ziel-Bytepuffer (mindestens 7 Bytes empfohlen).",
+            "maxLen": "Maximale Anzahl zu kopierender UID-Bytes (Standard 7U)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "readPN532TagMemory": {
+          "desc": "Liest exakt 16 Bytes aus einem Tag-Speicherslot (1 MIFARE-Block mit automatischer Key-A-Authentifizierung oder 4 aufeinanderfolgende NTAG-Pages).",
+          "params": {
+            "slot": "Ziel-Slotnummer (z. B. sicherer Benutzerslot 4).",
+            "bufferArray": "Zielpuffer mit mindestens 16 Bytes Länge."
+          },
+          "returns": "PN532_OK (0) bei Erfolg, PN532_NO_CARD (-3), PN532_AUTH_FAIL (-4) oder PN532_ERROR (-1)."
+        },
+        "writePN532TagMemory": {
+          "desc": "Schreibt exakt 16 Bytes dauerhaft in einen Tag-Speicherslot (1 MIFARE-Block oder 4 NTAG-Pages ab slot).",
+          "params": {
+            "slot": "Ziel-Slotnummer (NIEMALS MIFARE-Sektortrailer 3, 7, 11, 15 oder NTAG-Pages 0–3 beschreiben!).",
+            "dataArray": "Quellpuffer mit 16 zu schreibenden Bytes."
+          },
+          "returns": "PN532_OK (0) bei Erfolg, PN532_NO_CARD (-3), PN532_AUTH_FAIL (-4) oder PN532_ERROR (-1)."
+        },
+        "setPN532MifareKey": {
+          "desc": "Überschreibt den 6-Byte-MIFARE-Classic-Key-A für die Sektor-Authentifizierung (Standard: 0xFF x 6).",
+          "params": {
+            "keyArray": "Zeiger auf ein 6-Byte-Schlüsselarray."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "pn532-dip-switches-i2c",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Die kleinen DIP-Schalter auf dem PN532-Modul MÜSSEN auf I2C stehen (Schalter 1 = ON, Schalter 2 = OFF). Im HSU- oder SPI-Modus liefert initPN532() immer false."
+        },
+        {
+          "id": "pn532-mifare-trailer-brick",
+          "severity": "critical",
+          "category": "api",
+          "text": "Auf MIFARE-Classic-1K-Tags NIEMALS Slot 0 (UID) oder Sektortrailer 3, 7, 11, 15, ... überschreiben — beschädigte Zugriffsbits sperren den Sektor dauerhaft!"
+        },
+        {
+          "id": "pn532-ntag-4-page-stride",
+          "severity": "warning",
+          "category": "api",
+          "text": "Auf NTAG/Ultralight-Tags belegt ein 16-Byte-Slot 4 physische 4-Byte-Pages. Pages 0–3 nicht beschreiben und in 4er-Schritten (Slot 4, 8, 12...) arbeiten, um Daten nicht zu überschreiben."
+        },
+        {
+          "id": "pn532-scan-before-rw",
+          "severity": "tip",
+          "category": "api",
+          "text": "Vor readPN532TagMemory() oder writePN532TagMemory() immer scanPN532Tag() == PN532_OK abwarten und den Tag ruhig auf der Antenne halten."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Kontrolluesi NFC / RFID PN532 (13.56 MHz)",
+      "summary": "Drejtues I2C pa alokim dinamik për skanimin, leximin dhe shkrimin e sloteve 16-bajtëshe në etiketa NFC ISO14443A MIFARE Classic dhe NTAG/Ultralight.",
+      "cardinalityNote": "Përdor adresën fikse I2C 0x24 dhe gjendje statike private për etiketën dhe çelësin; mbështet një kontrollues PN532 në linjën I2C.",
+      "loopHint": "Nuk kërkohet funksion i detyrueshëm përditësimi; thirrni scanPN532Tag() kur dëshironi të zbuloni një etiketë (bllokon deri ~200 ms).",
+      "apiDocs": {
+        "initPN532": {
+          "desc": "Nis I2C, zgjon PN532 nga gjendja standby dhe dërgon SAMConfiguration për të aktivizuar skanimin pa kontakt 13.56 MHz.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur PN532_I2C_ADDR = 0x24)."
+          },
+          "returns": "true nëse PN532 konfirmon SAMConfiguration; false nëse mungon ose çelësat DIP janë gabim."
+        },
+        "scanPN532Tag": {
+          "desc": "Kontrollon fushën RF për një etiketë ISO14443A (106 kbps) dhe ruan brenda UID-në, gjatësinë e UID-së dhe arkitekturën e kartës.",
+          "returns": "PN532_OK (0) kur gjendet etiketë, PN532_NO_CARD (-3) kur nuk ka, ose PN532_ERROR (-1) në rast gabimi."
+        },
+        "getPN532TagType": {
+          "desc": "Kthen arkitekturën e zbuluar të etiketës së fundit të skanuar me scanPN532Tag().",
+          "returns": "PN532_CARD_MIFARE_CLASSIC (1), PN532_CARD_NTAG (2) ose PN532_CARD_UNKNOWN (0)."
+        },
+        "getPN532UidLength": {
+          "desc": "Kthen gjatësinë në bajt të UID-së së etiketës së fundit (zakonisht 4 bajt për MIFARE Classic ose 7 bajt për NTAG).",
+          "returns": "Gjatësia e UID në bajt (0 nëse nuk është skanuar ende asnjë etiketë)."
+        },
+        "getPN532Uid": {
+          "desc": "Kopjon deri në maxLen bajt të UID-së së ruajtur në vektorin e dhënë nga përdoruesi.",
+          "params": {
+            "uidArray": "Buferi destinacion (rekomandohen të paktën 7 bajt).",
+            "maxLen": "Numri maksimal i bajteve UID për kopjim (parazgjedhur 7U)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "readPN532TagMemory": {
+          "desc": "Lexon saktësisht 16 bajt nga një slot memorieje (1 bllok MIFARE me autentifikim automatik Key A, ose 4 faqe radhazi NTAG).",
+          "params": {
+            "slot": "Indeksi i slotit të memories (p.sh. sloti i sigurt i përdoruesit 4).",
+            "bufferArray": "Buferi destinacion me të paktën 16 bajt."
+          },
+          "returns": "PN532_OK (0) me sukses, PN532_NO_CARD (-3), PN532_AUTH_FAIL (-4) ose PN532_ERROR (-1)."
+        },
+        "writePN532TagMemory": {
+          "desc": "Shkruan saktësisht 16 bajt përgjithmonë në një slot memorieje (1 bllok MIFARE ose 4 faqe NTAG duke nisur nga slot).",
+          "params": {
+            "slot": "Indeksi i slotit (MOS shkruani KURRË blloqet e sektorit MIFARE 3, 7, 11, 15 ose faqet NTAG 0–3!).",
+            "dataArray": "Buferi burim me 16 bajt për shkrim."
+          },
+          "returns": "PN532_OK (0) me sukses, PN532_NO_CARD (-3), PN532_AUTH_FAIL (-4) ose PN532_ERROR (-1)."
+        },
+        "setPN532MifareKey": {
+          "desc": "Mbishkruan çelësin 6-bajtësh MIFARE Classic Key A për autentifikim (parazgjedhja e fabrikës është 0xFF x 6).",
+          "params": {
+            "keyArray": "Tregues drejt një vektori 6-bajtësh çelësi."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "pn532-dip-switches-i2c",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Çelësat e vegjël DIP në modulin PN532 DUHET të vendosen në modalitetin I2C (Çelësi 1 = ON, Çelësi 2 = OFF). Në HSU ose SPI, initPN532() kthen gjithmonë false."
+        },
+        {
+          "id": "pn532-mifare-trailer-brick",
+          "severity": "critical",
+          "category": "api",
+          "text": "Në etiketat MIFARE Classic 1K, MOS shkruani KURRË në Slotin 0 (UID) ose në trailer-at 3, 7, 11, 15, ... — mbishkrimi i çelësave mund ta bllokojë përgjithmonë sektorin!"
+        },
+        {
+          "id": "pn532-ntag-4-page-stride",
+          "severity": "warning",
+          "category": "api",
+          "text": "Në etiketat NTAG/Ultralight, çdo slot 16-bajtësh zë 4 faqe fizike 4-bajtëshe. Mos shkruani faqet 0–3 dhe lëvizni me hap 4 (Slot 4, 8, 12...) që të mos mbishkruani të dhënat."
+        },
+        {
+          "id": "pn532-scan-before-rw",
+          "severity": "tip",
+          "category": "api",
+          "text": "Thirrni gjithmonë scanPN532Tag() dhe verifikoni PN532_OK përpara readPN532TagMemory() ose writePN532TagMemory(), duke e mbajtur etiketën palëvizur mbi antenë."
+        }
+      ]
+    }
+  }
+}

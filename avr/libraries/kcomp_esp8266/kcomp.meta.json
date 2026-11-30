@@ -1,0 +1,462 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "esp8266",
+  "componentIds": ["esp8266"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_uart_state"
+  },
+  "sramBytes": {
+    "default": 140
+  },
+  "mcuResources": {
+    "uarts": 1,
+    "dips": [7, 8],
+    "interrupts": ["PCINT"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "rx",
+      "requiredCapabilities": ["digital_in"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_rx_d7_dip_s1_7_8"
+    },
+    {
+      "pinId": "tx",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_tx_d6_dip_s1_7_8"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 15500,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "esp8266",
+    "pdfPath": "dist/docs/esp8266/esp8266.{locale}.pdf"
+  },
+  "functions": {
+    "setupESP8266BaudRate": {
+      "phase": "config",
+      "call": "setupESP8266BaudRate(ESP8266_RX_PIN, ESP8266_TX_PIN)",
+      "blocking": true,
+      "maxBlockingMs": 2600
+    },
+    "initESP8266": {
+      "phase": "init",
+      "call": "initESP8266(ESP8266_RX_PIN, ESP8266_TX_PIN, WIFI_SSID, WIFI_PASS)",
+      "blocking": true,
+      "maxBlockingMs": 18000
+    },
+    "setESP8266Debug": {
+      "phase": "config",
+      "call": "setESP8266Debug(true)",
+      "blocking": false
+    },
+    "syncESP8266Time": {
+      "phase": "config",
+      "call": "syncESP8266Time(1)",
+      "blocking": true,
+      "maxBlockingMs": 20000
+    },
+    "setESP8266SSLBufferSize": {
+      "phase": "config",
+      "call": "setESP8266SSLBufferSize(8192)",
+      "blocking": true,
+      "maxBlockingMs": 2000
+    },
+    "connectESP8266Server": {
+      "phase": "act",
+      "call": "connectESP8266Server(\"httpbin.org\", 80)",
+      "blocking": true,
+      "maxBlockingMs": 15500
+    },
+    "printESP8266Line": {
+      "phase": "act",
+      "call": "printESP8266Line(\"GET /get HTTP/1.1\")",
+      "blocking": true,
+      "maxBlockingMs": 4000
+    },
+    "getESP8266Available": {
+      "phase": "read",
+      "call": "getESP8266Available()",
+      "blocking": false
+    },
+    "readESP8266": {
+      "phase": "read",
+      "call": "readESP8266()",
+      "blocking": false
+    },
+    "printESP8266WifiStatus": {
+      "phase": "read",
+      "call": "printESP8266WifiStatus()",
+      "blocking": true,
+      "maxBlockingMs": 2000
+    },
+    "stopESP8266": {
+      "phase": "act",
+      "call": "stopESP8266()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_esp8266.h>"],
+      "defines": [
+        "#define ESP8266_RX_PIN 7",
+        "#define ESP8266_TX_PIN 6"
+      ],
+      "globals": [
+        "const char* WIFI_SSID = \"your_ssid\";",
+        "const char* WIFI_PASS = \"your_password\";"
+      ],
+      "setup": [
+        "if (!initESP8266(ESP8266_RX_PIN, ESP8266_TX_PIN, WIFI_SSID, WIFI_PASS)) {",
+        "  Serial.println(\"ESP8266 WiFi failed\");",
+        "}"
+      ],
+      "loop": [
+        "if (connectESP8266Server(\"httpbin.org\", 80)) {",
+        "  printESP8266Line(\"GET /get HTTP/1.1\");",
+        "  printESP8266Line(\"Host: httpbin.org\");",
+        "  printESP8266Line(\"Connection: close\");",
+        "  printESP8266Line(\"\");",
+        "  stopESP8266();",
+        "}",
+        "delay(10000);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "ESP8266 (ESP-01) WiFi AT-Command Module",
+      "summary": "Zero-heap UART AT-command wrapper for ESP8266 WiFi modules supporting 2.4 GHz station join, SNTP time sync, and TCP/SSL (HTTP/HTTPS) requests.",
+      "cardinalityNote": "Uses static placement-new SoftwareSerial storage (ATmega328P) or Serial1 (ESP32-S3) and fixed stack buffers; supports one ESP8266 module per sketch.",
+      "loopHint": "No continuous loop update is required, but after sending an HTTP request drain incoming bytes promptly with getESP8266Available() and readESP8266() to avoid RX buffer overflow.",
+      "apiDocs": {
+        "setupESP8266BaudRate": {
+          "desc": "One-time helper that checks 9600 baud and, if needed, sends AT+UART_DEF=9600,8,1,0,0 at 115200 baud to permanently lower a factory ESP-01 to 9600 baud.",
+          "params": {
+            "rxPin": "MCU digital pin connected to ESP8266 TX (D7 on K-Comp V2 via DIP S1-7/S1-8).",
+            "txPin": "MCU digital pin connected to ESP8266 RX (D6 on K-Comp V2 via DIP S1-7/S1-8)."
+          },
+          "returns": "true if the ESP8266 responds with OK at 9600 baud; false otherwise."
+        },
+        "initESP8266": {
+          "desc": "Opens UART communication, verifies AT responsiveness, selects Station mode (AT+CWMODE=1), and joins the specified 2.4 GHz WiFi network.",
+          "params": {
+            "rxPin": "MCU digital pin connected to ESP8266 TX (e.g. D7).",
+            "txPin": "MCU digital pin connected to ESP8266 RX (e.g. D6).",
+            "ssid": "Null-terminated 2.4 GHz WiFi network name (SSID).",
+            "pass": "Null-terminated WiFi password.",
+            "baudRate": "UART speed in bits per second (default 9600UL for reliable AVR SoftwareSerial)."
+          },
+          "returns": "true if the module responded and connected to the WiFi access point; false on timeout or error."
+        },
+        "setESP8266Debug": {
+          "desc": "Enables or disables AT-command debug logging ([ESP Send] / [ESP OK] / [ESP Timeout]) on the USB Serial Monitor (enabled by default).",
+          "params": {
+            "enable": "true to print AT diagnostics to Serial, false to silence them."
+          },
+          "returns": "None."
+        },
+        "syncESP8266Time": {
+          "desc": "Configures SNTP time synchronization (AT+CIPSNTPCFG) and polls until the module reports a valid 202x year (required before TLS/HTTPS certificate validation).",
+          "params": {
+            "timezoneHours": "UTC offset in whole hours (e.g. 1 for CET, 2 for CEST)."
+          },
+          "returns": "true once a valid 202x timestamp is obtained; false on timeout."
+        },
+        "setESP8266SSLBufferSize": {
+          "desc": "Sets the ESP8266 TLS/SSL receive buffer size via AT+CIPSSLSIZE before opening an HTTPS connection.",
+          "params": {
+            "size": "SSL buffer size in bytes (typically 4096, 8192, or 16384)."
+          },
+          "returns": "true if the module accepted the buffer size; false otherwise."
+        },
+        "connectESP8266Server": {
+          "desc": "Closes any previous socket and opens a TCP connection (or SSL/TLS automatically when port is 443) to a remote domain.",
+          "params": {
+            "domain": "Null-terminated hostname or IPv4 address (e.g. \"httpbin.org\").",
+            "port": "Remote port number (80 for HTTP, 443 for HTTPS/SSL)."
+          },
+          "returns": "true if the connection was established; false on DNS or connect failure."
+        },
+        "printESP8266Line": {
+          "desc": "Sends a null-terminated line followed by CRLF (\\r\\n) over the active socket using AT+CIPSEND.",
+          "params": {
+            "data": "Null-terminated text line to transmit (pass \"\" for the blank line ending HTTP headers)."
+          },
+          "returns": "true if the module returned SEND OK; false on prompt or send timeout."
+        },
+        "getESP8266Available": {
+          "desc": "Ensures SoftwareSerial is listening on AVR and returns the number of unread bytes waiting in the ESP8266 UART buffer.",
+          "returns": "Number of buffered bytes ready to read (0 if none or uninitialized)."
+        },
+        "readESP8266": {
+          "desc": "Reads a single byte from the ESP8266 UART receive buffer.",
+          "returns": "Next received byte (0..255), or -1 if no byte is available."
+        },
+        "printESP8266WifiStatus": {
+          "desc": "Sends AT+CIFSR and forwards the module's assigned IP and MAC addresses to the USB Serial Monitor for 2 seconds.",
+          "returns": "None."
+        },
+        "stopESP8266": {
+          "desc": "Closes the active TCP or SSL socket by sending AT+CIPCLOSE.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "esp8266-factory-115200-baud",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Factory ESP-01 modules ship at 115200 baud, which causes framing errors on AVR SoftwareSerial RX. Run setupESP8266BaudRate() once to flash 9600 baud persistently before using initESP8266()."
+        },
+        {
+          "id": "esp8266-3v3-power-peaks",
+          "severity": "critical",
+          "category": "power",
+          "text": "The ESP8266 is strictly a 3.3V device (5V on VCC destroys it) and draws 250–300 mA TX bursts. Ensure a clean 3.3V regulator and enable DIP S1-7 and S1-8 on K-Comp V2."
+        },
+        {
+          "id": "esp8266-24ghz-only",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "ESP8266 only supports 2.4 GHz WiFi networks (not 5 GHz). For HTTPS on port 443, call syncESP8266Time() and setESP8266SSLBufferSize(8192) before connectESP8266Server()."
+        },
+        {
+          "id": "esp8266-rx-buffer-overflow",
+          "severity": "warning",
+          "category": "memory",
+          "text": "AVR SoftwareSerial has only a 64-byte RX ring buffer. Drain HTTP responses continuously with getESP8266Available() and readESP8266() without calling delay()."
+        }
+      ]
+    },
+    "de": {
+      "title": "ESP8266 (ESP-01) WLAN AT-Befehlsmodul",
+      "summary": "Heap-freier UART-AT-Treiber für ESP8266-WLAN-Module mit 2,4-GHz-Station-Verbindung, SNTP-Zeitsynchronisation und TCP/SSL-Anfragen (HTTP/HTTPS).",
+      "cardinalityNote": "Nutzt statischen Placement-new-Speicher für SoftwareSerial (ATmega328P) bzw. Serial1 (ESP32-S3) und feste Stack-Puffer; unterstützt ein ESP8266-Modul pro Programm.",
+      "loopHint": "Keine dauerhafte Update-Funktion in loop() erforderlich; nach einer HTTP-Anfrage eingehende Bytes jedoch zügig per getESP8266Available() und readESP8266() auslesen.",
+      "apiDocs": {
+        "setupESP8266BaudRate": {
+          "desc": "Einmaliges Hilfswerkzeug: prüft 9600 Baud und sendet bei Bedarf AT+UART_DEF=9600,8,1,0,0 bei 115200 Baud, um ein werksseitiges ESP-01 dauerhaft auf 9600 Baud umzustellen.",
+          "params": {
+            "rxPin": "Digitaler MCU-Pin an ESP8266 TX (D7 auf K-Comp V2 über DIP S1-7/S1-8).",
+            "txPin": "Digitaler MCU-Pin an ESP8266 RX (D6 auf K-Comp V2 über DIP S1-7/S1-8)."
+          },
+          "returns": "true, wenn das ESP8266 bei 9600 Baud mit OK antwortet; sonst false."
+        },
+        "initESP8266": {
+          "desc": "Öffnet die UART-Verbindung, prüft die AT-Antwort, aktiviert den Station-Modus (AT+CWMODE=1) und verbindet sich mit dem angegebenen 2,4-GHz-WLAN.",
+          "params": {
+            "rxPin": "Digitaler MCU-Pin an ESP8266 TX (z. B. D7).",
+            "txPin": "Digitaler MCU-Pin an ESP8266 RX (z. B. D6).",
+            "ssid": "Nullterminierter Name (SSID) des 2,4-GHz-WLANs.",
+            "pass": "Nullterminiertes WLAN-Passwort.",
+            "baudRate": "UART-Baudrate in Bit/s (Standard 9600UL für stabiles AVR-SoftwareSerial)."
+          },
+          "returns": "true bei erfolgreicher WLAN-Verbindung; false bei Timeout oder Fehler."
+        },
+        "setESP8266Debug": {
+          "desc": "Aktiviert oder deaktiviert die AT-Diagnoseausgabe ([ESP Send] / [ESP OK] / [ESP Timeout]) am Seriellen Monitor (standardmäßig aktiv).",
+          "params": {
+            "enable": "true für AT-Ausgaben auf Serial, false zum Stummschalten."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "syncESP8266Time": {
+          "desc": "Konfiguriert die SNTP-Zeitsynchronisation (AT+CIPSNTPCFG) und wartet auf eine gültige Jahreszahl 202x (erforderlich für TLS/HTTPS-Zertifikatsprüfung).",
+          "params": {
+            "timezoneHours": "UTC-Versatz in ganzen Stunden (z. B. 1 für MEZ, 2 für MESZ)."
+          },
+          "returns": "true, sobald ein gültiger 202x-Zeitstempel vorliegt; sonst false."
+        },
+        "setESP8266SSLBufferSize": {
+          "desc": "Setzt die Größe des TLS/SSL-Empfangspuffers via AT+CIPSSLSIZE vor dem Aufbau einer HTTPS-Verbindung.",
+          "params": {
+            "size": "SSL-Puffergröße in Bytes (typisch 4096, 8192 oder 16384)."
+          },
+          "returns": "true, wenn das Modul die Puffergröße akzeptiert hat; sonst false."
+        },
+        "connectESP8266Server": {
+          "desc": "Schließt ggf. eine bestehende Verbindung und öffnet einen TCP-Socket (oder automatisch SSL/TLS bei Port 443) zum Zielserver.",
+          "params": {
+            "domain": "Nullterminierter Hostname oder IPv4-Adresse (z. B. \"httpbin.org\").",
+            "port": "Zielport (80 für HTTP, 443 für HTTPS/SSL)."
+          },
+          "returns": "true bei erfolgreicher Verbindung; false bei DNS- oder Verbindungsfehler."
+        },
+        "printESP8266Line": {
+          "desc": "Sendet eine nullterminierte Textzeile samt CRLF (\\r\\n) über AT+CIPSEND an den verbundenen Server.",
+          "params": {
+            "data": "Zu sendende Textzeile (\"\" für die Leerzeile am Ende der HTTP-Header)."
+          },
+          "returns": "true, wenn SEND OK empfangen wurde; sonst false."
+        },
+        "getESP8266Available": {
+          "desc": "Stellt auf AVR sicher, dass SoftwareSerial aktiv lauscht, und liefert die Anzahl ungelesener Bytes im UART-Puffer.",
+          "returns": "Anzahl verfügbarer Bytes im Empfangspuffer (0, wenn leer oder nicht initialisiert)."
+        },
+        "readESP8266": {
+          "desc": "Liest ein einzelnes Byte aus dem UART-Empfangspuffer des ESP8266.",
+          "returns": "Nächstes empfangenes Byte (0..255) oder -1, wenn keine Daten vorliegen."
+        },
+        "printESP8266WifiStatus": {
+          "desc": "Sendet AT+CIFSR und leitet IP- und MAC-Adresse des Moduls für 2 Sekunden an den Seriellen Monitor weiter.",
+          "returns": "Kein Rückgabewert."
+        },
+        "stopESP8266": {
+          "desc": "Beendet die aktive TCP- oder SSL-Verbindung mit AT+CIPCLOSE.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "esp8266-factory-115200-baud",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Werksneue ESP-01-Module laufen mit 115200 Baud — zu schnell für AVR-SoftwareSerial-RX. Einmalig setupESP8266BaudRate() ausführen, um dauerhaft auf 9600 Baud umzustellen."
+        },
+        {
+          "id": "esp8266-3v3-power-peaks",
+          "severity": "critical",
+          "category": "power",
+          "text": "Das ESP8266 arbeitet strikt mit 3,3 V (5 V an VCC zerstört den Chip!) und zieht bis zu 250–300 mA Sende-Stromspitzen. Auf K-Comp V2 DIP S1-7 und S1-8 aktivieren."
+        },
+        {
+          "id": "esp8266-24ghz-only",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Das ESP8266 unterstützt nur 2,4-GHz-WLANs (kein 5 GHz). Für HTTPS auf Port 443 vor connectESP8266Server() unbedingt syncESP8266Time() und setESP8266SSLBufferSize(8192) aufrufen."
+        },
+        {
+          "id": "esp8266-rx-buffer-overflow",
+          "severity": "warning",
+          "category": "memory",
+          "text": "AVR-SoftwareSerial besitzt nur einen 64-Byte-Empfangspuffer. HTTP-Antworten daher ohne delay() kontinuierlich mit getESP8266Available() und readESP8266() auslesen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Moduli WiFi ESP8266 (ESP-01) me Komanda AT",
+      "summary": "Drejtues UART me komanda AT pa alokim dinamik memorieje për modulet WiFi ESP8266 me lidhje 2.4 GHz, sinkronizim kohe SNTP dhe kërkesa TCP/SSL (HTTP/HTTPS).",
+      "cardinalityNote": "Përdor memorie statike për SoftwareSerial (ATmega328P) ose Serial1 (ESP32-S3) dhe buferë fiks në stack; mbështet një modul ESP8266 për program.",
+      "loopHint": "Nuk kërkohet përditësim i vazhdueshëm në loop(), por pas një kërkese HTTP lexoni shpejt bajtet hyrëse me getESP8266Available() dhe readESP8266() për të shmangur mbushjen e buferit.",
+      "apiDocs": {
+        "setupESP8266BaudRate": {
+          "desc": "Mjet njëherësh që kontrollon 9600 baud dhe, nëse duhet, dërgon AT+UART_DEF=9600,8,1,0,0 në 115200 baud për ta ulur përgjithmonë ESP-01 në 9600 baud.",
+          "params": {
+            "rxPin": "Pini dixhital i MCU i lidhur me ESP8266 TX (D7 në K-Comp V2 përmes DIP S1-7/S1-8).",
+            "txPin": "Pini dixhital i MCU i lidhur me ESP8266 RX (D6 në K-Comp V2 përmes DIP S1-7/S1-8)."
+          },
+          "returns": "true nëse ESP8266 përgjigjet me OK në 9600 baud; përndryshe false."
+        },
+        "initESP8266": {
+          "desc": "Hap lidhjen UART, verifikon komandën AT, vendos modalitetin Station (AT+CWMODE=1) dhe lidhet me rrjetin WiFi 2.4 GHz.",
+          "params": {
+            "rxPin": "Pini dixhital i MCU i lidhur me ESP8266 TX (p.sh. D7).",
+            "txPin": "Pini dixhital i MCU i lidhur me ESP8266 RX (p.sh. D6).",
+            "ssid": "Emri (SSID) i rrjetit WiFi 2.4 GHz.",
+            "pass": "Fjalëkalimi i rrjetit WiFi.",
+            "baudRate": "Shpejtësia UART në bit/s (parazgjedhur 9600UL për SoftwareSerial të qëndrueshëm në AVR)."
+          },
+          "returns": "true nëse moduli lidhet me pikën e aksesit WiFi; false në rast gabimi ose skadimi kohe."
+        },
+        "setESP8266Debug": {
+          "desc": "Aktivizon ose çaktivizon mesazhet diagnostikuese AT ([ESP Send] / [ESP OK] / [ESP Timeout]) në Serial Monitor (aktiv si parazgjedhje).",
+          "params": {
+            "enable": "true për të printuar diagnostikën AT në Serial, false për ta heshtur."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "syncESP8266Time": {
+          "desc": "Konfiguron sinkronizimin e kohës SNTP (AT+CIPSNTPCFG) dhe pret derisa moduli të raportojë një vit të vlefshëm 202x (i nevojshëm për certifikatat TLS/HTTPS).",
+          "params": {
+            "timezoneHours": "Zhvendosja nga UTC në orë të plota (p.sh. 1 për CET, 2 për CEST)."
+          },
+          "returns": "true kur merret një orë e vlefshme 202x; false në rast skadimi."
+        },
+        "setESP8266SSLBufferSize": {
+          "desc": "Vendos madhësinë e buferit TLS/SSL me AT+CIPSSLSIZE përpara hapjes së një lidhjeje HTTPS.",
+          "params": {
+            "size": "Madhësia e buferit SSL në bajt (zakonisht 4096, 8192 ose 16384)."
+          },
+          "returns": "true nëse moduli pranon madhësinë; përndryshe false."
+        },
+        "connectESP8266Server": {
+          "desc": "Mbyll lidhjen e mëparshme dhe hap një lidhje TCP (ose automatikisht SSL/TLS kur porti është 443) me serverin e synuar.",
+          "params": {
+            "domain": "Emri i hostit ose adresa IPv4 (p.sh. \"httpbin.org\").",
+            "port": "Numri i portit (80 për HTTP, 443 për HTTPS/SSL)."
+          },
+          "returns": "true nëse lidhja krijohet me sukses; false në rast gabimi."
+        },
+        "printESP8266Line": {
+          "desc": "Dërgon një rresht teksti të ndjekur nga CRLF (\\r\\n) në lidhjen aktive përmes AT+CIPSEND.",
+          "params": {
+            "data": "Rreshti i tekstit për dërgim (kaloni \"\" për rreshtin bosh në fund të kokave HTTP)."
+          },
+          "returns": "true nëse moduli kthen SEND OK; false në rast gabimi ose skadimi."
+        },
+        "getESP8266Available": {
+          "desc": "Siguron që SoftwareSerial është duke dëgjuar në AVR dhe kthen numrin e bajteve të palexuara në buferin UART.",
+          "returns": "Numri i bajteve të gatshme për lexim (0 nëse nuk ka ose nuk është inicializuar)."
+        },
+        "readESP8266": {
+          "desc": "Lexon një bajt të vetëm nga buferi marrës UART i ESP8266.",
+          "returns": "Bajti tjetër i marrë (0..255), ose -1 nëse buferi është bosh."
+        },
+        "printESP8266WifiStatus": {
+          "desc": "Dërgon AT+CIFSR dhe përcjell adresat IP dhe MAC të modulit në Serial Monitor për 2 sekonda.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopESP8266": {
+          "desc": "Mbyll lidhjen aktive TCP ose SSL duke dërguar AT+CIPCLOSE.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "esp8266-factory-115200-baud",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Modulet e reja ESP-01 vijnë në 115200 baud, shumë shpejt për SoftwareSerial RX në AVR. Ekzekutoni një herë setupESP8266BaudRate() për ta ulur përgjithmonë në 9600 baud."
+        },
+        {
+          "id": "esp8266-3v3-power-peaks",
+          "severity": "critical",
+          "category": "power",
+          "text": "ESP8266 funksionon rreptësisht në 3.3V (5V në VCC e djeg çipin!) dhe kërkon impulse 250–300 mA gjatë transmetimit. Aktivizoni DIP S1-7 dhe S1-8 në K-Comp V2."
+        },
+        {
+          "id": "esp8266-24ghz-only",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "ESP8266 mbështet vetëm rrjete WiFi 2.4 GHz (jo 5 GHz). Për HTTPS në portin 443, thirrni syncESP8266Time() dhe setESP8266SSLBufferSize(8192) para connectESP8266Server()."
+        },
+        {
+          "id": "esp8266-rx-buffer-overflow",
+          "severity": "warning",
+          "category": "memory",
+          "text": "AVR SoftwareSerial ka vetëm një bufer marrës 64-bajtësh. Lexoni përgjigjet HTTP pandërprerë me getESP8266Available() dhe readESP8266() pa përdorur delay()."
+        }
+      ]
+    }
+  }
+}

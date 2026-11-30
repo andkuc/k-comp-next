@@ -2,95 +2,131 @@
 slug: ds18b20
 driverId: ds18b20
 componentId: ds18b20
+icon: "🌡️"
 locale: de
-title: "DS18B20 Wasserdichter 1-Wire-Temperatursensor"
-subtitle: "Digitale Ein-Draht-Temperatursonde mit 12-Bit-Auflösung und CRC-8-Prüfsumme"
-electrical: "3,0 V–5,5 V Versorgung, einzelner Open-Drain-1-Wire-Datenpin (DQ) mit zwingendem externem 4,7-kΩ-Pull-up zu VCC"
+title: "Wasserdichter Temperatursensor (DS18B20)"
+runningHeader: "K-Comp V2 – DS18B20 Wasserdichter Temperatursensor und kcomp_ds18b20.h"
+pitfallsHeading: "⚠️ Typische Fehler & Fehlerbehebung"
+electrical: "5V Versorgung, 1-Wire Digital-Pin (z. B. D12) + zwingender 4,7kΩ Pull-up-Widerstand zu 5V"
 flowDir: in
 flow:
-  - "Messmedium"
-  - "Edelstahl-Sensorhülse"
-  - "Siliziumsensor & 12-Bit-ADC"
-  - "1-Wire-Bus (4,7 kΩ Pull-up)"
+  - "Umgebungswärme"
+  - "Wasserdichte Hülse"
+  - "Silizium-Temperatursensor"
+  - "ADC & 1-Wire-Daten"
   - "MCU"
-flowNote: "Der bidirektionale Open-Drain-Bus benötigt zwingend einen externen 4,7-kΩ-Pull-up-Widerstand."
+flowNote: "Der bidirektionale 1-Wire-Bus benötigt zwingend einen externen 4,7-kΩ-Pull-up zu 5 V."
 hardwarePitfalls:
   - id: ds18b20-hw-pullup
     severity: critical
     category: wiring
-    text: "Ein 4,7-kΩ-Pull-up-Widerstand zwischen DQ und VCC ist zwingend nötig; ohne ihn schwebt die Leitung und jede Kommunikation scheitert."
+    text: "Du MUSST einen 4,7-kΩ-Widerstand zwischen Datenleitung und 5V einbauen, sonst kommuniziert der Sensor nie."
   - id: ds18b20-hw-heat-shrink
     severity: warning
     category: physics
-    text: "Nur die Edelstahlhülse ist dauerhaft für heiße Flüssigkeiten geeignet; der schwarze Schrumpfschlauch wird in heißem Wasser undicht."
+    text: "Nur die silberne Metallspitze ist wasserdicht; der schwarze Schrumpfschlauch schmilzt in kochendem Wasser und zerstört den Sensor."
 ---
 
 ## Hardware & Physics
 
-Der **DS18B20** ist ein präziser digitaler Temperatursensor in einer Edelstahlhülse für Flüssigkeiten, Erde oder Außenluft im Bereich **-55 °C bis +125 °C** (±0,5 °C Genauigkeit von -10 °C bis +85 °C). Direkt im Sensorkopf wandelt ein integrierter 12-Bit-A/D-Wandler die Temperatur in ein digitales Signal (0,0625 °C/Schritt), wodurch lange Leitungen keine analogen Messfehler verursachen.
+### 🌡️ Was ist das?
 
-Die Kommunikation erfolgt über das **1-Wire-Protokoll** auf einer einzelnen bidirektionalen Open-Drain-Datenleitung (`DQ`). Sowohl **MCU** als auch Sensor ziehen die Leitung für Bits auf LOW, während ein **externer 4,7-kΩ-Pull-up-Widerstand** den Pegel zwischen den Pulsen auf HIGH zurückführt.
+Der **DS18B20** ist ein sehr genauer Temperatursensor in einer wasserdichten Sonde. Er eignet sich zum Messen der Temperatur von Flüssigkeiten, Erde oder rauen Umgebungen von `-55°C` bis `+125°C`.
 
-### Anschluss & Elektrische Fakten
+### ⚡ Elektrische Erklärung
 
-| Aderfarbe | Signal | Anschluss |
-| :--- | :--- | :--- |
-| Schwarz | `GND` | Masse (0 V) |
-| Rot | `VCC` | 5 V (bzw. 3,3 V bei 3,3-V-MCUs) |
-| Gelb | `DQ` (Daten) | Beliebiger digitaler GPIO-Pin (z. B. `D12`) + **4,7-kΩ-Widerstand zu VCC** |
+Dieser Sensor verwendet das Kommunikationsprotokoll *1-Wire*. Anders als I²C (zwei Datenleitungen) erlaubt 1-Wire die Kommunikation über *einen einzigen digitalen Pin*.
 
-- **Wandlungszeit (12 Bit):** ca. 750 ms pro Messung.
-- **Datensicherheit:** Jedes 9-Byte-Scratchpad-Paket enthält ein Hardware-**CRC-8**-Prüfbyte.
+- __Leitungen:__ Der Sensor hat 3 Adern: [Schwarz (GND/0V)]{.wire-black}, [Rot (Strom/5V)]{.wire-red} und [Gelb (Datenleitung, z. B. D12)]{.wire-yellow} + `4,7kΩ`-Widerstand zu `5V`.
+
+⚠️ **Der Pull-up-Widerstand** Da die einzelne Datenleitung in beide Richtungen sendet, braucht sie „Hilfe“, um wieder auf „High“ zu kommen. __Du MUSST einen `4,7kΩ`-Widerstand zwischen Datenleitung und `5V` anschließen.__ Vergisst du diesen Widerstand, kommuniziert der Sensor niemals!
+
+### Wichtige Hardware-Fakten:
+
+- **Anschluss:** Verbunden mit einem Digital-Pin (z. B. `D12`).
+- **Spannung:** Arbeitet mit `5V`.
+- **Signalfluss:** Umgebungswärme ➔ Wasserdichte Hülse ➔ Silizium-Temperatursensor ➔ ADC ➔ 1-Wire-Daten ➔ **MCU**.
 
 ## Driver & API
 
-Mit `#include <kcomp_ds18b20.h>` wird der eigenständige C-Treiber ohne externe 1-Wire-Bibliothek eingebunden. Reset, Mikrosekunden-Bit-Slots und CRC-8 laufen intern. Die 750-ms-Messung erfolgt **nicht-blockierend** über Starten und Abfragen.
+### 📚 `kcomp_ds18b20.h`
 
-### Öffentliche Struktur & Funktionen
+Diese Bibliothek versteckt das Timing des *1-Wire*-Busses und erlaubt einfaches Anfordern und Auslesen von Temperaturen.
 
-| Symbol | Phase | Beschreibung |
+**Verwendung:** `#include <kcomp_ds18b20.h>`
+
+### 📦 Die Datenstruktur
+
+Anders als andere Sensoren, die nur eine einzelne Zahl (wie `int`) liefern, gibt der DS18B20 ein `struct` (ein Paket aus Variablen) zurück. Bei `getDS18B20Data()` erhältst du folgendes Paket:
+
+| Feld | Typ | Beschreibung |
 | :--- | :--- | :--- |
-| `struct DS18B20Data` | Typ | Felder: `bool isValid` (`true` nach 750 ms und gültiger CRC-8) sowie `float temperatureC` (`°C`) |
-| `bool initDS18B20(uint8_t pin)` | `init` | Konfiguriert `pin` und prüft den 1-Wire-Presence-Puls (~1 ms); liefert `false` bei fehlendem Sensor |
-| `void requestDS18B20()` | `act` | Sendet `SKIP_ROM (0xCC)` + `CONVERT_T (0x44)` zum Start der 750-ms-Messung (~2,1 ms Buszeit) |
-| `DS18B20Data getDS18B20Data()` | `read` | Kehrt vor Ablauf von 750 ms sofort mit `isValid = false` zurück; liest danach 9 Bytes + CRC-8 (~6,9 ms) |
+| `isValid` | `bool` | `true`, wenn die Temperatur erfolgreich gelesen und geprüft wurde. |
+| `temperatureC` | `float` | Die Temperatur der Sonde in `°C`. |
 
-### Nicht-blockierendes Minimalbeispiel
+### Funktionsreferenz
+
+| Funktion | Beschreibung & Parameter |
+| :--- | :--- |
+| `bool initDS18B20(uint8_t pin)` | **Setup:** Startet den *1-Wire*-Bus auf dem angegebenen Digital-Pin.<br />▪ Gibt `true` zurück bei Verbindung, `false` wenn der Sensor fehlt. |
+| `void requestDS18B20()` | **Starten:** Weckt den Sensor auf und startet die Temperaturmessung. |
+| `DS18B20Data getDS18B20Data()` | **Daten lesen:** Holt das Ergebnis nach `750ms` ab. Ist `isValid` `false`, rechnet der Sensor noch. |
+
+### 📝 Beispielprogramm
+
+Der Sensor braucht rund `750ms`, um die Temperatur zu berechnen. Ein `delay()` würde dein Programm blockieren. Wir können es besser: Dieser Code zeigt eine **nicht-blockierende** Schleife!
 
 ```c
 #include <kcomp_ds18b20.h>
 
-#define DS18B20_PIN 12
+// Wir verbinden die gelbe Datenleitung mit Digital-Pin 12
+#define TEMP_PIN 12
 
 void setup() {
   Serial.begin(115200);
-  if (!initDS18B20(DS18B20_PIN)) {
-    Serial.println("DS18B20 nicht gefunden! 4,7k Pull-up pruefen.");
-    while (1) { delay(100); }
+  delay(1000);
+
+  Serial.println("K-Comp Thermometer Online");
+
+  if (!initDS18B20(TEMP_PIN)) {
+    Serial.println("DS18B20 not found! 4.7k resistor betw. 5V and DQ?");
+    while(1);
   }
-  requestDS18B20();
+
+  requestDS18B20(); // Messung starten
 }
 
 void loop() {
-  DS18B20Data reading = getDS18B20Data();
-  if (reading.isValid) {
-    Serial.print("Temperatur: ");
-    Serial.print(reading.temperatureC);
-    Serial.println(" C");
+  // Pruefen, ob der Sensor die 750ms-Berechnung abgeschlossen hat
+  DS18B20Data temp_sensor = getDS18B20Data();
+
+  if (temp_sensor.isValid) {
+    Serial.print("Temperature: ");
+    Serial.print(temp_sensor.temperatureC); Serial.println(" *C");
+    // Sofort die NAECHSTE Messung anfordern
     requestDS18B20();
   }
+  // Dein K-Comp kann waehrenddessen frei anderen Code ausfuehren!
 }
 ```
 
+💡 **Probier es aus:** Das vollständige Beispielprogramm **DS18B20_ReadTemperature** findest du im K-Comp-Beispiele-Ordner!
+
 ## Pitfalls
 
-- **Fehlender 4,7-kΩ-Pull-up-Widerstand:** Ohne externen Pull-up zwischen `DQ` und `VCC` schlägt `initDS18B20()` immer fehl. Interne MCU-Pull-ups (~30–50 kΩ) sind für 1-Wire zu hochohmig.
-- **Nur ein Sensor pro Bus (`SKIP_ROM`):** Der Treiber nutzt einen statischen Pin und sendet `0xCC (SKIP_ROM)`. Zwei DS18B20 an derselben Leitung zerstören sich gegenseitig die Daten.
-- **Einmaliges `isValid`-Flag:** Nach 750 ms liefert `getDS18B20Data()` genau einmal `isValid = true` und setzt den Messstatus zurück. Danach muss `requestDS18B20()` erneut aufgerufen werden.
-- **Kurze Interrupt-Sperren:** Einzelne 1-Wire-Bit-Slots sperren Interrupts für bis zu 70 µs (~6,9 ms gesamt beim Auslesen), was bei parallelen Timer1-Servos minimalen Jitter erzeugen kann.
+- **Der fehlende Widerstand**
+  Wenn du den `4,7kΩ`-Widerstand vergisst, funktioniert der Sensor nicht.
+  **Die Lösung:** Den `4,7kΩ`-Widerstand einfach nicht vergessen!
+- **Die „Highlander“-Regel (Es kann nur einen geben!)**
+  Um die Bibliothek schlank zu halten, ist sie als „Singleton“ für genau einen Sensor gebaut.
+  **Das Problem:** Die Bibliothek sendet `SKIP_ROM (0xCC)`. Das sagt allen Sensoren: *„Egal welche ID ihr habt, messt alle gleichzeitig!“* Mehrere Sensoren stören sich deshalb gegenseitig.
+  **Die Lösung:** Bleibe bei einem DS18B20-Thermometer pro Projekt!
+- **Wasserdicht vs. Tauchfähig**
+  Die Metallspitze ist wasserdicht, der schwarze Schrumpfschlauch aber nur *spritzwassergeschützt*. Tauchst du Kabel und Schrumpfschlauch in kochendes Wasser, schmilzt der Kleber, Wasser dringt ein und der Sensor wird zerstört.
+  **Die Lösung:** In heißem Wasser nur den silbernen Metallteil eintauchen!
 
 ## Lab Tasks
 
-1. **Aufgabe 1 — Nicht-blockierendes Thermometer (Basis):** Schließe den DS18B20 an `D12` mit 4,7-kΩ-Pull-up an, lies die Temperatur zyklisch aus und lasse parallel eine LED per `millis()` im 100-ms-Takt blinken, um den nicht-blockierenden Ablauf nachzuweisen.
-2. **Aufgabe 2 — Min-/Max-Temperaturlogger (Erweiterung):** Speichere die kleinste und größte gültige Temperatur seit Programmstart und gib bei jedem `reading.isValid` die Werte `Aktuell / Min / Max` aus.
-3. **Aufgabe 3 — Pull-up- & Ausfalldiagnose (Fehlersuche):** Entferne testweise den 4,7-kΩ-Pull-up und beobachte `initDS18B20() == false`. Ergänze eine Laufzeit-Überwachung, die eine Störung meldet, wenn innerhalb von 1500 ms kein gültiger CRC-8-Messwert eintrifft.
+1. **Nicht-blockierender Nachweis:** Starte `DS18B20_ReadTemperature` an `D12` und blinke parallel per `millis()` eine LED alle `100 ms`.
+2. **Min-/Max-Logger:** Speichere die niedrigste und höchste gültige Temperatur seit Programmstart.
+3. **Pull-up-Test:** Ziehe den `4,7-kΩ`-Widerstand kurz ab und prüfe, dass `initDS18B20()` `false` meldet.

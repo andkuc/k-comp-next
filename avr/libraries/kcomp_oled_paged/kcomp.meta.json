@@ -1,0 +1,901 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "oled_paged",
+  "componentIds": ["onboard_oled"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_page_buffer_128b"
+  },
+  "sramBytes": {
+    "default": 136
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    },
+    "exclusiveGroups": ["kcomp-oled-driver"]
+  },
+  "conflictsWith": ["oled"],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "oled_paged",
+    "pdfPath": "dist/docs/oled_paged/oled_paged.{locale}.pdf"
+  },
+  "functions": {
+    "initDisplay": {
+      "phase": "init",
+      "call": "initDisplay(OLED_I2C_ADDRESS)",
+      "blocking": true,
+      "maxBlockingMs": 230
+    },
+    "firstPage": {
+      "phase": "act",
+      "call": "firstPage()",
+      "blocking": false
+    },
+    "nextPage": {
+      "phase": "act",
+      "call": "nextPage()",
+      "blocking": true,
+      "maxBlockingMs": 4
+    },
+    "getDisplayRotation": {
+      "phase": "read",
+      "call": "getDisplayRotation()",
+      "blocking": false
+    },
+    "setDisplayRotation": {
+      "phase": "config",
+      "call": "setDisplayRotation(OLED_ROTATION_0)",
+      "blocking": false
+    },
+    "invertDisplay": {
+      "phase": "config",
+      "call": "invertDisplay(false)",
+      "blocking": false
+    },
+    "dimDisplay": {
+      "phase": "config",
+      "call": "dimDisplay(false)",
+      "blocking": false
+    },
+    "drawPixel": {
+      "phase": "act",
+      "call": "drawPixel(x, y, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawLine": {
+      "phase": "act",
+      "call": "drawLine(x0, y0, x1, y1, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawFastVLine": {
+      "phase": "act",
+      "call": "drawFastVLine(x, y, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawFastHLine": {
+      "phase": "act",
+      "call": "drawFastHLine(x, y, w, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawRect": {
+      "phase": "act",
+      "call": "drawRect(x, y, w, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "fillRect": {
+      "phase": "act",
+      "call": "fillRect(x, y, w, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawCircle": {
+      "phase": "act",
+      "call": "drawCircle(64, 32, 16, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "fillCircle": {
+      "phase": "act",
+      "call": "fillCircle(64, 32, 16, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "drawTriangle": {
+      "phase": "act",
+      "call": "drawTriangle(x0, y0, x1, y1, x2, y2, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "fillTriangle": {
+      "phase": "act",
+      "call": "fillTriangle(x0, y0, x1, y1, x2, y2, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "setCursor": {
+      "phase": "config",
+      "call": "setCursor(0, 0)",
+      "blocking": false
+    },
+    "printText": {
+      "phase": "act",
+      "call": "printText(\"HELLO\", OLED_COLOR_WHITE, OLED_TEXT_NORMAL)",
+      "blocking": false
+    },
+    "printChar": {
+      "phase": "act",
+      "call": "printChar('A', OLED_COLOR_WHITE, OLED_TEXT_NORMAL)",
+      "blocking": false
+    },
+    "drawBitmap": {
+      "phase": "act",
+      "call": "drawBitmap(0, 0, bitmap, w, h, OLED_COLOR_WHITE)",
+      "blocking": false
+    },
+    "startScrollRight": {
+      "phase": "act",
+      "call": "startScrollRight(0, 7)",
+      "blocking": false
+    },
+    "startScrollLeft": {
+      "phase": "act",
+      "call": "startScrollLeft(0, 7)",
+      "blocking": false
+    },
+    "stopScroll": {
+      "phase": "act",
+      "call": "stopScroll()",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_oled_paged.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initDisplay()) {",
+        "  Serial.println(\"OLED not found!\");",
+        "}"
+      ],
+      "loop": [
+        "firstPage();",
+        "do {",
+        "  setCursor(OLED_ALIGN_CENTER_X(11, 1), 5);",
+        "  printText(\"HELLO WORLD\", OLED_COLOR_WHITE, OLED_TEXT_NORMAL);",
+        "} while (nextPage());",
+        "delay(100);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "0.96\" SSD1306 OLED Display (Paged Low-RAM Mode)",
+      "summary": "Low-RAM 128x64 monochrome I2C OLED driver rendering 8 horizontal bands via a 128-byte page buffer and firstPage()/nextPage() loop (saves 896 bytes SRAM vs. kcomp_oled).",
+      "cardinalityNote": "Allocates one static 128-byte page buffer and shares global C symbol names with kcomp_oled; supports one display instance.",
+      "loopHint": "Wrap all pure drawing calls in firstPage(); do { ... } while (nextPage()); and keep all game logic or variable updates outside the page loop.",
+      "apiDocs": {
+        "initDisplay": {
+          "desc": "Starts I2C, configures the SSD1306 in Page Addressing Mode (0x02), enables the charge pump, and clears all 8 GDDRAM pages.",
+          "params": {
+            "address": "7-bit I2C address (default OLED_I2C_ADDRESS = 0x3C, alternative 0x3D)."
+          },
+          "returns": "true if the OLED responded on I2C; false if missing."
+        },
+        "firstPage": {
+          "desc": "Resets the active page index to 0 and clears the 128-byte band buffer before starting a picture loop.",
+          "returns": "None."
+        },
+        "nextPage": {
+          "desc": "Streams the current 128-byte horizontal band to the SSD1306, advances to the next page, and clears the band buffer.",
+          "returns": "true while more pages (1..7) remain to render; false once all 8 pages are complete."
+        },
+        "getDisplayRotation": {
+          "desc": "Returns the active screen orientation setting.",
+          "returns": "Current rotation constant (0..3: OLED_ROTATION_0/90/180/270)."
+        },
+        "setDisplayRotation": {
+          "desc": "Sets the logical coordinate rotation (masked to 0..3) applied by drawing functions.",
+          "params": {
+            "rotation": "Rotation preset: OLED_ROTATION_0, OLED_ROTATION_90, OLED_ROTATION_180, or OLED_ROTATION_270."
+          },
+          "returns": "None."
+        },
+        "invertDisplay": {
+          "desc": "Sends the SSD1306 hardware invert command to instantly swap lit and dark pixels.",
+          "params": {
+            "invert": "true for inverted white background; false for normal black background."
+          },
+          "returns": "None."
+        },
+        "dimDisplay": {
+          "desc": "Adjusts SSD1306 hardware contrast to dim the panel and lower power consumption.",
+          "params": {
+            "dim": "true for minimum contrast (dimmed); false for full brightness (0xCF)."
+          },
+          "returns": "None."
+        },
+        "drawPixel": {
+          "desc": "Draws a pixel into the 128-byte page buffer if its rotated Y coordinate falls inside the active 8-pixel page band.",
+          "params": {
+            "x": "Horizontal coordinate (0..CURRENT_WIDTH-1).",
+            "y": "Vertical coordinate (0..CURRENT_HEIGHT-1).",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawLine": {
+          "desc": "Draws a straight line between two coordinates clipped to the active page band.",
+          "params": {
+            "x0": "Start X coordinate.",
+            "y0": "Start Y coordinate.",
+            "x1": "End X coordinate.",
+            "y1": "End Y coordinate.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawFastVLine": {
+          "desc": "Draws a vertical line downward from (x, y) with height h pixels inside the active page band.",
+          "params": {
+            "x": "Column coordinate.",
+            "y": "Top starting Y coordinate.",
+            "h": "Line height in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawFastHLine": {
+          "desc": "Draws a horizontal line rightward from (x, y) with width w pixels inside the active page band.",
+          "params": {
+            "x": "Left starting X coordinate.",
+            "y": "Row coordinate.",
+            "w": "Line width in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawRect": {
+          "desc": "Draws a hollow rectangle outline inside the active page band.",
+          "params": {
+            "x": "Top-left X coordinate.",
+            "y": "Top-left Y coordinate.",
+            "w": "Rectangle width in pixels.",
+            "h": "Rectangle height in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "fillRect": {
+          "desc": "Draws a solid filled rectangle clipped to the active page band.",
+          "params": {
+            "x": "Top-left X coordinate.",
+            "y": "Top-left Y coordinate.",
+            "w": "Rectangle width in pixels.",
+            "h": "Rectangle height in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawCircle": {
+          "desc": "Draws a hollow circle outline centered at (x0, y0) clipped to the active page band.",
+          "params": {
+            "x0": "Center X coordinate.",
+            "y0": "Center Y coordinate.",
+            "r": "Radius in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "fillCircle": {
+          "desc": "Draws a solid filled circle centered at (x0, y0) clipped to the active page band.",
+          "params": {
+            "x0": "Center X coordinate.",
+            "y0": "Center Y coordinate.",
+            "r": "Radius in pixels.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "drawTriangle": {
+          "desc": "Draws a hollow triangle outline connecting three vertices.",
+          "params": {
+            "x0": "First vertex X.",
+            "y0": "First vertex Y.",
+            "x1": "Second vertex X.",
+            "y1": "Second vertex Y.",
+            "x2": "Third vertex X.",
+            "y2": "Third vertex Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "fillTriangle": {
+          "desc": "Draws a solid filled triangle clipped to the active page band.",
+          "params": {
+            "x0": "First vertex X.",
+            "y0": "First vertex Y.",
+            "x1": "Second vertex X.",
+            "y1": "Second vertex Y.",
+            "x2": "Third vertex X.",
+            "y2": "Third vertex Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT."
+          },
+          "returns": "None."
+        },
+        "setCursor": {
+          "desc": "Sets the top-left pixel origin for subsequent printChar() and printText() calls inside the page loop.",
+          "params": {
+            "x": "Horizontal starting pixel.",
+            "y": "Vertical starting pixel."
+          },
+          "returns": "None."
+        },
+        "printText": {
+          "desc": "Renders a null-terminated ASCII string from the 5x7 PROGMEM font with automatic wrapping and fast page skipping at rotation 0.",
+          "params": {
+            "text": "Null-terminated C string to render.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT.",
+            "size": "Integer font scale factor (OLED_TEXT_NORMAL = 1, OLED_TEXT_LARGE = 2, OLED_TEXT_HUGE = 3)."
+          },
+          "returns": "None."
+        },
+        "printChar": {
+          "desc": "Renders a single ASCII character at the current cursor (skipping bands outside the glyph at rotation 0) and advances cursorX.",
+          "params": {
+            "c": "ASCII character to draw (out-of-range bytes render as '?').",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK, or OLED_COLOR_INVERT.",
+            "size": "Integer font scale factor (1, 2, 3...)."
+          },
+          "returns": "None."
+        },
+        "drawBitmap": {
+          "desc": "Draws a 1-bit monochrome bitmap stored in PROGMEM, skipping rows outside the active 8-pixel band at rotation 0.",
+          "params": {
+            "x": "Top-left X coordinate.",
+            "y": "Top-left Y coordinate.",
+            "bitmap": "Pointer to a PROGMEM byte array.",
+            "w": "Bitmap width in pixels.",
+            "h": "Bitmap height in pixels.",
+            "color": "Color used for set (1) bitmap pixels."
+          },
+          "returns": "None."
+        },
+        "startScrollRight": {
+          "desc": "Starts continuous SSD1306 hardware scrolling to the right across the specified 8-pixel pages.",
+          "params": {
+            "startPage": "First page band (0..7).",
+            "endPage": "Last page band (0..7)."
+          },
+          "returns": "None."
+        },
+        "startScrollLeft": {
+          "desc": "Starts continuous SSD1306 hardware scrolling to the left across the specified 8-pixel pages.",
+          "params": {
+            "startPage": "First page band (0..7).",
+            "endPage": "Last page band (0..7)."
+          },
+          "returns": "None."
+        },
+        "stopScroll": {
+          "desc": "Stops any active SSD1306 hardware scrolling effect.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-paged-pure-determinism",
+          "severity": "critical",
+          "category": "api",
+          "text": "The firstPage() / do { ... } while (nextPage()) body runs 8 times per frame. Never modify state variables (like score++) or read sensors inside the page loop — compute all logic beforehand."
+        },
+        {
+          "id": "oled-paged-no-clear-update-getpixel",
+          "severity": "warning",
+          "category": "api",
+          "text": "clearDisplay(), updateDisplay(), and getPixel() do not exist in kcomp_oled_paged.h. firstPage() and nextPage() handle clearing and flushing each 128-byte band automatically."
+        },
+        {
+          "id": "oled-paged-exclusive-with-full",
+          "severity": "critical",
+          "category": "api",
+          "text": "Never include both kcomp_oled_paged.h and kcomp_oled.h in the same sketch — they share global function names and cause linker errors."
+        }
+      ]
+    },
+    "de": {
+      "title": "0,96\" SSD1306 OLED-Display (Paged Low-RAM-Modus)",
+      "summary": "Speichersparender 128x64-I2C-OLED-Treiber, der 8 horizontale Bänder über einen 128-Byte-Seitenpuffer per firstPage()/nextPage() rendert (spart 896 Byte SRAM gegenüber kcomp_oled).",
+      "cardinalityNote": "Belegt einen statischen 128-Byte-Seitenpuffer und teilt globale C-Funktionsnamen mit kcomp_oled; unterstützt eine Display-Instanz.",
+      "loopHint": "Alle reinen Zeichenbefehle in firstPage(); do { ... } while (nextPage()); kapseln und Spiellogik sowie Variablenänderungen immer außerhalb durchführen.",
+      "apiDocs": {
+        "initDisplay": {
+          "desc": "Startet I2C, konfiguriert den SSD1306 im Page-Addressing-Modus (0x02), aktiviert die Ladungspumpe und löscht alle 8 GDDRAM-Seiten.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard OLED_I2C_ADDRESS = 0x3C, alternativ 0x3D)."
+          },
+          "returns": "true, wenn das OLED über I2C antwortet; sonst false."
+        },
+        "firstPage": {
+          "desc": "Setzt den Seitenzeiger auf Page 0 zurück und löscht den 128-Byte-Puffer vor Beginn der Zeichenschleife.",
+          "returns": "Kein Rückgabewert."
+        },
+        "nextPage": {
+          "desc": "Sendet das aktuelle 128-Byte-Band per I2C an den SSD1306, wechselt zur nächsten Page und löscht den Puffer.",
+          "returns": "true, solange weitere Pages (1..7) gezeichnet werden müssen; false nach Abschluss aller 8 Pages."
+        },
+        "getDisplayRotation": {
+          "desc": "Liefert die aktuell eingestellte Bildschirmausrichtung.",
+          "returns": "Aktuelle Rotationskonstante (0..3: OLED_ROTATION_0/90/180/270)."
+        },
+        "setDisplayRotation": {
+          "desc": "Stellt die logische Koordinatendrehung (0..3) für alle Zeichenfunktionen ein.",
+          "params": {
+            "rotation": "Rotationsmodus: OLED_ROTATION_0, OLED_ROTATION_90, OLED_ROTATION_180 oder OLED_ROTATION_270."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "invertDisplay": {
+          "desc": "Sendet den SSD1306-Hardwarebefehl zum sofortigen Vertauschen von Hell und Dunkel.",
+          "params": {
+            "invert": "true für invertierten hellen Hintergrund; false für normalen schwarzen Hintergrund."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "dimDisplay": {
+          "desc": "Regelt den Hardware-Kontrast des SSD1306 herunter, um das Display zu dimmen und Strom zu sparen.",
+          "params": {
+            "dim": "true für gedimmte Darstellung; false für volle Helligkeit (0xCF)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawPixel": {
+          "desc": "Zeichnet ein Pixel in den 128-Byte-Seitenpuffer, sofern die gedrehte Y-Koordinate im aktiven 8-Pixel-Band liegt.",
+          "params": {
+            "x": "Horizontale Koordinate (0..CURRENT_WIDTH-1).",
+            "y": "Vertikale Koordinate (0..CURRENT_HEIGHT-1).",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawLine": {
+          "desc": "Zeichnet eine gerade Linie zwischen zwei Punkten, geclippt auf das aktive Seitenband.",
+          "params": {
+            "x0": "Start-X-Koordinate.",
+            "y0": "Start-Y-Koordinate.",
+            "x1": "Ziel-X-Koordinate.",
+            "y1": "Ziel-Y-Koordinate.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawFastVLine": {
+          "desc": "Zeichnet eine schnelle vertikale Linie ab (x, y) mit Höhe h im aktiven Seitenband.",
+          "params": {
+            "x": "Spaltenkoordinate.",
+            "y": "Obere Start-Y-Koordinate.",
+            "h": "Linienhöhe in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawFastHLine": {
+          "desc": "Zeichnet eine schnelle horizontale Linie ab (x, y) mit Breite w im aktiven Seitenband.",
+          "params": {
+            "x": "Linke Start-X-Koordinate.",
+            "y": "Zeilenkoordinate.",
+            "w": "Linienbreite in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawRect": {
+          "desc": "Zeichnet den Rahmen eines leeren Rechtecks im aktiven Seitenband.",
+          "params": {
+            "x": "Linke obere X-Koordinate.",
+            "y": "Linke obere Y-Koordinate.",
+            "w": "Breite in Pixeln.",
+            "h": "Höhe in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fillRect": {
+          "desc": "Zeichnet ein ausgefülltes Rechteck, geclippt auf das aktive Seitenband.",
+          "params": {
+            "x": "Linke obere X-Koordinate.",
+            "y": "Linke obere Y-Koordinate.",
+            "w": "Breite in Pixeln.",
+            "h": "Höhe in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawCircle": {
+          "desc": "Zeichnet eine Kreislinie um (x0, y0), geclippt auf das aktive Seitenband.",
+          "params": {
+            "x0": "Mittelpunkt X.",
+            "y0": "Mittelpunkt Y.",
+            "r": "Radius in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fillCircle": {
+          "desc": "Zeichnet einen ausgefüllten Kreis um (x0, y0), geclippt auf das aktive Seitenband.",
+          "params": {
+            "x0": "Mittelpunkt X.",
+            "y0": "Mittelpunkt Y.",
+            "r": "Radius in Pixeln.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawTriangle": {
+          "desc": "Zeichnet den Umriss eines Dreiecks durch drei Eckpunkte.",
+          "params": {
+            "x0": "Erster Punkt X.",
+            "y0": "Erster Punkt Y.",
+            "x1": "Zweiter Punkt X.",
+            "y1": "Zweiter Punkt Y.",
+            "x2": "Dritter Punkt X.",
+            "y2": "Dritter Punkt Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "fillTriangle": {
+          "desc": "Zeichnet ein ausgefülltes Dreieck, geclippt auf das aktive Seitenband.",
+          "params": {
+            "x0": "Erster Punkt X.",
+            "y0": "Erster Punkt Y.",
+            "x1": "Zweiter Punkt X.",
+            "y1": "Zweiter Punkt Y.",
+            "x2": "Dritter Punkt X.",
+            "y2": "Dritter Punkt Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setCursor": {
+          "desc": "Setzt die linke obere Startkoordinate für folgende printChar()- und printText()-Aufrufe in der Seitenschleife.",
+          "params": {
+            "x": "Horizontale Startposition.",
+            "y": "Vertikale Startposition."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "printText": {
+          "desc": "Gibt eine nullterminierte ASCII-Zeichenkette aus dem 5x7-PROGMEM-Font mit Zeilenumbruch und schnellem Band-Skip bei Rotation 0 aus.",
+          "params": {
+            "text": "Nullterminierte C-Zeichenkette.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT.",
+            "size": "Ganzzahliger Skalierungsfaktor (OLED_TEXT_NORMAL = 1, OLED_TEXT_LARGE = 2, OLED_TEXT_HUGE = 3)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "printChar": {
+          "desc": "Zeichnet ein einzelnes ASCII-Zeichen an der Cursorposition (überspringt nicht betroffene Bänder bei Rotation 0) und rückt cursorX weiter.",
+          "params": {
+            "c": "Auszugebendes ASCII-Zeichen (ungültige Codes erscheinen als '?').",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK oder OLED_COLOR_INVERT.",
+            "size": "Ganzzahliger Skalierungsfaktor (1, 2, 3...)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "drawBitmap": {
+          "desc": "Zeichnet eine 1-Bit-Monochrom-Bitmap aus dem PROGMEM und überspringt bei Rotation 0 Zeilen außerhalb des aktiven 8-Pixel-Bands.",
+          "params": {
+            "x": "Linke obere X-Koordinate.",
+            "y": "Linke obere Y-Koordinate.",
+            "bitmap": "Zeiger auf ein PROGMEM-Byte-Array.",
+            "w": "Grafikbreite in Pixeln.",
+            "h": "Grafikhöhe in Pixeln.",
+            "color": "Farbe für gesetzte (1) Bitmap-Pixel."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "startScrollRight": {
+          "desc": "Startet fortlaufendes Hardware-Scrolling nach rechts für die angegebenen 8-Pixel-Pages.",
+          "params": {
+            "startPage": "Erste Page (0..7).",
+            "endPage": "Letzte Page (0..7)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "startScrollLeft": {
+          "desc": "Startet fortlaufendes Hardware-Scrolling nach links für die angegebenen 8-Pixel-Pages.",
+          "params": {
+            "startPage": "Erste Page (0..7).",
+            "endPage": "Letzte Page (0..7)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopScroll": {
+          "desc": "Stoppt ein aktives Hardware-Scrolling des SSD1306.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-paged-pure-determinism",
+          "severity": "critical",
+          "category": "api",
+          "text": "Der Block firstPage(); do { ... } while (nextPage()); läuft 8-mal pro Frame. Niemals Zustandsvariablen (wie score++) ändern oder Sensoren innerhalb der Seitenschleife auslesen — Logik immer vorher berechnen."
+        },
+        {
+          "id": "oled-paged-no-clear-update-getpixel",
+          "severity": "warning",
+          "category": "api",
+          "text": "clearDisplay(), updateDisplay() und getPixel() existieren in kcomp_oled_paged.h nicht. firstPage() und nextPage() übernehmen Löschen und Übertragen jedes 128-Byte-Bands automatisch."
+        },
+        {
+          "id": "oled-paged-exclusive-with-full",
+          "severity": "critical",
+          "category": "api",
+          "text": "Niemals kcomp_oled_paged.h und kcomp_oled.h gleichzeitig einbinden — beide teilen globale Funktionsnamen und verursachen Linker-Fehler."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Ekran OLED 0.96\" SSD1306 (Modaliteti Paged me Pak RAM)",
+      "summary": "Drejtues me pak RAM për ekranin OLED I2C 128x64 që vizaton 8 breza horizontalë me bufer 128-bajtësh dhe cikël firstPage()/nextPage() (kursen 896 bajt SRAM kundrejt kcomp_oled).",
+      "cardinalityNote": "Alokon një bufer statik 128-bajtësh dhe ndan emra globalë C me kcomp_oled; mbështet një instancë ekrani.",
+      "loopHint": "Vendosni të gjitha thirrjet e pastra të vizatimit brenda firstPage(); do { ... } while (nextPage()); dhe mbani logjikën dhe variablat jashtë ciklit.",
+      "apiDocs": {
+        "initDisplay": {
+          "desc": "Nis I2C, konfiguron SSD1306 në Page Addressing Mode (0x02), aktivizon pompën e ngarkesës dhe pastron të 8 faqet e GDDRAM.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhja OLED_I2C_ADDRESS = 0x3C, alternative 0x3D)."
+          },
+          "returns": "true nëse OLED përgjigjet në I2C; përndryshe false."
+        },
+        "firstPage": {
+          "desc": "Rivendos treguesin aktiv në faqen 0 dhe pastron buferin 128-bajtësh para fillimit të ciklit të vizatimit.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "nextPage": {
+          "desc": "Dërgon brezin aktual 128-bajtësh te SSD1306, kalon te faqja tjetër dhe pastron buferin.",
+          "returns": "true ndërsa mbeten faqe (1..7) për t'u vizatuar; false pasi të 8 faqet përfundojnë."
+        },
+        "getDisplayRotation": {
+          "desc": "Kthen orientimin aktiv të ekranit.",
+          "returns": "Konstantja aktuale e rrotullimit (0..3: OLED_ROTATION_0/90/180/270)."
+        },
+        "setDisplayRotation": {
+          "desc": "Vendos rrotullimin logjik të koordinatave (0..3) për funksionet e vizatimit.",
+          "params": {
+            "rotation": "Rrotullimi: OLED_ROTATION_0, OLED_ROTATION_90, OLED_ROTATION_180 ose OLED_ROTATION_270."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "invertDisplay": {
+          "desc": "Dërgon komandën harduerike SSD1306 për të shkëmbyer menjëherë pikselët e ndezur dhe të fikur.",
+          "params": {
+            "invert": "true për sfond të bardhë të përmbysur; false për sfond normal të zi."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "dimDisplay": {
+          "desc": "Ul kontrastin harduerik të SSD1306 për ta zbehur ekranin dhe për të kursyer energji.",
+          "params": {
+            "dim": "true për ndriçim të ulët; false për ndriçim të plotë (0xCF)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawPixel": {
+          "desc": "Vizaton një piksel në buferin 128-bajtësh nëse koordinata e rrotulluar Y bie brenda brezit aktiv 8-pikselësh.",
+          "params": {
+            "x": "Koordinata horizontale (0..CURRENT_WIDTH-1).",
+            "y": "Koordinata vertikale (0..CURRENT_HEIGHT-1).",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawLine": {
+          "desc": "Vizaton një vijë të drejtë të prerë në brezin aktiv të faqes.",
+          "params": {
+            "x0": "Koordinata fillestare X.",
+            "y0": "Koordinata fillestare Y.",
+            "x1": "Koordinata përfundimtare X.",
+            "y1": "Koordinata përfundimtare Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawFastVLine": {
+          "desc": "Vizaton një vijë vertikale nga (x, y) me lartësi h brenda brezit aktiv.",
+          "params": {
+            "x": "Koordinata e kolonës.",
+            "y": "Koordinata fillestare e sipërme Y.",
+            "h": "Lartësia e vijës në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawFastHLine": {
+          "desc": "Vizaton një vijë horizontale nga (x, y) me gjerësi w brenda brezit aktiv.",
+          "params": {
+            "x": "Koordinata fillestare e majtë X.",
+            "y": "Koordinata e rreshtit.",
+            "w": "Gjerësia e vijës në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawRect": {
+          "desc": "Vizaton kornizën e një drejtkëndëshi bosh brenda brezit aktiv.",
+          "params": {
+            "x": "Koordinata X lart-majtas.",
+            "y": "Koordinata Y lart-majtas.",
+            "w": "Gjerësia në pikselë.",
+            "h": "Lartësia në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fillRect": {
+          "desc": "Vizaton një drejtkëndësh të mbushur të prerë në brezin aktiv.",
+          "params": {
+            "x": "Koordinata X lart-majtas.",
+            "y": "Koordinata Y lart-majtas.",
+            "w": "Gjerësia në pikselë.",
+            "h": "Lartësia në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawCircle": {
+          "desc": "Vizaton rrethin bosh me qendër në (x0, y0) të prerë në brezin aktiv.",
+          "params": {
+            "x0": "Qendra X.",
+            "y0": "Qendra Y.",
+            "r": "Rrezja në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fillCircle": {
+          "desc": "Vizaton një rreth të mbushur me qendër në (x0, y0) të prerë në brezin aktiv.",
+          "params": {
+            "x0": "Qendra X.",
+            "y0": "Qendra Y.",
+            "r": "Rrezja në pikselë.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawTriangle": {
+          "desc": "Vizaton konturin e një trekëndëshi që lidh tri kulme.",
+          "params": {
+            "x0": "Pika e parë X.",
+            "y0": "Pika e parë Y.",
+            "x1": "Pika e dytë X.",
+            "y1": "Pika e dytë Y.",
+            "x2": "Pika e tretë X.",
+            "y2": "Pika e tretë Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "fillTriangle": {
+          "desc": "Vizaton një trekëndësh të mbushur të prerë në brezin aktiv.",
+          "params": {
+            "x0": "Pika e parë X.",
+            "y0": "Pika e parë Y.",
+            "x1": "Pika e dytë X.",
+            "y1": "Pika e dytë Y.",
+            "x2": "Pika e tretë X.",
+            "y2": "Pika e tretë Y.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setCursor": {
+          "desc": "Vendos pikën fillestare lart-majtas për thirrjet pasuese printChar() dhe printText() brenda ciklit të faqeve.",
+          "params": {
+            "x": "Pozicioni horizontal fillestar.",
+            "y": "Pozicioni vertikal fillestar."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "printText": {
+          "desc": "Shkruan një varg ASCII nga fonti 5x7 në PROGMEM me thyerje rreshti dhe anashkalim të shpejtë të brezave në rrotullimin 0.",
+          "params": {
+            "text": "Vargu C i mbyllur me null.",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT.",
+            "size": "Shkallëzimi i tekstit (OLED_TEXT_NORMAL = 1, OLED_TEXT_LARGE = 2, OLED_TEXT_HUGE = 3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "printChar": {
+          "desc": "Vizaton një karakter ASCII në pozicionin e kursorit (anashkalon brezat jashtë karakterit në rrotullimin 0) dhe lëviz cursorX.",
+          "params": {
+            "c": "Karakteri ASCII për t'u shfaqur (kodet jashtë kufijve shfaqen si '?').",
+            "color": "OLED_COLOR_WHITE, OLED_COLOR_BLACK ose OLED_COLOR_INVERT.",
+            "size": "Faktori i shkallëzimit (1, 2, 3...)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "drawBitmap": {
+          "desc": "Vizaton një imazh monokrom 1-bit nga PROGMEM, duke anashkaluar rreshtat jashtë brezit aktiv 8-pikselësh në rrotullimin 0.",
+          "params": {
+            "x": "Koordinata X lart-majtas.",
+            "y": "Koordinata Y lart-majtas.",
+            "bitmap": "Tregues drejt vargut të bajteve në PROGMEM.",
+            "w": "Gjerësia e grafikës në pikselë.",
+            "h": "Lartësia e grafikës në pikselë.",
+            "color": "Ngjyra për pikselët e ndezur (1)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "startScrollRight": {
+          "desc": "Nis lëvizjen e vazhdueshme harduerike djathtas për faqet 8-pikselëshe të zgjedhura.",
+          "params": {
+            "startPage": "Faqja e parë (0..7).",
+            "endPage": "Faqja e fundit (0..7)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "startScrollLeft": {
+          "desc": "Nis lëvizjen e vazhdueshme harduerike majtas për faqet 8-pikselëshe të zgjedhura.",
+          "params": {
+            "startPage": "Faqja e parë (0..7).",
+            "endPage": "Faqja e fundit (0..7)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopScroll": {
+          "desc": "Ndalon çdo lëvizje harduerike aktive të ekranit SSD1306.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "oled-paged-pure-determinism",
+          "severity": "critical",
+          "category": "api",
+          "text": "Trupi firstPage(); do { ... } while (nextPage()); ekzekutohet 8 herë për kuadër. Mos ndryshoni kurrë variabla (si score++) dhe mos lexoni sensorë brenda ciklit — llogaritni logjikën paraprakisht."
+        },
+        {
+          "id": "oled-paged-no-clear-update-getpixel",
+          "severity": "warning",
+          "category": "api",
+          "text": "clearDisplay(), updateDisplay() dhe getPixel() nuk ekzistojnë në kcomp_oled_paged.h. firstPage() dhe nextPage() pastrojnë dhe dërgojnë automatikisht çdo brez 128-bajtësh."
+        },
+        {
+          "id": "oled-paged-exclusive-with-full",
+          "severity": "critical",
+          "category": "api",
+          "text": "Mos përfshini kurrë kcomp_oled_paged.h dhe kcomp_oled.h në të njëjtin program — ato ndajnë emra globalë dhe shkaktojnë gabime në linker."
+        }
+      ]
+    }
+  }
+}

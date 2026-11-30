@@ -1,0 +1,451 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "as608",
+  "componentIds": ["as608"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_uart_state"
+  },
+  "sramBytes": {
+    "default": 90
+  },
+  "mcuResources": {
+    "uarts": 1,
+    "interrupts": ["PCINT0", "PCINT1", "PCINT2"]
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "rx",
+      "requiredCapabilities": ["digital_in", "pcint"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_3v3_crossed_rx_to_sensor_tx"
+    },
+    {
+      "pinId": "tx",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "uart_3v3_crossed_tx_to_sensor_rx"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 3000,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "as608",
+    "pdfPath": "dist/docs/as608/as608.{locale}.pdf"
+  },
+  "functions": {
+    "initAS608": {
+      "phase": "init",
+      "call": "initAS608(AS608_RX_PIN, AS608_TX_PIN, 57600UL)",
+      "blocking": true,
+      "maxBlockingMs": 1250
+    },
+    "isAS608Connected": {
+      "phase": "read",
+      "call": "isAS608Connected()",
+      "blocking": true,
+      "maxBlockingMs": 1000
+    },
+    "scanAS608Fingerprint": {
+      "phase": "read",
+      "call": "scanAS608Fingerprint()",
+      "blocking": true,
+      "maxBlockingMs": 3000
+    },
+    "enrollAS608Fingerprint": {
+      "phase": "act",
+      "call": "enrollAS608Fingerprint(1)",
+      "blocking": true,
+      "maxBlockingMs": 45500
+    },
+    "deleteAS608Fingerprint": {
+      "phase": "act",
+      "call": "deleteAS608Fingerprint(1)",
+      "blocking": true,
+      "maxBlockingMs": 1000
+    },
+    "clearAS608Fingerprints": {
+      "phase": "act",
+      "call": "clearAS608Fingerprints()",
+      "blocking": true,
+      "maxBlockingMs": 1000
+    },
+    "getAS608FingerprintCount": {
+      "phase": "read",
+      "call": "getAS608FingerprintCount()",
+      "blocking": true,
+      "maxBlockingMs": 1000
+    },
+    "isAS608SlotOccupied": {
+      "phase": "read",
+      "call": "isAS608SlotOccupied(1)",
+      "blocking": true,
+      "maxBlockingMs": 1000
+    },
+    "setAS608Led": {
+      "phase": "act",
+      "call": "setAS608Led(AS608_LED_BREATHING, AS608_LED_BLUE, 128, 0)",
+      "blocking": true,
+      "maxBlockingMs": 1000
+    },
+    "getAS608Template": {
+      "phase": "read",
+      "call": "getAS608Template(1, templateBuf)",
+      "blocking": true,
+      "maxBlockingMs": 5000
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_as608.h>"],
+      "defines": [
+        "#define AS608_RX_PIN 6",
+        "#define AS608_TX_PIN 7",
+        "#define AS608_BAUD 57600UL"
+      ],
+      "globals": [],
+      "setup": [
+        "if (!initAS608(AS608_RX_PIN, AS608_TX_PIN, AS608_BAUD)) {",
+        "  Serial.println(\"AS608 not found (check 3.3V and RX/TX crossover)\");",
+        "}"
+      ],
+      "loop": [
+        "int16_t id = scanAS608Fingerprint();",
+        "if (id >= 0) {",
+        "  Serial.print(\"Matched fingerprint ID: \");",
+        "  Serial.println(id);",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "AS608 Optical Fingerprint Sensor",
+      "summary": "Flat-C UART packet driver for scanning, enrolling, deleting, and backing up 512-byte fingerprint templates plus R503 ring LED control.",
+      "cardinalityNote": "Uses a single static SoftwareSerial storage block (ATmega328P) or Serial1 (ESP32-S3); supports one active AS608 sensor per program.",
+      "loopHint": "No periodic update call is required, but scan and enroll calls block on UART timeouts (up to 45 s during enrollment).",
+      "apiDocs": {
+        "initAS608": {
+          "desc": "Starts SoftwareSerial (AVR) or Serial1 (ESP32-S3) on the given crossed UART pins, waits 250 ms for module boot, and verifies the default password handshake.",
+          "params": {
+            "rxPin": "MCU receive pin connected to the sensor's TX pin (e.g. D6 on the 3.3V expansion slot).",
+            "txPin": "MCU transmit pin connected to the sensor's RX pin (e.g. D7 on the 3.3V expansion slot).",
+            "baudRate": "UART baud rate in bits per second (default 57600UL; try 9600UL on older modules)."
+          },
+          "returns": "true if the sensor responded to the password handshake; false otherwise."
+        },
+        "isAS608Connected": {
+          "desc": "Flushes unread UART bytes and sends a VerifyPassword (0x13) handshake with the default password (0x00000000).",
+          "returns": "true if the module replies with ACK 0x00 within 1000 ms; false otherwise."
+        },
+        "scanAS608Fingerprint": {
+          "desc": "Captures a fingerprint image, converts it to feature buffer 1, and searches slots 0..199 in the sensor's onboard flash database.",
+          "returns": "Matched template ID (>= 0), or a negative status code (AS608_NO_FINGER, AS608_IMAGE_FAIL, AS608_MATCH_FAIL, AS608_COMM_ERROR)."
+        },
+        "enrollAS608Fingerprint": {
+          "desc": "Blocking two-scan enrollment routine: waits up to 15 s per step for first placement, finger removal, and second placement, merges both scans, and stores the template.",
+          "params": {
+            "targetId": "Flash slot index (0..199, typically 1..127) where the new fingerprint template will be stored."
+          },
+          "returns": "AS608_OK (0) on success, or a negative AS608_* error code on timeout, image error, mismatch, or flash write failure."
+        },
+        "deleteAS608Fingerprint": {
+          "desc": "Deletes a single stored fingerprint template from onboard flash memory.",
+          "params": {
+            "id": "Template slot ID to erase."
+          },
+          "returns": "AS608_OK (0) if deleted successfully, or AS608_COMM_ERROR on failure."
+        },
+        "clearAS608Fingerprints": {
+          "desc": "Erases the entire internal fingerprint database on the sensor (factory wipe of all slots).",
+          "returns": "true if all templates were erased; false on communication error."
+        },
+        "getAS608FingerprintCount": {
+          "desc": "Queries the sensor's internal flash for the total number of currently stored fingerprint templates.",
+          "returns": "Number of stored templates (>= 0), or -1 on communication error."
+        },
+        "isAS608SlotOccupied": {
+          "desc": "Attempts to load a template slot into feature buffer 1 to check whether that ID already contains a fingerprint.",
+          "params": {
+            "id": "Template slot ID to inspect."
+          },
+          "returns": "true if the slot holds a valid template; false if empty or unreachable."
+        },
+        "setAS608Led": {
+          "desc": "Sends the Aura ring LED command (0x35) for R503-compatible modules; standard prism-only AS608 modules without an LED ring ignore it.",
+          "params": {
+            "mode": "Animation mode constant (AS608_LED_BREATHING..AS608_LED_GRADUAL_OFF).",
+            "color": "Color constant (AS608_LED_RED, AS608_LED_BLUE, or AS608_LED_PURPLE).",
+            "speed": "Animation speed value (0..255; lower is faster on most R503 firmware).",
+            "cycles": "Number of repetitions (0 = continuous)."
+          },
+          "returns": "None."
+        },
+        "getAS608Template": {
+          "desc": "Loads a stored template and downloads its raw 512-byte feature model over UART into a caller-supplied buffer.",
+          "params": {
+            "id": "Template slot ID to download.",
+            "buffer": "Pointer to a caller-allocated byte array of at least 512 bytes."
+          },
+          "returns": "true if all 512 template bytes were received within 3000 ms; false otherwise."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as608-strict-3v3-power",
+          "severity": "critical",
+          "category": "power",
+          "text": "The AS608 operates strictly at 3.3V (up to ~120 mA peak). Connecting VCC or UART lines to 5V will permanently destroy the sensor—use only the 3.3V expansion slot."
+        },
+        {
+          "id": "as608-rx-tx-crossover",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "UART lines must be crossed: MCU rxPin connects to Sensor TX, and MCU txPin connects to Sensor RX. If initAS608() fails, verify crossover and try 9600 baud if 57600 does not respond."
+        },
+        {
+          "id": "as608-blocking-enroll",
+          "severity": "warning",
+          "category": "timing",
+          "text": "enrollAS608Fingerprint() blocks for up to 45 seconds (3 steps × 15 s timeout) and scanAS608Fingerprint() blocks on UART ACKs. Do not combine active enrollment with delay-sensitive loop tasks."
+        },
+        {
+          "id": "as608-template-buffer-sram",
+          "severity": "warning",
+          "category": "memory",
+          "text": "getAS608Template() requires a 512-byte caller buffer (25% of ATmega328P's 2 KB SRAM), and raw fingerprint images (~36 KB) cannot fit in AVR RAM at all."
+        },
+        {
+          "id": "as608-softwareserial-pcint",
+          "severity": "tip",
+          "category": "timing",
+          "text": "On ATmega328P, SoftwareSerial claims Pin Change Interrupts and only one SoftwareSerial instance can listen at a time; avoid combining with heavy interrupt-driven drivers."
+        }
+      ]
+    },
+    "de": {
+      "title": "AS608 Optischer Fingerabdrucksensor",
+      "summary": "Flat-C-UART-Pakettreiber zum Scannen, Einlernen, Löschen und Sichern von 512-Byte-Fingerabdruck-Templates inklusive R503-Ring-LED-Steuerung.",
+      "cardinalityNote": "Nutzt einen einzelnen statischen SoftwareSerial-Speicherblock (ATmega328P) bzw. Serial1 (ESP32-S3); unterstützt einen aktiven AS608 pro Programm.",
+      "loopHint": "Kein periodischer Update-Aufruf erforderlich, aber Scan- und Enroll-Aufrufe blockieren auf UART-Timeouts (bis zu 45 s beim Einlernen).",
+      "apiDocs": {
+        "initAS608": {
+          "desc": "Startet SoftwareSerial (AVR) bzw. Serial1 (ESP32-S3) an den gekreuzten UART-Pins, wartet 250 ms auf den Modulstart und prüft den Standard-Passwort-Handshake.",
+          "params": {
+            "rxPin": "MCU-Empfangspin, verbunden mit TX des Sensors (z. B. D6 am 3,3-V-Erweiterungsport).",
+            "txPin": "MCU-Sendepin, verbunden mit RX des Sensors (z. B. D7 am 3,3-V-Erweiterungsport).",
+            "baudRate": "UART-Baudrate in Bit/s (Standard 57600UL; bei älteren Modulen 9600UL testen)."
+          },
+          "returns": "true, wenn der Sensor den Passwort-Handshake bestätigt; sonst false."
+        },
+        "isAS608Connected": {
+          "desc": "Leert ungelesene UART-Bytes und sendet einen VerifyPassword-Handshake (0x13) mit dem Standardpasswort (0x00000000).",
+          "returns": "true, wenn das Modul innerhalb von 1000 ms mit ACK 0x00 antwortet; sonst false."
+        },
+        "scanAS608Fingerprint": {
+          "desc": "Nimmt ein Fingerabdruckbild auf, wandelt es in Merkmalspuffer 1 um und durchsucht die Speicherplätze 0..199 im internen Flash.",
+          "returns": "Gefundene Template-ID (>= 0) oder negativer Statuscode (AS608_NO_FINGER, AS608_IMAGE_FAIL, AS608_MATCH_FAIL, AS608_COMM_ERROR)."
+        },
+        "enrollAS608Fingerprint": {
+          "desc": "Blockierende Zwei-Scan-Registrierung: wartet bis zu 15 s je Schritt auf erstes Auflegen, Abheben und zweites Auflegen, kombiniert beide Scans und speichert das Template.",
+          "params": {
+            "targetId": "Flash-Speicherplatz (0..199, typisch 1..127), in dem das neue Template abgelegt wird."
+          },
+          "returns": "AS608_OK (0) bei Erfolg oder ein negativer AS608_*-Fehlercode bei Timeout, Bildfehler, Abweichung oder Schreibfehler."
+        },
+        "deleteAS608Fingerprint": {
+          "desc": "Löscht ein einzelnes gespeichertes Fingerabdruck-Template aus dem internen Flash.",
+          "params": {
+            "id": "Zu löschende Template-Slot-ID."
+          },
+          "returns": "AS608_OK (0) bei Erfolg oder AS608_COMM_ERROR bei Fehler."
+        },
+        "clearAS608Fingerprints": {
+          "desc": "Löscht die gesamte interne Fingerabdruck-Datenbank auf dem Sensor (alle Speicherplätze).",
+          "returns": "true, wenn alle Templates gelöscht wurden; false bei Kommunikationsfehler."
+        },
+        "getAS608FingerprintCount": {
+          "desc": "Fragt im internen Flash des Sensors die Gesamtanzahl aktuell gespeicherter Fingerabdruck-Templates ab.",
+          "returns": "Anzahl gespeicherter Templates (>= 0) oder -1 bei Kommunikationsfehler."
+        },
+        "isAS608SlotOccupied": {
+          "desc": "Lädt testweise einen Speicherplatz in Merkmalspuffer 1, um zu prüfen, ob diese ID bereits belegt ist.",
+          "params": {
+            "id": "Zu prüfende Template-Slot-ID."
+          },
+          "returns": "true, wenn der Platz ein gültiges Template enthält; false wenn leer oder nicht erreichbar."
+        },
+        "setAS608Led": {
+          "desc": "Sendet den Aura-Ring-LED-Befehl (0x35) für R503-kompatible Module; reine Prismen-AS608-Module ohne LED-Ring ignorieren ihn.",
+          "params": {
+            "mode": "Animationsmodus-Konstante (AS608_LED_BREATHING..AS608_LED_GRADUAL_OFF).",
+            "color": "Farbkonstante (AS608_LED_RED, AS608_LED_BLUE oder AS608_LED_PURPLE).",
+            "speed": "Animationsgeschwindigkeit (0..255; kleinere Werte sind bei R503 meist schneller).",
+            "cycles": "Anzahl Wiederholungen (0 = dauerhaft)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getAS608Template": {
+          "desc": "Lädt ein gespeichertes Template und überträgt das rohe 512-Byte-Merkmalsmodell per UART in einen bereitgestellten Puffer.",
+          "params": {
+            "id": "Herunterzuladende Template-Slot-ID.",
+            "buffer": "Zeiger auf ein vom Aufrufer bereitgestelltes Byte-Array mit mindestens 512 Bytes."
+          },
+          "returns": "true, wenn alle 512 Bytes innerhalb von 3000 ms empfangen wurden; sonst false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as608-strict-3v3-power",
+          "severity": "critical",
+          "category": "power",
+          "text": "Der AS608 arbeitet strikt mit 3,3 V (bis zu ~120 mA Spitze). Ein Anschluss von VCC oder UART an 5 V zerstört den Sensor sofort – ausschließlich den 3,3-V-Erweiterungsport verwenden."
+        },
+        {
+          "id": "as608-rx-tx-crossover",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "UART-Leitungen müssen gekreuzt werden: MCU-rxPin an Sensor-TX und MCU-txPin an Sensor-RX. Schlägt initAS608() fehl, Kreuzung prüfen und ggf. 9600 Baud statt 57600 testen."
+        },
+        {
+          "id": "as608-blocking-enroll",
+          "severity": "warning",
+          "category": "timing",
+          "text": "enrollAS608Fingerprint() blockiert bis zu 45 Sekunden (3 Schritte × 15 s Timeout) und scanAS608Fingerprint() wartet blockierend auf UART-ACKs. Nicht gleichzeitig mit zeitkritischen Loop-Tasks kombinieren."
+        },
+        {
+          "id": "as608-template-buffer-sram",
+          "severity": "warning",
+          "category": "memory",
+          "text": "getAS608Template() benötigt einen 512-Byte-Puffer (25 % der 2 KB SRAM des ATmega328P), und Rohbilder (~36 KB) passen grundsätzlich nicht in den AVR-RAM."
+        },
+        {
+          "id": "as608-softwareserial-pcint",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Auf dem ATmega328P nutzt SoftwareSerial Pin-Change-Interrupts und es kann immer nur eine SoftwareSerial-Instanz gleichzeitig empfangen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Optik i Gjurmëve të Gishtave AS608",
+      "summary": "Drejtues UART Flat-C me paketa për skanim, regjistrim, fshirje dhe ruajtje të shablloneve 512-bajtëshe plus kontroll të unazës LED R503.",
+      "cardinalityNote": "Përdor një bllok të vetëm statik SoftwareSerial (ATmega328P) ose Serial1 (ESP32-S3); mbështet një sensor aktiv AS608 për program.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi, por skanimi dhe regjistrimi bllokojnë në afate UART (deri në 45 s gjatë regjistrimit).",
+      "apiDocs": {
+        "initAS608": {
+          "desc": "Nis SoftwareSerial (AVR) ose Serial1 (ESP32-S3) në pinet UART të kryqëzuara, pret 250 ms për ndezjen e modulit dhe verifikon fjalëkalimin parazgjedhur.",
+          "params": {
+            "rxPin": "Pini marrës i MCU i lidhur me TX të sensorit (p.sh. D6 në portën 3.3V).",
+            "txPin": "Pini dërgues i MCU i lidhur me RX të sensorit (p.sh. D7 në portën 3.3V).",
+            "baudRate": "Shpejtësia UART në bit/s (parazgjedhur 57600UL; provoni 9600UL në module të vjetra)."
+          },
+          "returns": "true nëse sensori përgjigjet ndaj verifikimit të fjalëkalimit; përndryshe false."
+        },
+        "isAS608Connected": {
+          "desc": "Pastron bajtet e palexuara UART dhe dërgon komandën VerifyPassword (0x13) me fjalëkalimin parazgjedhur (0x00000000).",
+          "returns": "true nëse moduli përgjigjet me ACK 0x00 brenda 1000 ms; përndryshe false."
+        },
+        "scanAS608Fingerprint": {
+          "desc": "Kap imazhin e gishtit, e kthen në buferin e veçorive 1 dhe kërkon në vendet 0..199 në memorien flash të sensorit.",
+          "returns": "ID-ja e gjetur (>= 0), ose kod negativ gabimi (AS608_NO_FINGER, AS608_IMAGE_FAIL, AS608_MATCH_FAIL, AS608_COMM_ERROR)."
+        },
+        "enrollAS608Fingerprint": {
+          "desc": "Regjistrim bllokues me dy skanime: pret deri në 15 s për çdo hap (vendosja e parë, heqja e gishtit, vendosja e dytë), bashkon dy skanimet dhe ruan shabllonin.",
+          "params": {
+            "targetId": "Indeksi i vendit në flash (0..199, zakonisht 1..127) ku do të ruhet shablloni i ri."
+          },
+          "returns": "AS608_OK (0) me sukses, ose kod negativ AS608_* në rast skadimi kohe, gabimi imazhi, mospërputhjeje ose dështimi ruajtjeje."
+        },
+        "deleteAS608Fingerprint": {
+          "desc": "Fshin një shabllon të vetëm të gjurmës së gishtit nga memoria flash e brendshme.",
+          "params": {
+            "id": "ID-ja e vendit që do të fshihet."
+          },
+          "returns": "AS608_OK (0) nëse u fshi me sukses, ose AS608_COMM_ERROR në rast gabimi."
+        },
+        "clearAS608Fingerprints": {
+          "desc": "Fshin të gjithë bazën e brendshme të gjurmëve të gishtave në sensor (rivendosje e plotë e të gjitha vendeve).",
+          "returns": "true nëse të gjitha shabllonet u fshinë; false në rast gabimi komunikimi."
+        },
+        "getAS608FingerprintCount": {
+          "desc": "Pyet memorien flash të sensorit për numrin total të gjurmëve të gishtave të ruajtura aktualisht.",
+          "returns": "Numri i shablloneve të ruajtura (>= 0), ose -1 në rast gabimi komunikimi."
+        },
+        "isAS608SlotOccupied": {
+          "desc": "Përpiqet të ngarkojë një vend në buferin 1 për të kontrolluar nëse ajo ID është e zënë.",
+          "params": {
+            "id": "ID-ja e vendit për t'u kontrolluar."
+          },
+          "returns": "true nëse vendi përmban një shabllon të vlefshëm; false nëse është bosh ose i paarritshëm."
+        },
+        "setAS608Led": {
+          "desc": "Dërgon komandën e unazës LED Aura (0x35) për module të pajtueshme R503; modulet standarde AS608 pa unazë LED e injorojnë.",
+          "params": {
+            "mode": "Konstantja e animacionit (AS608_LED_BREATHING..AS608_LED_GRADUAL_OFF).",
+            "color": "Konstantja e ngjyrës (AS608_LED_RED, AS608_LED_BLUE ose AS608_LED_PURPLE).",
+            "speed": "Shpejtësia e animacionit (0..255; vlerat më të ulëta janë zakonisht më të shpejta në R503).",
+            "cycles": "Numri i përsëritjeve (0 = vazhdimisht)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getAS608Template": {
+          "desc": "Ngarkon një shabllon të ruajtur dhe shkarkon modelin e papërpunuar 512-bajtësh përmes UART në buferin e dhënë.",
+          "params": {
+            "id": "ID-ja e vendit që do të shkarkohet.",
+            "buffer": "Tregues drejt një vargu bajtesh të alokuar nga thirrësi me të paktën 512 bajte."
+          },
+          "returns": "true nëse u morën të gjitha 512 bajtet brenda 3000 ms; përndryshe false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "as608-strict-3v3-power",
+          "severity": "critical",
+          "category": "power",
+          "text": "AS608 punon rreptësisht në 3.3V (deri në ~120 mA kulmore). Lidhja e VCC ose linjave UART me 5V e djeg sensorin menjëherë—përdorni vetëm portën 3.3V."
+        },
+        {
+          "id": "as608-rx-tx-crossover",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Linjat UART duhen kryqëzuar: rxPin i MCU lidhet me TX të sensorit dhe txPin i MCU me RX të sensorit. Nëse initAS608() dështon, kontrolloni kryqëzimin dhe provoni 9600 baud në vend të 57600."
+        },
+        {
+          "id": "as608-blocking-enroll",
+          "severity": "warning",
+          "category": "timing",
+          "text": "enrollAS608Fingerprint() bllokon deri në 45 sekonda (3 hapa × 15 s afat) dhe scanAS608Fingerprint() pret përgjigjet UART. Mos e kombinoni regjistrimin aktiv me detyra të ndjeshme ndaj vonesave."
+        },
+        {
+          "id": "as608-template-buffer-sram",
+          "severity": "warning",
+          "category": "memory",
+          "text": "getAS608Template() kërkon një bufer 512-bajtësh (25% e 2 KB SRAM në ATmega328P), ndërsa imazhet e papërpunuara (~36 KB) nuk nxënë fare në RAM-in AVR."
+        },
+        {
+          "id": "as608-softwareserial-pcint",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Në ATmega328P, SoftwareSerial përdor Pin Change Interrupts dhe vetëm një instancë SoftwareSerial mund të dëgjojë në të njëjtën kohë."
+        }
+      ]
+    }
+  }
+}

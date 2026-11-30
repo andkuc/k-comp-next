@@ -1,0 +1,248 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "tof400c",
+  "componentIds": ["tof400c"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 6
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "tof400c",
+    "pdfPath": "dist/docs/tof400c/tof400c.{locale}.pdf"
+  },
+  "functions": {
+    "initTOF400C": {
+      "phase": "init",
+      "call": "initTOF400C(TOF400C_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 220
+    },
+    "setTOF400CMode": {
+      "phase": "config",
+      "call": "setTOF400CMode(TOF400C_MODE_LONG)",
+      "blocking": true,
+      "maxBlockingMs": 5
+    },
+    "getTOF400CData": {
+      "phase": "read",
+      "call": "getTOF400CData()",
+      "blocking": true,
+      "maxBlockingMs": 3
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_tof400c.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initTOF400C(TOF400C_I2C_ADDR)) {",
+        "  Serial.println(\"TOF400C not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "TOF400CData laser = getTOF400CData();",
+        "if (laser.isValid) {",
+        "  Serial.print(\"Distance: \"); Serial.print(laser.distanceMM); Serial.println(\" mm\");",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "TOF400C (VL53L1X) Laser Time-of-Flight Distance Sensor",
+      "summary": "Zero-heap I2C driver for the VL53L1X 940 nm laser ranging sensor up to 400 cm with Dynamic SPAD Selection (DSS) and Short/Medium/Long range profiles.",
+      "cardinalityNote": "Stores the active I2C address and latest measurement struct in module-private static globals; supports one active TOF400C at 0x29 per sketch.",
+      "loopHint": "Continuous background ranging runs every 50 ms; poll getTOF400CData() in loop() and act whenever isValid is true (no delay() needed).",
+      "apiDocs": {
+        "initTOF400C": {
+          "desc": "Starts the I2C bus, verifies VL53L1X model ID 0xEACC, resets and boots the sensor firmware, loads factory range offset and DSS tuning, and starts continuous Long-mode ranging.",
+          "params": {
+            "address": "7-bit I2C address (default TOF400C_I2C_ADDR = 0x29)."
+          },
+          "returns": "true if model ID 0xEACC matched and firmware booted within 100 ms; false otherwise."
+        },
+        "setTOF400CMode": {
+          "desc": "Stops ranging, applies VCSEL timing and phase settings for Short (~1.3 m), Medium (~3.0 m), or Long (~4.0 m) range mode with a 50 ms inter-measurement period, and restarts ranging.",
+          "params": {
+            "mode": "Range profile enum: TOF400C_MODE_SHORT, TOF400C_MODE_MEDIUM, or TOF400C_MODE_LONG."
+          },
+          "returns": "None."
+        },
+        "getTOF400CData": {
+          "desc": "Checks whether a new range sample is ready, reads the 17-byte result block, clears the hardware interrupt, updates Dynamic SPAD Selection (DSS), and validates range status.",
+          "returns": "TOF400CData struct with isValid=true and distanceMM (mm) when a fresh valid pulse returned; otherwise isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "tof400c-optical-crosstalk-cap",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Remove any protective film or misaligned black cap over the VL53L1X optics. If the laser clips the plastic edge, optical crosstalk locks readings to 0–20 cm."
+        },
+        {
+          "id": "tof400c-sunlight-blindness",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Bright outdoor sunlight floods the 940 nm SPAD receiver with infrared noise, causing invalid or 0 mm readings. Switch to setTOF400CMode(TOF400C_MODE_SHORT) outdoors."
+        },
+        {
+          "id": "tof400c-minimum-40mm-blindspot",
+          "severity": "tip",
+          "category": "physics",
+          "text": "The VL53L1X requires at least ~40 mm of physical clearance to the target for reliable measurements."
+        },
+        {
+          "id": "tof400c-fixed-address-singleton",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "All TOF400C modules power up at fixed I2C address 0x29 and this driver maintains singleton state, so only one TOF400C can share the I2C bus without external XSHUT address reassignment."
+        }
+      ]
+    },
+    "de": {
+      "title": "TOF400C (VL53L1X) Laser-Time-of-Flight-Abstandssensor",
+      "summary": "Heap-freier I2C-Treiber für den 940-nm-Lasersensor VL53L1X bis 400 cm mit dynamischer SPAD-Auswahl (DSS) sowie Short-, Medium- und Long-Reichweitenprofilen.",
+      "cardinalityNote": "Speichert aktive I2C-Adresse und den letzten Messwert in modulprivaten statischen Variablen; unterstützt genau einen aktiven TOF400C (0x29) pro Programm.",
+      "loopHint": "Kontinuierliche Messung läuft im Hintergrund alle 50 ms; in loop() einfach getTOF400CData() abfragen und bei isValid == true auswerten (kein delay() nötig).",
+      "apiDocs": {
+        "initTOF400C": {
+          "desc": "Startet den I2C-Bus, prüft die VL53L1X-Modell-ID 0xEACC, führt Soft-Reset und Firmware-Boot aus, lädt Werkskalibrierung und DSS-Parameter und startet den kontinuierlichen Long-Modus.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard TOF400C_I2C_ADDR = 0x29)."
+          },
+          "returns": "true, wenn Modell-ID 0xEACC stimmt und die Firmware innerhalb von 100 ms startet; sonst false."
+        },
+        "setTOF400CMode": {
+          "desc": "Stoppt die Messung, konfiguriert VCSEL-Timing und Phasenparameter für Short (~1,3 m), Medium (~3,0 m) oder Long (~4,0 m) bei 50 ms Messintervall und startet die Messung neu.",
+          "params": {
+            "mode": "Reichweitenprofil-Enum: TOF400C_MODE_SHORT, TOF400C_MODE_MEDIUM oder TOF400C_MODE_LONG."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "getTOF400CData": {
+          "desc": "Prüft auf einen neuen Messwert, liest den 17-Byte-Ergebnisblock, löscht den Interrupt, passt die dynamische SPAD-Auswahl (DSS) an und validiert den Messstatus.",
+          "returns": "TOF400CData-Struct mit isValid=true und distanceMM (mm) bei gültigem neuem Echo; sonst isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "tof400c-optical-crosstalk-cap",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Schutzfolie oder schlecht sitzende schwarze Kappe über der VL53L1X-Optik entfernen. Streift der Laser die Kunststoffkante, begrenzt optisches Übersprechen die Messung auf 0–20 cm."
+        },
+        {
+          "id": "tof400c-sunlight-blindness",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Starkes Sonnenlicht überflutet den 940-nm-SPAD-Empfänger mit Infrarotstrahlung und führt zu ungültigen Messwerten. Im Freien setTOF400CMode(TOF400C_MODE_SHORT) wählen."
+        },
+        {
+          "id": "tof400c-minimum-40mm-blindspot",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Der VL53L1X benötigt mindestens ca. 40 mm Mindestabstand zum Objekt für zuverlässige Messungen."
+        },
+        {
+          "id": "tof400c-fixed-address-singleton",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Alle TOF400C-Module starten an der festen I2C-Adresse 0x29 und dieser Treiber ist ein Singleton; pro I2C-Bus wird nur ein TOF400C direkt unterstützt."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Distancës me Lazer Time-of-Flight TOF400C (VL53L1X)",
+      "summary": "Drejtues I2C pa alokim dinamik për sensorin me lazer 940 nm VL53L1X deri në 400 cm, me Përzgjedhje Dinamike SPAD (DSS) dhe profile Short/Medium/Long.",
+      "cardinalityNote": "Ruan adresën aktive I2C dhe strukturën e matjes së fundit në variabla statike private; mbështet një sensor aktiv TOF400C në 0x29 për program.",
+      "loopHint": "Matja e vazhdueshme punon në sfond çdo 50 ms; kontrolloni getTOF400CData() në loop() dhe veproni kur isValid është true (pa pasur nevojë për delay()).",
+      "apiDocs": {
+        "initTOF400C": {
+          "desc": "Nis linjën I2C, verifikon ID-në e modelit VL53L1X 0xEACC, rivendos dhe nis firmware-in e sensorit, ngarkon kompensimin nga fabrika dhe DSS, dhe nis matjen në modalitetin Long.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur TOF400C_I2C_ADDR = 0x29)."
+          },
+          "returns": "true nëse ID 0xEACC përputhet dhe firmware-i niset brenda 100 ms; përndryshe false."
+        },
+        "setTOF400CMode": {
+          "desc": "Ndal matjen, zbaton parametrat e kohëzgjatjes VCSEL për modalitetin Short (~1.3 m), Medium (~3.0 m) ose Long (~4.0 m) me periodë 50 ms dhe rinis matjen.",
+          "params": {
+            "mode": "Profili i rrezes: TOF400C_MODE_SHORT, TOF400C_MODE_MEDIUM ose TOF400C_MODE_LONG."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getTOF400CData": {
+          "desc": "Kontrollon nëse një matje e re është gati, lexon bllokun 17-bajtësh të rezultatit, pastron ndërprerjen harduerike, përditëson DSS dhe verifikon statusin.",
+          "returns": "Strukturë TOF400CData me isValid=true dhe distanceMM (mm) kur kthehet një puls i vlefshëm; përndryshe isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "tof400c-optical-crosstalk-cap",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Hiqni çdo film mbrojtës ose kapak të zi mbi optikën e VL53L1X. Nëse lazeri prek skajin e plastikës, interferenca optike kufizon matjen në 0–20 cm."
+        },
+        {
+          "id": "tof400c-sunlight-blindness",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Drita e fortë e diellit mbingarkon marrësin SPAD 940 nm me rrezatim infra të kuq duke dhënë lexime të pavlefshme. Jashtë përdorni setTOF400CMode(TOF400C_MODE_SHORT)."
+        },
+        {
+          "id": "tof400c-minimum-40mm-blindspot",
+          "severity": "tip",
+          "category": "physics",
+          "text": "VL53L1X kërkon një hapësirë minimale fizike prej rreth 40 mm nga objektivi për matje të besueshme."
+        },
+        {
+          "id": "tof400c-fixed-address-singleton",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Të gjitha modulet TOF400C nisin në adresën fikse I2C 0x29 dhe ky drejtues është singleton; vetëm një TOF400C mbështetet drejtpërdrejt në linjën I2C."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "max30102",
+  "componentIds": ["max30102"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_i2c_address_and_static_state"
+  },
+  "sramBytes": {
+    "default": 58
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateMAX30102()",
+    "maxPeriodMs": 50,
+    "minCallHz": 20,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "max30102",
+    "pdfPath": "dist/docs/max30102/max30102.{locale}.pdf"
+  },
+  "functions": {
+    "initMAX30102": {
+      "phase": "init",
+      "call": "initMAX30102(MAX30102_I2C_ADDR)",
+      "blocking": true,
+      "maxBlockingMs": 110
+    },
+    "updateMAX30102": {
+      "phase": "update",
+      "call": "updateMAX30102()",
+      "blocking": false
+    },
+    "getMAX30102HeartRate": {
+      "phase": "read",
+      "call": "getMAX30102HeartRate()",
+      "blocking": false
+    },
+    "getMAX30102SpO2": {
+      "phase": "read",
+      "call": "getMAX30102SpO2()",
+      "blocking": false
+    },
+    "resetMAX30102": {
+      "phase": "act",
+      "call": "resetMAX30102()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_max30102.h>"],
+      "defines": [],
+      "globals": ["unsigned long max30102LastPrint = 0;"],
+      "setup": [
+        "if (!initMAX30102()) {",
+        "  Serial.println(\"MAX30102 not found on I2C bus (0x57)\");",
+        "}"
+      ],
+      "loop": [
+        "updateMAX30102();",
+        "if (millis() - max30102LastPrint >= 1000UL) {",
+        "  max30102LastPrint = millis();",
+        "  uint16_t bpm = getMAX30102HeartRate();",
+        "  uint8_t spo2 = getMAX30102SpO2();",
+        "  if (bpm > 0) {",
+        "    Serial.print(\"BPM: \"); Serial.print(bpm);",
+        "    Serial.print(\" | SpO2: \"); Serial.print(spo2); Serial.println(\"%\");",
+        "  }",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "MAX30102 Optical Heart Rate & SpO2 Sensor",
+      "summary": "Zero-heap I2C pulse oximeter driver that drains the 100 Hz 18-bit Red/IR FIFO, removes DC offsets, and computes smoothed heart rate (BPM) and blood oxygen saturation (SpO2 %).",
+      "cardinalityNote": "The MAX30102 has a fixed hardware I2C address (0x57) and module-private static filter state; supports one active sensor per I2C bus.",
+      "loopHint": "Call updateMAX30102() frequently in loop() (<= 50 ms / >= 20 Hz) without blocking delay(); the 32-sample FIFO overflows after 320 ms at 100 Hz.",
+      "apiDocs": {
+        "initMAX30102": {
+          "desc": "Starts I2C, verifies Part ID 0x15, soft-resets the sensor (100 ms settle), and configures 100 Hz SpO2 mode with 411 µs pulse width and moderate Red/IR LED currents.",
+          "params": {
+            "address": "7-bit I2C address (default MAX30102_I2C_ADDR = 0x57)."
+          },
+          "returns": "true if Part ID 0x15 matched and configuration succeeded; false otherwise."
+        },
+        "updateMAX30102": {
+          "desc": "Drains all pending 18-bit Red/IR samples from the 32-sample FIFO, checks finger presence (IR >= 50000), tracks DC/AC components, and updates smoothed BPM and SpO2.",
+          "returns": "None."
+        },
+        "getMAX30102HeartRate": {
+          "desc": "Returns the exponentially smoothed heart rate rounded to the nearest integer.",
+          "returns": "Heart rate in beats per minute (BPM, valid 30..200 BPM), or 0 when no finger is detected or before the first beat settles."
+        },
+        "getMAX30102SpO2": {
+          "desc": "Returns the 5-beat moving-average blood oxygen saturation derived from the Red/IR RMS-to-DC ratio R.",
+          "returns": "Estimated SpO2 percentage (70..100% once settled, 0 when no finger is detected)."
+        },
+        "resetMAX30102": {
+          "desc": "Issues a chip soft reset (REG_MODE_CONFIG = 0x40) and clears all internal filter and beat buffers. Call initMAX30102() again afterwards to re-enable LEDs and sampling.",
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "max30102-blocking-fifo-overflow",
+          "severity": "critical",
+          "category": "timing",
+          "text": "The MAX30102 samples at 100 Hz into a 32-sample hardware FIFO (320 ms capacity). Blocking delay() calls starve updateMAX30102(), causing FIFO rollover and frozen or inaccurate BPM/SpO2 readings."
+        },
+        {
+          "id": "max30102-movement-and-pressure",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Motion artifacts and excessive fingertip pressure ruin the tiny optical AC wave (pressing hard cuts off capillary blood flow). Rest your finger gently and hold still."
+        },
+        {
+          "id": "max30102-reset-needs-reinit",
+          "severity": "warning",
+          "category": "api",
+          "text": "resetMAX30102() triggers a hardware soft reset that turns the Red/IR LEDs and SpO2 mode back off. Always call initMAX30102() again after resetMAX30102() to resume measurements."
+        },
+        {
+          "id": "max30102-spo2-five-beat-warmup",
+          "severity": "tip",
+          "category": "api",
+          "text": "SpO2 averages a 5-slot circular buffer initialized to zero, so the reading ramps up over the first 5 heartbeats after placing your finger (and resets to 0 if raw IR drops below 50000)."
+        }
+      ]
+    },
+    "de": {
+      "title": "MAX30102 Optischer Herzfrequenz- & SpO2-Sensor",
+      "summary": "Heap-freier I2C-Pulsoximeter-Treiber, der den 100-Hz-18-Bit-Rot/IR-FIFO leert, DC-Offsets entfernt und geglättete Herzfrequenz (BPM) sowie Blutsauerstoffsättigung (SpO2 %) berechnet.",
+      "cardinalityNote": "Der MAX30102 besitzt eine feste Hardware-I2C-Adresse (0x57) sowie modulprivate statische Filtervariablen; unterstützt einen aktiven Sensor pro I2C-Bus.",
+      "loopHint": "updateMAX30102() häufig in loop() aufrufen (<= 50 ms / >= 20 Hz) ohne blockierendes delay(); der 32-Sample-FIFO läuft bei 100 Hz nach 320 ms über.",
+      "apiDocs": {
+        "initMAX30102": {
+          "desc": "Startet I2C, prüft Part-ID 0x15, führt einen Soft-Reset durch (100 ms Wartezeit) und konfiguriert den 100-Hz-SpO2-Modus mit 411 µs Pulsbreite und moderatem Rot/IR-LED-Strom.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (Standard MAX30102_I2C_ADDR = 0x57)."
+          },
+          "returns": "true, wenn Part-ID 0x15 erkannt und der Sensor konfiguriert wurde; sonst false."
+        },
+        "updateMAX30102": {
+          "desc": "Leert alle anstehenden 18-Bit-Rot/IR-Messwerte aus dem 32-Sample-FIFO, prüft die Fingererkennung (IR >= 50000), trennt DC/AC-Anteil und aktualisiert BPM und SpO2.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getMAX30102HeartRate": {
+          "desc": "Gibt die exponentiell geglättete Herzfrequenz auf die nächste Ganzzahl gerundet zurück.",
+          "returns": "Herzfrequenz in Schlägen pro Minute (BPM, gültig 30..200 BPM) oder 0 ohne erkannten Finger."
+        },
+        "getMAX30102SpO2": {
+          "desc": "Gibt die über 5 Schläge gemittelte Blutsauerstoffsättigung aus dem Rot/IR-RMS-zu-DC-Verhältnis R zurück.",
+          "returns": "Geschätzte SpO2-Sättigung in Prozent (70..100 % nach Einschwingen, 0 ohne Finger)."
+        },
+        "resetMAX30102": {
+          "desc": "Löst einen Chip-Soft-Reset aus (REG_MODE_CONFIG = 0x40) und löscht alle internen Filter- und Schlagpuffer. Danach erneut initMAX30102() aufrufen, um LEDs und Messung wieder zu aktivieren.",
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "max30102-blocking-fifo-overflow",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Der MAX30102 tastet mit 100 Hz in einen 32-Sample-Hardware-FIFO (320 ms Kapazität) ab. Blockierende delay()-Aufrufe lassen updateMAX30102() verhungern, was zu FIFO-Überlauf und falschen BPM-/SpO2-Werten führt."
+        },
+        {
+          "id": "max30102-movement-and-pressure",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Bewegung und zu starker Fingerdruck zerstören das winzige optische AC-Signal (starkes Drücken schnürt die Durchblutung ab). Finger ruhig und sanft auflegen."
+        },
+        {
+          "id": "max30102-reset-needs-reinit",
+          "severity": "warning",
+          "category": "api",
+          "text": "resetMAX30102() führt einen Hardware-Soft-Reset aus, der Rot/IR-LEDs und SpO2-Modus wieder abschaltet. Danach immer erneut initMAX30102() aufrufen."
+        },
+        {
+          "id": "max30102-spo2-five-beat-warmup",
+          "severity": "tip",
+          "category": "api",
+          "text": "SpO2 mittelt einen mit 0 initialisierten 5-Schlag-Ringpuffer; der Wert steigt daher über die ersten 5 Herzschläge nach dem Auflegen an (und fällt auf 0 zurück, wenn IR unter 50000 sinkt)."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori Optik i Rrahjeve të Zemrës dhe SpO2 MAX30102",
+      "summary": "Drejtues I2C pa alokim dinamik për oksimetrin e pulsit që zbraz FIFO-n 100 Hz 18-bitësh Kuq/IR, heq komponentin DC dhe llogarit rrahjet (BPM) dhe oksigjenin në gjak (SpO2 %).",
+      "cardinalityNote": "MAX30102 ka adresë fikse harduerike I2C (0x57) dhe gjendje statike private të filtrit; mbështet një sensor aktiv për linjë I2C.",
+      "loopHint": "Thirrni updateMAX30102() shpesh në loop() (<= 50 ms / >= 20 Hz) pa delay() bllokues; FIFO-ja me 32 mostra mbushet pas 320 ms në 100 Hz.",
+      "apiDocs": {
+        "initMAX30102": {
+          "desc": "Nis I2C, verifikon Part ID 0x15, kryen rivendosje të butë (100 ms pritje) dhe konfiguron modalitetin SpO2 100 Hz me gjerësi pulsi 411 µs dhe rrymë mesatare LED Kuq/IR.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (parazgjedhur MAX30102_I2C_ADDR = 0x57)."
+          },
+          "returns": "true nëse u gjet Part ID 0x15 dhe konfigurimi pati sukses; përndryshe false."
+        },
+        "updateMAX30102": {
+          "desc": "Zbraz të gjitha mostrat 18-bitëshe Kuq/IR nga FIFO-ja 32-mostëshe, kontrollon praninë e gishtit (IR >= 50000), ndan DC/AC dhe përditëson BPM dhe SpO2.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getMAX30102HeartRate": {
+          "desc": "Kthen shpeshtësinë e zbutur eksponencialisht të rrahjeve të zemrës, të rrumbullakosur në numrin më të afërt të plotë.",
+          "returns": "Rrahjet për minutë (BPM, intervali i vlefshëm 30..200 BPM), ose 0 kur nuk zbulohet gisht."
+        },
+        "getMAX30102SpO2": {
+          "desc": "Kthen mesataren lëvizëse me 5 rrahje të ngopjes së oksigjenit në gjak nga raporti RMS/DC Kuq/IR (R).",
+          "returns": "Përqindja e vlerësuar e SpO2 (70..100% pas stabilizimit, 0 kur nuk ka gisht)."
+        },
+        "resetMAX30102": {
+          "desc": "Dërgon rivendosje të butë të çipit (REG_MODE_CONFIG = 0x40) dhe pastron buferët e brendshëm. Thirrni sërish initMAX30102() më pas për të rindezur LED-et dhe matjen.",
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "max30102-blocking-fifo-overflow",
+          "severity": "critical",
+          "category": "timing",
+          "text": "MAX30102 merr mostra në 100 Hz në një FIFO harduerike me 32 mostra (kapacitet 320 ms). Thirrjet bllokuese delay() pengojnë updateMAX30102(), duke shkaktuar mbushje FIFO dhe vlera të ngrira ose të gabuara BPM/SpO2."
+        },
+        {
+          "id": "max30102-movement-and-pressure",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Lëvizja dhe shtypja e fortë e gishtit prishin valën e imët optike AC (shtypja e fortë ndërpret qarkullimin kapilar). Mbështetni gishtin butë dhe mbajeni pa lëvizur."
+        },
+        {
+          "id": "max30102-reset-needs-reinit",
+          "severity": "warning",
+          "category": "api",
+          "text": "resetMAX30102() shkakton rivendosje harduerike që fik LED-et Kuq/IR dhe modalitetin SpO2. Thirrni gjithmonë initMAX30102() përsëri pas resetMAX30102() për të rifilluar matjet."
+        },
+        {
+          "id": "max30102-spo2-five-beat-warmup",
+          "severity": "tip",
+          "category": "api",
+          "text": "SpO2 mesatarizon një bufer rrethor 5-vendësh të inicializuar me 0, ndaj vlera rritet gjatë 5 rrahjeve të para pasi vendosni gishtin (dhe kthehet në 0 kur IR bie nën 50000)."
+        }
+      ]
+    }
+  }
+}

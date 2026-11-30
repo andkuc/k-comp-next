@@ -1,0 +1,295 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ir_transmitter",
+  "componentIds": ["ir-tx"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_pin_state"
+  },
+  "sramBytes": {
+    "default": 1
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "any_digital_pin_bitbanged_carrier"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": true,
+    "maxBlockingMs": 185,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ir_transmitter",
+    "pdfPath": "dist/docs/ir_transmitter/ir_transmitter.{locale}.pdf"
+  },
+  "functions": {
+    "initIRTransmitter": {
+      "phase": "init",
+      "call": "initIRTransmitter(IR_TX_PIN)",
+      "blocking": false
+    },
+    "sendIR21Button": {
+      "phase": "act",
+      "call": "sendIR21Button(IR_BTN_POWER)",
+      "blocking": true,
+      "maxBlockingMs": 70
+    },
+    "sendIRSonyTV": {
+      "phase": "act",
+      "call": "sendIRSonyTV(SONY_BTN_POWER)",
+      "blocking": true,
+      "maxBlockingMs": 185
+    },
+    "sendIRSamsungTV": {
+      "phase": "act",
+      "call": "sendIRSamsungTV(SAMSUNG_BTN_POWER)",
+      "blocking": true,
+      "maxBlockingMs": 65
+    },
+    "sendIRAcerBeamer": {
+      "phase": "act",
+      "call": "sendIRAcerBeamer(ACER_BTN_POWER)",
+      "blocking": true,
+      "maxBlockingMs": 70
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ir_transmitter.h>"],
+      "defines": ["#define IR_TX_PIN 2"],
+      "globals": [],
+      "setup": [
+        "initIRTransmitter(IR_TX_PIN);"
+      ],
+      "loop": [
+        "sendIRSamsungTV(SAMSUNG_BTN_POWER);",
+        "delay(2000);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Infrared Transmitter (NEC, Sony SIRC, Samsung, Acer)",
+      "summary": "Timer-free bit-banged 38/40 kHz infrared LED transmitter supporting 21-button NEC, Sony 12-bit SIRC, Samsung TV, and Acer projector codes.",
+      "cardinalityNote": "Stores a single static output pin variable; supports one active IR LED transmitter pin at a time.",
+      "loopHint": "No periodic update is required; call a sendIR*() function whenever you want to transmit an IR command (blocks 63–185 ms during frame transmission).",
+      "apiDocs": {
+        "initIRTransmitter": {
+          "desc": "Configures the selected digital pin as an output and drives it LOW so the IR LED starts off.",
+          "params": {
+            "pin": "Any valid digital output GPIO pin connected to the IR LED module (no PWM or timer pin required)."
+          },
+          "returns": "None."
+        },
+        "sendIR21Button": {
+          "desc": "Transmits a 32-bit NEC frame (9 ms / 4.5 ms start header, MSB-first) modulated at ~38 kHz for generic 21-button receivers.",
+          "params": {
+            "hexCode": "32-bit NEC command code (e.g. IR_BTN_POWER, IR_BTN_VOL_UP)."
+          },
+          "returns": "None."
+        },
+        "sendIRSonyTV": {
+          "desc": "Transmits a 12-bit Sony SIRC frame (LSB-first) modulated at ~40 kHz, repeated 3 times with 45 ms spacing as required by Sony TVs.",
+          "params": {
+            "hexCode": "12-bit Sony SIRC command code (e.g. SONY_BTN_POWER, SONY_BTN_MUTE)."
+          },
+          "returns": "None."
+        },
+        "sendIRSamsungTV": {
+          "desc": "Transmits a 32-bit Samsung IR frame (4.5 ms / 4.5 ms start header, MSB-first) modulated at ~38 kHz.",
+          "params": {
+            "hexCode": "32-bit Samsung command code (e.g. SAMSUNG_BTN_POWER, SAMSUNG_BTN_VOL_UP)."
+          },
+          "returns": "None."
+        },
+        "sendIRAcerBeamer": {
+          "desc": "Transmits a 32-bit NEC extended frame modulated at ~38 kHz for Acer projectors (uses the NEC framing engine).",
+          "params": {
+            "hexCode": "32-bit Acer projector code (e.g. ACER_BTN_POWER, ACER_BTN_SOURCE, ACER_BTN_HIDE)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ir-tx-no-timer2-conflict",
+          "severity": "tip",
+          "category": "timing",
+          "text": "The 38/40 kHz carrier is bit-banged with micros() and delayMicroseconds() rather than Timer2, so it works on any digital output pin with zero PWM or buzzer timer conflicts."
+        },
+        {
+          "id": "ir-tx-invisible-camera-test",
+          "severity": "tip",
+          "category": "physics",
+          "text": "940 nm infrared light is invisible to the human eye. Point a smartphone camera (front camera works best) at the IR LED while transmitting to see it flash pale purple."
+        },
+        {
+          "id": "ir-tx-range-and-current",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "A bare IR LED driven directly from a 20 mA MCU pin has short range (~1–2 m) and requires direct line of sight. Always include a series resistor (e.g. 100 Ω) or use a transistor-buffered IR module for living-room range."
+        },
+        {
+          "id": "ir-tx-blocking-duration",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Sending an IR frame blocks the CPU for ~65–70 ms (NEC/Samsung/Acer) or ~180 ms (Sony 3x repeat). Avoid combining transmissions with time-critical polling loops."
+        }
+      ]
+    },
+    "de": {
+      "title": "Infrarotsender (NEC, Sony SIRC, Samsung, Acer)",
+      "summary": "Timer-freier Bit-Banging-IR-Sender (38/40 kHz) für 21-Tasten-NEC, Sony 12-Bit SIRC, Samsung-TVs und Acer-Beamer.",
+      "cardinalityNote": "Speichert eine einzelne statische Pin-Variable; unterstützt jeweils einen aktiven IR-LED-Sendepin.",
+      "loopHint": "Keine periodische Update-Funktion erforderlich; einfach sendIR*() aufrufen, wenn ein IR-Befehl gesendet werden soll (blockiert 63–185 ms während des Sendens).",
+      "apiDocs": {
+        "initIRTransmitter": {
+          "desc": "Konfiguriert den gewählten Digitalpin als Ausgang und schaltet ihn auf LOW, sodass die IR-LED zunächst aus bleibt.",
+          "params": {
+            "pin": "Beliebiger digitaler Ausgangspin für das IR-LED-Modul (kein PWM- oder Timer-Pin nötig)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "sendIR21Button": {
+          "desc": "Sendet einen 32-Bit-NEC-Frame (9 ms / 4,5 ms Startheader, MSB zuerst) moduliert mit ~38 kHz für 21-Tasten-Empfänger.",
+          "params": {
+            "hexCode": "32-Bit-NEC-Befehlscode (z. B. IR_BTN_POWER, IR_BTN_VOL_UP)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "sendIRSonyTV": {
+          "desc": "Sendet einen 12-Bit-Sony-SIRC-Frame (LSB zuerst) mit ~40 kHz und wiederholt ihn 3-mal mit 45 ms Pause (wie von Sony-TVs erwartet).",
+          "params": {
+            "hexCode": "12-Bit-Sony-SIRC-Code (z. B. SONY_BTN_POWER, SONY_BTN_MUTE)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "sendIRSamsungTV": {
+          "desc": "Sendet einen 32-Bit-Samsung-IR-Frame (4,5 ms / 4,5 ms Startheader, MSB zuerst) mit ~38 kHz.",
+          "params": {
+            "hexCode": "32-Bit-Samsung-Befehlscode (z. B. SAMSUNG_BTN_POWER, SAMSUNG_BTN_VOL_UP)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "sendIRAcerBeamer": {
+          "desc": "Sendet einen erweiterten 32-Bit-NEC-Frame mit ~38 kHz für Acer-Beamer (nutzt die NEC-Sendeengine).",
+          "params": {
+            "hexCode": "32-Bit-Acer-Beamer-Code (z. B. ACER_BTN_POWER, ACER_BTN_SOURCE, ACER_BTN_HIDE)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ir-tx-no-timer2-conflict",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Die 38/40-kHz-Trägerfrequenz wird per micros() und delayMicroseconds() statt über Timer2 erzeugt — funktioniert an jedem Digitalpin ohne PWM- oder Buzzer-Konflikte."
+        },
+        {
+          "id": "ir-tx-invisible-camera-test",
+          "severity": "tip",
+          "category": "physics",
+          "text": "940-nm-Infrarotlicht ist für das menschliche Auge unsichtbar. Halte eine Smartphone-Kamera (oft klappt die Frontkamera am besten) vor die IR-LED, um sie violett blinken zu sehen."
+        },
+        {
+          "id": "ir-tx-range-and-current",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Eine einfache IR-LED direkt am 20-mA-MCU-Pin erreicht nur ~1–2 m bei freier Sichtlinie. Immer einen Vorwiderstand (z. B. 100 Ω) oder ein Modul mit Transistorstufe für größere Reichweite nutzen."
+        },
+        {
+          "id": "ir-tx-blocking-duration",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Das Senden blockiert die CPU für ~65–70 ms (NEC/Samsung/Acer) bzw. ~180 ms (Sony 3x-Wiederholung). Währenddessen werden zeitkritische Polling-Schleifen pausiert."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Transmetuesi Infrakuq (NEC, Sony SIRC, Samsung, Acer)",
+      "summary": "Transmetues LED infrakuq 38/40 kHz me bit-banging pa timer për protokollet NEC 21-butonësh, Sony 12-bit SIRC, Samsung TV dhe projektorë Acer.",
+      "cardinalityNote": "Ruan një variabël të vetme statike për pinin dalës; mbështet një pin aktiv LED IR në të njëjtën kohë.",
+      "loopHint": "Nuk kërkohet përditësim periodik; thirrni funksionin sendIR*() kur dëshironi të dërgoni një komandë IR (bllokon 63–185 ms gjatë transmetimit).",
+      "apiDocs": {
+        "initIRTransmitter": {
+          "desc": "Konfiguron pinin e zgjedhur dixhital si dalje dhe e vendos në LOW në mënyrë që LED-i IR të nisë i fikur.",
+          "params": {
+            "pin": "Çdo pin i vlefshëm dixhital dalës GPIO i lidhur me modulin LED IR (nuk kërkohet pin PWM ose timer)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "sendIR21Button": {
+          "desc": "Transmeton një kornizë 32-bitëshe NEC (header 9 ms / 4.5 ms, MSB i pari) të moduluar në ~38 kHz për marrësit me 21 butona.",
+          "params": {
+            "hexCode": "Kodi 32-bitësh NEC (p.sh. IR_BTN_POWER, IR_BTN_VOL_UP)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "sendIRSonyTV": {
+          "desc": "Transmeton një kornizë 12-bitëshe Sony SIRC (LSB i pari) në ~40 kHz, të përsëritur 3 herë me 45 ms pauzë siç kërkojnë televizorët Sony.",
+          "params": {
+            "hexCode": "Kodi 12-bitësh Sony SIRC (p.sh. SONY_BTN_POWER, SONY_BTN_MUTE)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "sendIRSamsungTV": {
+          "desc": "Transmeton një kornizë 32-bitëshe Samsung IR (header 4.5 ms / 4.5 ms, MSB i pari) të moduluar në ~38 kHz.",
+          "params": {
+            "hexCode": "Kodi 32-bitësh Samsung (p.sh. SAMSUNG_BTN_POWER, SAMSUNG_BTN_VOL_UP)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "sendIRAcerBeamer": {
+          "desc": "Transmeton një kornizë të zgjeruar 32-bitëshe NEC në ~38 kHz për projektorët Acer (përdor motorin NEC).",
+          "params": {
+            "hexCode": "Kodi 32-bitësh për projektor Acer (p.sh. ACER_BTN_POWER, ACER_BTN_SOURCE, ACER_BTN_HIDE)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ir-tx-no-timer2-conflict",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Bartësi 38/40 kHz gjenerohet me micros() dhe delayMicroseconds() në vend të Timer2, kështu që funksionon në çdo pin dixhital pa konflikte PWM ose buzzer."
+        },
+        {
+          "id": "ir-tx-invisible-camera-test",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Drita infrakuqe 940 nm është e padukshme për syrin e njeriut. Drejtoni kamerën e telefonit (kamera e përparme shpesh punon më mirë) te LED-i IR për ta parë duke pulsuar vjollcë."
+        },
+        {
+          "id": "ir-tx-range-and-current",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Një LED i thjeshtë IR direkt në një pin 20 mA të MCU ka rreze të shkurtër (~1–2 m) dhe kërkon pamje të drejtpërdrejtë. Përdorni rezistor në seri (p.sh. 100 Ω) ose modul me transistor."
+        },
+        {
+          "id": "ir-tx-blocking-duration",
+          "severity": "warning",
+          "category": "timing",
+          "text": "Dërgimi i një kornize IR bllokon CPU-në për ~65–70 ms (NEC/Samsung/Acer) ose ~180 ms (përsëritja 3x e Sony). Shmangni kombinimin me lakë polling kritikë në kohë."
+        }
+      ]
+    }
+  }
+}
