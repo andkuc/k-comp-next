@@ -678,7 +678,11 @@ def main() -> int:
                 used_engine = render_pdf(doc.standalone_html, pdf_path, engine=args.pdf_engine)
                 pages = count_pdf_pages(pdf_path)
                 rendered_count += 1
-                print(f"[PDF]  {pdf_path.relative_to(Path.cwd())} ({pages} pages via {used_engine})")
+                try:
+                    display_path = pdf_path.relative_to(Path.cwd())
+                except ValueError:
+                    display_path = pdf_path
+                print(f"[PDF]  {display_path} ({pages} pages via {used_engine})")
                 if args.check_pages and not (2 <= pages <= 3):
                     print(f"[FAIL] {pdf_path}: expected 2-3 A4 pages, got {pages}")
                     return 1
