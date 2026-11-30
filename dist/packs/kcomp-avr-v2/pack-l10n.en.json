@@ -1,0 +1,376 @@
+{
+  "schema": "kcomp-driver-pack-l10n/3",
+  "packId": "kcomp-avr-v2",
+  "locale": "en",
+  "physics": {
+    "bmp280": {
+      "electrical": "3.3 V / 5 V (breakout regulator), I2C bus (SDA/SCL), 7-bit address 0x76 (SDO LOW) or 0x77 (SDO HIGH)",
+      "flowDir": "in",
+      "flow": [
+        "Ambient air",
+        "Piezoresistive diaphragm",
+        "20-bit ADC",
+        "I2C bus",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Electrical interface:</strong> 3.3 V / 5 V (breakout regulator), I2C bus (SDA/SCL), 7-bit address 0x76 (SDO LOW) or 0x77 (SDO HIGH)</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Ambient air</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Piezoresistive</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">diaphragm</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">20-bit ADC</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">I2C bus</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Factory calibration coefficients stored in sensor NVM compensate temperature and pressure digitally.</p></div><p>The <strong>BMP280</strong> is a compact digital barometric pressure and temperature sensor built around a microscopic <strong>piezoresistive silicon diaphragm</strong>. As atmospheric pressure changes, the diaphragm flexes slightly, altering the resistance of an integrated Wheatstone bridge. An internal 20-bit analog-to-digital converter digitizes both pressure and die temperature so the signal travels noise-free over the I2C bus to the <strong>MCU</strong>.</p>\n<p>Because air density and silicon strain depend on temperature, every pressure reading requires thermal compensation using factory-trimmed coefficients stored inside the sensor's non-volatile memory.</p>\n<h3>Key Electrical Specifications</h3>\n<table><thead><tr><th>Parameter</th><th>Typical Value</th><th>Notes</th></tr></thead><tbody><tr><td>Operating voltage</td><td>3.3 V (chip) / 5 V (breakout with regulator)</td><td>Check breakout level shifting before wiring to a 5 V bus</td></tr><tr><td>Interface</td><td>I2C (<code>SDA</code>, <code>SCL</code>)</td><td>Standard 100 kHz or Fast 400 kHz</td></tr><tr><td>I2C addresses</td><td><code>0x76</code> (SDO = GND) / <code>0x77</code> (SDO = VCC)</td><td>Verify SDO wiring on your breakout board</td></tr><tr><td>Measurement range</td><td>300–1100 hPa, -40 °C to +85 °C</td><td>Relative pressure accuracy ±0.12 hPa (~±1 m)</td></tr><tr><td>Altitude sensitivity</td><td>~8.5 m per 1 hPa</td><td>Derived via the international barometric formula</td></tr></tbody></table></div>",
+      "flowNote": "Factory calibration coefficients stored in sensor NVM compensate temperature and pressure digitally.",
+      "hardwarePitfalls": [
+        {
+          "id": "bmp280-hw-address-sdo",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The SDO pin selects the I2C address: LOW sets 0x76, HIGH sets 0x77. Leave SDO defined so the address does not float."
+        },
+        {
+          "id": "bmp280-hw-weather-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Barometric altitude shifts by roughly 8.5 m per 1 hPa of atmospheric weather pressure change."
+        },
+        {
+          "id": "bmp280-hw-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "BMP280 reports chip ID 0x58, whereas the visually similar BME280 reports 0x60."
+        }
+      ]
+    },
+    "ds18b20": {
+      "electrical": "3.0 V–5.5 V supply, single open-drain 1-Wire data pin (DQ) with mandatory external 4.7 kΩ pull-up resistor to VCC",
+      "flowDir": "in",
+      "flow": [
+        "Ambient medium",
+        "Stainless probe tip",
+        "Silicon sensor & 12-bit ADC",
+        "1-Wire bus (4.7 kΩ pull-up)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Electrical interface:</strong> 3.0 V–5.5 V supply, single open-drain 1-Wire data pin (DQ) with mandatory external 4.7 kΩ pull-up resistor to VCC</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Ambient medium</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Stainless probe</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">tip</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Silicon sensor &amp;</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">12-bit ADC</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">1-Wire bus (4.7</text><text x=\"558.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">kΩ pull-up)</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Open-drain bidirectional single-wire signaling requires an external 4.7 kΩ pull-up resistor.</p></div><p>The <strong>DS18B20</strong> is a precision digital thermometer sealed inside a stainless-steel probe for measuring liquids, soil, or outdoor air from <strong>-55 °C to +125 °C</strong> (±0.5 °C accuracy across -10 °C to +85 °C). Inside the capsule, a bandgap silicon sensor and an integrated 12-bit ADC convert temperature directly into a signed digital word (0.0625 °C per LSB), eliminating analog cable loss.</p>\n<p>Communication uses the <strong>1-Wire</strong> protocol over a single bidirectional open-drain data wire (<code>DQ</code>). Both the <strong>MCU</strong> and the sensor pull the line LOW to transmit bits, while an <strong>external 4.7 kΩ pull-up resistor</strong> returns the wire to HIGH between pulses.</p>\n<h3>Wiring &amp; Electrical Facts</h3>\n<table><thead><tr><th>Wire Color</th><th>Signal</th><th>Connection</th></tr></thead><tbody><tr><td>Black</td><td><code>GND</code></td><td>Ground (0 V)</td></tr><tr><td>Red</td><td><code>VCC</code></td><td>5 V (or 3.3 V on 3.3 V MCUs)</td></tr><tr><td>Yellow</td><td><code>DQ</code> (Data)</td><td>Any digital GPIO pin (e.g. <code>D12</code>) + <strong>4.7 kΩ resistor to VCC</strong></td></tr></tbody></table>\n<ul><li><strong>Conversion time (12-bit):</strong> ~750 ms per measurement.</li><li><strong>Integrity:</strong> Every 9-byte scratchpad read includes a hardware-generated <strong>CRC-8</strong> checksum byte.</li></ul></div>",
+      "flowNote": "Open-drain bidirectional single-wire signaling requires an external 4.7 kΩ pull-up resistor.",
+      "hardwarePitfalls": [
+        {
+          "id": "ds18b20-hw-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "A 4.7 kΩ pull-up resistor between DQ and VCC is mandatory; without it the open-drain line floats and communication fails."
+        },
+        {
+          "id": "ds18b20-hw-heat-shrink",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Only the stainless-steel sleeve is rated for immersion in hot liquids; submerging the black heat-shrink tubing melts the adhesive."
+        }
+      ]
+    },
+    "onboard_start": {
+      "electrical": "5 V active-HIGH tactile switch with 10 kΩ external pull-down resistor and 220 Ω series protection resistor",
+      "flowDir": "in",
+      "flow": [
+        "5 V supply",
+        "Tactile switch",
+        "220 Ω series & 10 kΩ pull-down",
+        "Digital input",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Electrical interface:</strong> 5 V active-HIGH tactile switch with 10 kΩ external pull-down resistor and 220 Ω series protection resistor</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">5 V supply</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Tactile switch</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">220 Ω series &amp; 10</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">kΩ pull-down</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Digital input</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">External 10 kΩ pull-down keeps the idle input firmly at 0 V (LOW); pressing connects +5 V (HIGH).</p></div><p>A <strong>tactile pushbutton</strong> is a momentary single-pole switch that closes an electrical contact only while held down. Because a disconnected digital input would pick up ambient electromagnetic noise (floating state), this circuit uses an <strong>active-HIGH topology with an external 10 kΩ pull-down resistor</strong> to GND and a <strong>220 Ω series protection resistor</strong> in the signal path to the <strong>MCU</strong>.</p>\n<ul><li><strong>Released (idle):</strong> Switch open — the 10 kΩ pull-down holds the signal at <strong>0 V (<code>LOW</code>)</strong>.</li><li><strong>Pressed:</strong> Switch closed — the signal rises to <strong>5 V (<code>HIGH</code>)</strong>.</li></ul>\n<h3>Mechanical Contact Bounce</h3>\n<p>When metal contacts snap together, they physically bounce open and closed several times within <strong>5–20 ms</strong>. A fast digital input can read a single human press as 5–15 transitions unless filtered in hardware or software.</p>\n<table><thead><tr><th>State</th><th>Electrical Level</th><th>Logical Value</th></tr></thead><tbody><tr><td>Idle (released)</td><td>0 V via 10 kΩ pull-down</td><td><code>LOW</code> (<code>false</code>)</td></tr><tr><td>Pressed</td><td>5 V via 220 Ω series resistor</td><td><code>HIGH</code> (<code>true</code>)</td></tr></tbody></table></div>",
+      "flowNote": "External 10 kΩ pull-down keeps the idle input firmly at 0 V (LOW); pressing connects +5 V (HIGH).",
+      "hardwarePitfalls": [
+        {
+          "id": "button-hw-bounce",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Mechanical switch contacts vibrate for 5–20 ms on each press and release, creating multiple false edges unless debounced."
+        },
+        {
+          "id": "button-hw-pulldown",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "An active-HIGH button requires a pull-down resistor to GND so the input never floats when released."
+        }
+      ]
+    },
+    "sg90-180": {
+      "electrical": "4.8 V–6.0 V power (100–250 mA running, up to 500–700 mA stall), 50 Hz control pulse (544–2400 µs width, 20 ms frame)",
+      "flowDir": "out",
+      "flow": [
+        "MCU",
+        "50 Hz control pulse (544–2400 µs)",
+        "Internal servo controller",
+        "DC motor & gearbox",
+        "Shaft angle (0°–180°)"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Electrical interface:</strong> 4.8 V–6.0 V power (100–250 mA running, up to 500–700 mA stall), 50 Hz control pulse (544–2400 µs width, 20 ms frame)</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"30.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">50 Hz control</text><text x=\"238.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">pulse (544–2400</text><text x=\"238.0\" y=\"56.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">µs)</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Internal servo</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">controller</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">DC motor &amp;</text><text x=\"558.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">gearbox</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Shaft angle</text><text x=\"718.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">(0°–180°)</text></svg><p class=\"kcomp-signal-note\">Closed-loop potentiometer feedback inside the servo holds the shaft at the commanded pulse width.</p></div><p>The <strong>SG90 Micro Servo</strong> is a compact closed-loop rotary actuator combining a small DC motor, a multi-stage reduction gearbox, an internal position potentiometer, and a comparator IC. Rather than varying duty cycle from 0–100% like LED dimming, standard RC servos decode the <strong>exact HIGH pulse width</strong> arriving every <strong>20 ms (50 Hz)</strong>:</p>\n<ul><li><strong>~544 µs pulse:</strong> 0° end position</li><li><strong>1500 µs pulse:</strong> 90° neutral center (or stop on 360° continuous variants)</li><li><strong>~2400 µs pulse:</strong> 180° end position</li></ul>\n<h3>Wiring &amp; Power Budget</h3>\n<table><thead><tr><th>Wire Color</th><th>Signal</th><th>Connection</th></tr></thead><tbody><tr><td>Brown</td><td><code>GND</code></td><td>Common ground (0 V) — always tie external power GND to MCU GND</td></tr><tr><td>Red</td><td><code>VCC</code></td><td>5 V power rail (use external 5 V supply for ≥ 2 servos or heavy load)</td></tr><tr><td>Orange</td><td><code>SIG</code></td><td>Control pulse output from <strong>MCU</strong></td></tr></tbody></table></div>",
+      "flowNote": "Closed-loop potentiometer feedback inside the servo holds the shaft at the commanded pulse width.",
+      "hardwarePitfalls": [
+        {
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "SG90 stall current peaks at 500–700 mA; powering multiple or loaded servos from a USB 5 V rail causes MCU brown-out resets. Use a dedicated 5 V supply with shared GND."
+        },
+        {
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Forcing the horn past its 0°/180° mechanical end-stops strips the nylon gears and causes sustained stall current."
+        }
+      ]
+    }
+  },
+  "drivers": {
+    "bmp280": {
+      "title": "BMP280 Barometric Pressure & Temperature Sensor",
+      "summary": "Zero-heap I2C driver for compensated temperature (°C), barometric pressure (Pa), and barometric altitude estimation (m).",
+      "apiDocs": {
+        "initBMP280": {
+          "desc": "Initializes the I2C bus, verifies chip ID 0x58, loads factory calibration coefficients, and configures normal measurement mode.",
+          "params": {
+            "address": "7-bit I2C address (BMP280_ADDR_DEFAULT = 0x76 or BMP280_ADDR_ALT = 0x77)."
+          },
+          "returns": "true if the BMP280 responded with chip ID 0x58 and accepted configuration; false otherwise."
+        },
+        "getBMP280Temperature": {
+          "desc": "Reads the 20-bit raw temperature register and applies Bosch integer compensation.",
+          "returns": "Compensated temperature in degrees Celsius (°C), or NAN on I2C read failure."
+        },
+        "getBMP280Pressure": {
+          "desc": "Refreshes internal temperature compensation (tFine), reads the 20-bit raw pressure register, and computes 64-bit compensated pressure.",
+          "returns": "Absolute barometric pressure in Pascals (Pa; divide by 100.0f for hPa), or NAN on I2C failure."
+        },
+        "getBMP280Altitude": {
+          "desc": "Estimates elevation above sea level from the current pressure reading using the barometric formula.",
+          "params": {
+            "seaLevelhPa": "Reference sea-level pressure in hectopascals (hPa, standard atmosphere 1013.25f)."
+          },
+          "returns": "Estimated altitude in meters (m), or NAN if pressure or reference value is invalid."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmp280-address-0x76-vs-0x77",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The driver defaults to I2C address 0x76 (BMP280_ADDR_DEFAULT). Breakout boards with SDO pulled HIGH use 0x77 — pass BMP280_ADDR_ALT to initBMP280() if initialization fails."
+        },
+        {
+          "id": "bmp280-weather-altitude-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Barometric altitude shifts by roughly 8.5 m per 1 hPa of weather change. Pass the local QNH sea-level pressure to getBMP280Altitude() for accurate elevation."
+        },
+        {
+          "id": "bmp280-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Calling initBMP280() a second time overwrites the stored I2C address and calibration table. Only one BMP280 instance can be active at a time with this driver."
+        },
+        {
+          "id": "bmp280-bme280-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "initBMP280() strictly checks chip ID 0x58. A BME280 module reports 0x60 and will cause initBMP280() to return false."
+        }
+      ],
+      "cardinalityNote": "Stores active I2C address and factory calibration registers in module-private static globals; supports one active BMP280 instance per sketch.",
+      "loopHint": "No periodic update call is required; read temperature, pressure, or altitude on demand.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Include <code>#include &lt;kcomp_bmp280.h&gt;</code> to access the zero-heap C driver. The driver reads the factory calibration table during initialization, runs Bosch's 32-bit temperature and 64-bit pressure integer compensation formulas, and exposes four flat C functions.</p>\n<h3>Public Constants &amp; Functions</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Behavior</th></tr></thead><tbody><tr><td><code>BMP280_ADDR_DEFAULT</code> / <code>BMP280_ADDR_ALT</code></td><td>Macro</td><td><code>0x76</code> (default) and <code>0x77</code> (alternate I2C address)</td></tr><tr><td><code>bool initBMP280(uint8_t address = BMP280_ADDR_DEFAULT)</code></td><td><code>init</code></td><td>Starts I2C, verifies chip ID <code>0x58</code>, loads calibration data, configures normal mode (~5 ms)</td></tr><tr><td><code>float getBMP280Temperature()</code></td><td><code>read</code></td><td>Returns compensated temperature in <code>°C</code> (or <code>NAN</code> on I2C error)</td></tr><tr><td><code>float getBMP280Pressure()</code></td><td><code>read</code></td><td>Refreshes <code>tFine</code> and returns absolute pressure in <code>Pa</code> (divide by <code>100.0f</code> for <code>hPa</code>)</td></tr><tr><td><code>float getBMP280Altitude(float seaLevelhPa = 1013.25f)</code></td><td><code>read</code></td><td>Computes elevation in meters from current pressure and reference <code>seaLevelhPa</code></td></tr></tbody></table>\n<h3>Minimal Example</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_bmp280.h&gt;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!initBMP280(BMP280_ADDR_DEFAULT)) {\n    Serial.println(&quot;BMP280 not found (try BMP280_ADDR_ALT)&quot;);\n    while (1) { delay(100); }\n  }\n}\n\nvoid loop() {\n  float tempC = getBMP280Temperature();\n  float pressureHpa = getBMP280Pressure() / 100.0f;\n  float altitudeM = getBMP280Altitude(1013.25f);\n\n  Serial.print(&quot;T=&quot;); Serial.print(tempC);\n  Serial.print(&quot; C  P=&quot;); Serial.print(pressureHpa);\n  Serial.print(&quot; hPa  Alt=&quot;); Serial.print(altitudeM); Serial.println(&quot; m&quot;);\n  delay(1000);\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Task 1 — Live Climate Monitor (Basic):</strong> Initialize the BMP280, print temperature (<code>°C</code>) and pressure (<code>hPa</code>) every second over Serial, and verify that <code>isnan()</code> catches a disconnected sensor cable gracefully.</li><li><strong>Task 2 — Relative Staircase Altimeter (Intermediate):</strong> Record the baseline pressure at floor level during <code>setup()</code> (converting <code>Pa</code> to <code>hPa</code>) and pass it as <code>seaLevelhPa</code> to <code>getBMP280Altitude()</code> so the output displays relative height change (<code>0.0 m</code> at start) when lifting the board by 1–2 meters.</li><li><strong>Task 3 — Address &amp; Bus Fault Diagnostics (Troubleshooting):</strong> Test fallback initialization by trying <code>BMP280_ADDR_DEFAULT</code> first and automatically retrying <code>BMP280_ADDR_ALT</code>, printing which address succeeded and explaining why chip ID verification prevents reading garbage data.</li></ol></div>"
+    },
+    "button_start": {
+      "title": "Onboard START Button",
+      "summary": "Non-blocking debounce and gesture state machine (click, double-click, long press/release) plus raw polling for the onboard START button on D3.",
+      "apiDocs": {
+        "initButtonStart": {
+          "desc": "Configures pin D3 as INPUT (external 10 kΩ pull-down, active HIGH) and resets the internal debounce and gesture state machine.",
+          "returns": "None."
+        },
+        "isButtonStartPressed": {
+          "desc": "Reads the immediate raw digital input state of the START button without software debouncing.",
+          "returns": "true while the button is pressed (HIGH); false when released (LOW)."
+        },
+        "updateButtonStart": {
+          "desc": "Samples the input, applies the 25 ms software debounce filter, advances the gesture state machine, and invokes registered callbacks.",
+          "returns": "None."
+        },
+        "attachButtonStartClick": {
+          "desc": "Registers a callback function invoked after a confirmed single click (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke on single click, or NULL."
+          },
+          "returns": "None."
+        },
+        "attachButtonStartDoubleClick": {
+          "desc": "Registers a callback function invoked when two clicks occur within the 200 ms window (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke on double click, or NULL."
+          },
+          "returns": "None."
+        },
+        "attachButtonStartLongPressed": {
+          "desc": "Registers a callback function invoked once the button is held continuously for at least 600 ms (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke when a long press triggers, or NULL."
+          },
+          "returns": "None."
+        },
+        "attachButtonStartLongReleased": {
+          "desc": "Registers a callback function invoked when the button is released after a long press (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke after a long press release, or NULL."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "button-start-dip-s1-4",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "DIP switch S1-4 must be switched ON to connect the onboard START button to D3. If S1-4 is OFF, the button never triggers."
+        },
+        {
+          "id": "button-start-blocking-delay",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Blocking delay() calls longer than 20 ms starve updateButtonStart(), causing missed short taps and broken double-click detection (25 ms debounce, 200 ms click window)."
+        },
+        {
+          "id": "button-start-callback-parens",
+          "severity": "warning",
+          "category": "api",
+          "text": "Pass callback function names without parentheses (attachButtonStartClick(onClick), not onClick()). Adding () calls the function immediately instead of registering it."
+        },
+        {
+          "id": "button-start-raw-bounce",
+          "severity": "tip",
+          "category": "physics",
+          "text": "isButtonStartPressed() reads the raw contact level and observes mechanical contact bounce. Use updateButtonStart() with callbacks for clean edge events."
+        }
+      ],
+      "cardinalityNote": "Bound to the single onboard START tactile switch on K-Comp V2 (D3, DIP S1-4).",
+      "loopHint": "Call updateButtonStart() at least every 20 ms (>= 50 Hz) without blocking delay() calls when using event callbacks.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Include <code>#include &lt;kcomp_button_start.h&gt;</code> (which also includes shared timing constants and <code>ButtonCallback</code> from <code>kcomp_button.h</code>). On the K-Comp V2 board, the START button connects to <strong><code>D3</code></strong> (<code>BUTTON_START_PIN</code>) when <strong>DIP switch S1-4 is ON</strong>.</p>\n<p>The driver supports two operating styles:</p>\n<ol><li><strong>Direct polling (<code>isButtonStartPressed()</code>):</strong> Immediate raw state, useful for hold-to-act controls.</li><li><strong>Non-blocking gesture callbacks (<code>updateButtonStart()</code>):</strong> 25 ms software debounce (<code>BUTTON_DEBOUNCE_MS</code>), 200 ms double-click window (<code>BUTTON_CLICK_MS</code>), and 600 ms long-press threshold (<code>BUTTON_LONG_PRESS_MS</code>). <strong>Call <code>updateButtonStart()</code> at least every 20 ms (≥ 50 Hz) in <code>loop()</code>.</strong></li></ol>\n<h3>Public Symbols &amp; Functions</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Behavior</th></tr></thead><tbody><tr><td><code>BUTTON_START_PIN</code></td><td>Macro</td><td>Fixed pin <code>3</code> (<code>D3</code>, DIP S1-4 ON)</td></tr><tr><td><code>typedef void (*ButtonCallback)(void)</code></td><td>Type</td><td>Callback function pointer signature (from <code>kcomp_button.h</code>)</td></tr><tr><td><code>void initButtonStart()</code></td><td><code>init</code></td><td>Configures <code>D3</code> as <code>INPUT</code> and resets debounce &amp; gesture FSM</td></tr><tr><td><code>bool isButtonStartPressed()</code></td><td><code>read</code></td><td>Returns immediate raw contact state (<code>true</code> while <code>HIGH</code>, no debounce)</td></tr><tr><td><code>void updateButtonStart()</code></td><td><code>update</code></td><td>Advances 25 ms debouncer and gesture FSM; call every ≤ 20 ms</td></tr><tr><td><code>void attachButtonStartClick(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registers single-click handler (pass <code>NULL</code> to detach)</td></tr><tr><td><code>void attachButtonStartDoubleClick(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registers double-click handler (within 200 ms)</td></tr><tr><td><code>void attachButtonStartLongPressed(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registers handler fired after holding ≥ 600 ms</td></tr><tr><td><code>void attachButtonStartLongReleased(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registers handler fired when releasing after a long press</td></tr></tbody></table>\n<h3>Minimal Event-Driven Example</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_button_start.h&gt;\n\nvoid onStartClick()       { Serial.println(&quot;Single click&quot;); }\nvoid onStartDoubleClick() { Serial.println(&quot;Double click&quot;); }\nvoid onStartLongPress()   { Serial.println(&quot;Long press&quot;); }\n\nvoid setup() {\n  Serial.begin(115200);\n  initButtonStart();\n  attachButtonStartClick(onStartClick);\n  attachButtonStartDoubleClick(onStartDoubleClick);\n  attachButtonStartLongPressed(onStartLongPress);\n}\n\nvoid loop() {\n  updateButtonStart(); // Keep loop period &lt;= 20 ms\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Task 1 — Gesture Console (Basic):</strong> Verify DIP S1-4 is ON, attach all four callbacks (<code>Click</code>, <code>DoubleClick</code>, <code>LongPressed</code>, <code>LongReleased</code>), and confirm each gesture prints cleanly on Serial.</li><li><strong>Task 2 — Mode Switcher with Counter (Intermediate):</strong> Build a state counter where a single click increments a mode (<code>0..3</code>), a double click resets to <code>0</code>, and a long press toggles an active/paused flag without using <code>delay()</code>.</li><li><strong>Task 3 — Bounce &amp; Timing Analysis (Troubleshooting):</strong> Add a temporary <code>delay(250)</code> inside <code>loop()</code> and observe why short clicks and double clicks drop; then compare raw edge counting via <code>isButtonStartPressed()</code> against debounced <code>attachButtonStartClick()</code>.</li></ol></div>"
+    },
+    "ds18b20": {
+      "title": "DS18B20 Waterproof 1-Wire Temperature Sensor",
+      "summary": "Zero-dependency bit-banged 1-Wire driver with non-blocking 750 ms conversion polling and CRC-8 verification.",
+      "apiDocs": {
+        "initDS18B20": {
+          "desc": "Configures the 1-Wire data pin, resets internal conversion state, and performs a 1-Wire reset/presence check.",
+          "params": {
+            "pin": "Digital GPIO pin connected to the DS18B20 DQ line (with external 4.7 kΩ pull-up to VCC)."
+          },
+          "returns": "true if a DS18B20 presence pulse was detected; false if the sensor or 4.7 kΩ pull-up is missing."
+        },
+        "requestDS18B20": {
+          "desc": "Sends SKIP_ROM (0xCC) and CONVERT_T (0x44) to start a non-blocking 12-bit temperature conversion (~750 ms).",
+          "returns": "None."
+        },
+        "getDS18B20Data": {
+          "desc": "Checks whether 750 ms have elapsed since requestDS18B20(); if ready, reads the 9-byte scratchpad and validates its CRC-8 checksum.",
+          "returns": "DS18B20Data struct with isValid=true and temperatureC (°C) once ready and CRC-verified; otherwise isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ds18b20-missing-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "An external 4.7 kΩ pull-up resistor between DQ (data) and 5V/VCC is mandatory. Without it, the open-drain 1-Wire bus stays floating and initDS18B20() always fails."
+        },
+        {
+          "id": "ds18b20-singleton-skip-rom",
+          "severity": "warning",
+          "category": "api",
+          "text": "This driver uses SKIP_ROM (0xCC) and a single static pin variable. Connecting more than one DS18B20 on the bus causes data collisions."
+        },
+        {
+          "id": "ds18b20-submerge-sleeve",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Only the stainless-steel probe tip is waterproof for hot liquids. Submerging the black heat-shrink sleeve in boiling water melts the seal and destroys the sensor."
+        },
+        {
+          "id": "ds18b20-isr-jitter",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Each 1-Wire bit slot disables interrupts for up to 70 µs (about 7 ms total during scratchpad read). Expect minor timing jitter if combined with Timer1 software PWM servos."
+        }
+      ],
+      "cardinalityNote": "Uses a single static pin variable and sends SKIP_ROM (0xCC); only one DS18B20 sensor is supported per project.",
+      "loopHint": "Call requestDS18B20() once to start a conversion, then poll getDS18B20Data() in loop(); after 750 ms it returns isValid=true once and requires another requestDS18B20() call.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Include <code>#include &lt;kcomp_ds18b20.h&gt;</code>. The driver implements the 1-Wire reset, microsecond bit-banging slots, and Dallas CRC-8 internally without any external library dependency. Conversions run <strong>non-blocking</strong> via a two-step request/poll workflow.</p>\n<h3>Public Struct &amp; Functions</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Behavior</th></tr></thead><tbody><tr><td><code>struct DS18B20Data</code></td><td>Type</td><td>Fields: <code>bool isValid</code> (true when 750 ms elapsed and CRC-8 passed) and <code>float temperatureC</code> (<code>°C</code>)</td></tr><tr><td><code>bool initDS18B20(uint8_t pin)</code></td><td><code>init</code></td><td>Configures <code>pin</code> and checks for a 1-Wire presence pulse (~1 ms); returns <code>false</code> if missing</td></tr><tr><td><code>void requestDS18B20()</code></td><td><code>act</code></td><td>Sends <code>SKIP_ROM (0xCC)</code> + <code>CONVERT_T (0x44)</code> to start a 750 ms conversion (~2.1 ms bus time)</td></tr><tr><td><code>DS18B20Data getDS18B20Data()</code></td><td><code>read</code></td><td>Returns immediately with <code>isValid = false</code> before 750 ms; once ready, reads 9 bytes + CRC-8 (~6.9 ms)</td></tr></tbody></table>\n<h3>Minimal Non-Blocking Example</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_ds18b20.h&gt;\n\n#define DS18B20_PIN 12\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!initDS18B20(DS18B20_PIN)) {\n    Serial.println(&quot;DS18B20 not found! Check 4.7k pull-up resistor.&quot;);\n    while (1) { delay(100); }\n  }\n  requestDS18B20();\n}\n\nvoid loop() {\n  DS18B20Data reading = getDS18B20Data();\n  if (reading.isValid) {\n    Serial.print(&quot;Temperature: &quot;);\n    Serial.print(reading.temperatureC);\n    Serial.println(&quot; C&quot;);\n    requestDS18B20();\n  }\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Task 1 — Non-Blocking Thermometer (Basic):</strong> Wire the DS18B20 on <code>D12</code> with a 4.7 kΩ pull-up resistor, run the request/poll loop, and prove the main loop stays responsive by blinking an LED every 100 ms using <code>millis()</code> while measuring.</li><li><strong>Task 2 — Min/Max Temperature Logger (Intermediate):</strong> Track the lowest and highest valid temperatures seen since startup and print <code>current / min / max</code> whenever <code>reading.isValid</code> becomes <code>true</code>.</li><li><strong>Task 3 — Fault &amp; Pull-Up Diagnostics (Troubleshooting):</strong> Temporarily unplug the 4.7 kΩ resistor and observe <code>initDS18B20()</code> returning <code>false</code>. Add runtime fault detection that reports a sensor disconnect if <code>requestDS18B20()</code> fails to produce a valid CRC reading within 1500 ms.</li></ol></div>"
+    },
+    "servo_sg90": {
+      "title": "SG90 Micro Servo (180° Positional & 360° Continuous)",
+      "summary": "Zero-dependency multi-channel servo driver (up to 4 channels) using AVR Timer1 compare ISR on ATmega328P or native LEDC PWM on ESP32-S3.",
+      "apiDocs": {
+        "initServo": {
+          "desc": "Attaches servo channel id (0..3) to any digital output pin, configures the 50 Hz pulse engine, and sets the neutral 1500 µs pulse.",
+          "params": {
+            "id": "Channel index from 0 to 3 (SERVO_MAX_COUNT - 1).",
+            "pin": "Any valid digital output GPIO pin (a hardware PWM pin is not required).",
+            "type": "Servo mode constant: SERVO_TYPE_180 (positional) or SERVO_TYPE_360 (continuous rotation)."
+          },
+          "returns": "true if id and pin are valid and the channel was activated; false otherwise."
+        },
+        "setServoAngle": {
+          "desc": "Sets the target position for a SERVO_TYPE_180 channel (maps 0..180° to 544..2400 µs pulses; ignored on 360° channels).",
+          "params": {
+            "id": "Channel index (0..3) initialized as SERVO_TYPE_180.",
+            "angle": "Target angle in degrees (clamped to 0..180)."
+          },
+          "returns": "None."
+        },
+        "setServoSpeed": {
+          "desc": "Sets rotation direction and speed for a SERVO_TYPE_360 continuous servo (ignored on 180° channels).",
+          "params": {
+            "id": "Channel index (0..3) initialized as SERVO_TYPE_360.",
+            "speed": "Signed speed percentage clamped to -100 (full reverse) .. 0 (stop) .. +100 (full forward)."
+          },
+          "returns": "None."
+        },
+        "stopServo": {
+          "desc": "Returns a SERVO_TYPE_360 channel to neutral 1500 µs pulse to halt rotation; SERVO_TYPE_180 channels keep holding their current angle.",
+          "params": {
+            "id": "Channel index (0..3)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "servo-timer1-disables-d9-d10-pwm",
+          "severity": "critical",
+          "category": "timing",
+          "text": "On ATmega328P this driver claims Timer1 exclusively (ISR TIMER1_COMPA), which disables analogWrite() PWM on D9 and D10 and conflicts with other Timer1 libraries (e.g. RF433)."
+        },
+        {
+          "id": "servo-any-digital-pin",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "A hardware PWM pin is NOT required: the AVR Timer1 ISR drives any digital output pin directly via port registers."
+        },
+        {
+          "id": "servo-power-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Stalled or multiple SG90 servos draw 500–700 mA peaks and can brown-out the MCU via USB power. Use a dedicated 5 V supply with common GND when running 2+ servos or under load."
+        },
+        {
+          "id": "servo-type-mismatch",
+          "severity": "warning",
+          "category": "api",
+          "text": "Type safety ignores mismatched calls: setServoAngle() has no effect on SERVO_TYPE_360 channels, and setServoSpeed()/stopServo() have no effect on SERVO_TYPE_180 channels."
+        }
+      ],
+      "cardinalityNote": "Supports up to 4 simultaneous servo channels (IDs 0..3) on arbitrary digital output pins.",
+      "loopHint": "50 Hz servo pulses are generated in the background via Timer1 ISR (ATmega328P) or LEDC hardware (ESP32-S3); no loop update function is required.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Include <code>#include &lt;kcomp_servo_sg90.h&gt;</code>. The zero-dependency driver manages up to <strong>4 independent servo channels (<code>id = 0..3</code>)</strong> simultaneously without <code>Servo.h</code>:</p>\n<ul><li><strong>ATmega328P:</strong> Uses a dedicated <strong>Timer1 compare-match ISR (<code>TIMER1_COMPA</code>)</strong> with direct port-register toggling, so <strong>any digital output pin works</strong> (a hardware PWM pin is NOT required). Because Timer1 is claimed exclusively, <code>analogWrite()</code> PWM on <strong><code>D9</code> and <code>D10</code> is disabled</strong>, and the driver conflicts with other Timer1 ISR drivers (e.g. RF433).</li><li><strong>ESP32-S3:</strong> Routes 14-bit 50 Hz hardware LEDC PWM to any output-capable GPIO.</li></ul>\n<h3>Public Macros &amp; Functions</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Behavior</th></tr></thead><tbody><tr><td><code>SERVO_TYPE_180</code> / <code>SERVO_TYPE_360</code> / <code>SERVO_MAX_COUNT</code></td><td>Macro</td><td>Mode constants (<code>0</code>, <code>1</code>) and max channels (<code>4</code>)</td></tr><tr><td><code>bool initServo(uint8_t id, uint8_t pin, uint8_t type)</code></td><td><code>init</code></td><td>Attaches channel <code>0..3</code> to any digital output <code>pin</code> and initializes 1500 µs neutral pulse</td></tr><tr><td><code>void setServoAngle(uint8_t id, uint8_t angle)</code></td><td><code>act</code></td><td>Moves a <code>SERVO_TYPE_180</code> channel to <code>0..180°</code> (544–2400 µs); ignored on 360° channels</td></tr><tr><td><code>void setServoSpeed(uint8_t id, int8_t speed)</code></td><td><code>act</code></td><td>Sets <code>-100..+100 %</code> speed on <code>SERVO_TYPE_360</code> channels; ignored on 180° channels</td></tr><tr><td><code>void stopServo(uint8_t id)</code></td><td><code>act</code></td><td>Halts a <code>SERVO_TYPE_360</code> servo (1500 µs); <code>SERVO_TYPE_180</code> keeps holding its angle</td></tr></tbody></table>\n<h3>Minimal Positional Example</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_servo_sg90.h&gt;\n\n#define SERVO0_ID  0\n#define SERVO0_PIN 6\n\nvoid setup() {\n  initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);\n  setServoAngle(SERVO0_ID, 90);\n}\n\nvoid loop() {\n  setServoAngle(SERVO0_ID, 0);\n  delay(1000);\n  setServoAngle(SERVO0_ID, 90);\n  delay(1000);\n  setServoAngle(SERVO0_ID, 180);\n  delay(1000);\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Task 1 — Calibrated Sweep (Basic):</strong> Connect an SG90 to <code>D6</code>, sweep smoothly from <code>10°</code> to <code>170°</code> in <code>5°</code> steps using <code>millis()</code> (no blocking <code>delay()</code>), and observe how keeping a 10° safety margin avoids buzzing at the mechanical stops.</li><li><strong>Task 2 — Dual-Channel Synchronization (Intermediate):</strong> Attach two servos (<code>id = 0</code> on <code>D6</code>, <code>id = 1</code> on <code>D7</code>) and mirror their motion (<code>angle</code> vs. <code>180 - angle</code>) while verifying that <code>D9</code>/<code>D10</code> are left unused for <code>analogWrite()</code>.</li><li><strong>Task 3 — Timer1 Resource &amp; Type-Safety Audit (Troubleshooting):</strong> Deliberately test what happens when calling <code>setServoSpeed()</code> on a <code>SERVO_TYPE_180</code> channel, and explain why connecting an LED fade on <code>D9</code> stops working once <code>initServo()</code> starts Timer1.</li></ol></div>"
+    }
+  }
+}

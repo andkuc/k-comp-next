@@ -1,0 +1,230 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "ds18b20",
+  "componentIds": ["ds18b20"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "skip_rom_single_pin_state"
+  },
+  "sramBytes": {
+    "default": 12
+  },
+  "mcuResources": {},
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "dq",
+      "requiredCapabilities": ["digital_io"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "requires_4k7_pullup"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "ds18b20",
+    "pdfPath": "dist/docs/ds18b20/ds18b20.{locale}.pdf"
+  },
+  "functions": {
+    "initDS18B20": {
+      "phase": "init",
+      "call": "initDS18B20(DS18B20_PIN)",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "requestDS18B20": {
+      "phase": "act",
+      "call": "requestDS18B20()",
+      "blocking": true,
+      "maxBlockingMs": 2.5
+    },
+    "getDS18B20Data": {
+      "phase": "read",
+      "call": "getDS18B20Data()",
+      "blocking": true,
+      "maxBlockingMs": 7
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_ds18b20.h>"],
+      "defines": ["#define DS18B20_PIN 12"],
+      "globals": [],
+      "setup": [
+        "if (!initDS18B20(DS18B20_PIN)) {",
+        "  Serial.println(\"DS18B20 not found (check 4.7k pull-up)\");",
+        "} else {",
+        "  requestDS18B20();",
+        "}"
+      ],
+      "loop": [
+        "DS18B20Data ds = getDS18B20Data();",
+        "if (ds.isValid) {",
+        "  Serial.println(ds.temperatureC);",
+        "  requestDS18B20();",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "DS18B20 Waterproof 1-Wire Temperature Sensor",
+      "summary": "Zero-dependency bit-banged 1-Wire driver with non-blocking 750 ms conversion polling and CRC-8 verification.",
+      "cardinalityNote": "Uses a single static pin variable and sends SKIP_ROM (0xCC); only one DS18B20 sensor is supported per project.",
+      "loopHint": "Call requestDS18B20() once to start a conversion, then poll getDS18B20Data() in loop(); after 750 ms it returns isValid=true once and requires another requestDS18B20() call.",
+      "apiDocs": {
+        "initDS18B20": {
+          "desc": "Configures the 1-Wire data pin, resets internal conversion state, and performs a 1-Wire reset/presence check.",
+          "params": {
+            "pin": "Digital GPIO pin connected to the DS18B20 DQ line (with external 4.7 kΩ pull-up to VCC)."
+          },
+          "returns": "true if a DS18B20 presence pulse was detected; false if the sensor or 4.7 kΩ pull-up is missing."
+        },
+        "requestDS18B20": {
+          "desc": "Sends SKIP_ROM (0xCC) and CONVERT_T (0x44) to start a non-blocking 12-bit temperature conversion (~750 ms).",
+          "returns": "None."
+        },
+        "getDS18B20Data": {
+          "desc": "Checks whether 750 ms have elapsed since requestDS18B20(); if ready, reads the 9-byte scratchpad and validates its CRC-8 checksum.",
+          "returns": "DS18B20Data struct with isValid=true and temperatureC (°C) once ready and CRC-verified; otherwise isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ds18b20-missing-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "An external 4.7 kΩ pull-up resistor between DQ (data) and 5V/VCC is mandatory. Without it, the open-drain 1-Wire bus stays floating and initDS18B20() always fails."
+        },
+        {
+          "id": "ds18b20-singleton-skip-rom",
+          "severity": "warning",
+          "category": "api",
+          "text": "This driver uses SKIP_ROM (0xCC) and a single static pin variable. Connecting more than one DS18B20 on the bus causes data collisions."
+        },
+        {
+          "id": "ds18b20-submerge-sleeve",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Only the stainless-steel probe tip is waterproof for hot liquids. Submerging the black heat-shrink sleeve in boiling water melts the seal and destroys the sensor."
+        },
+        {
+          "id": "ds18b20-isr-jitter",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Each 1-Wire bit slot disables interrupts for up to 70 µs (about 7 ms total during scratchpad read). Expect minor timing jitter if combined with Timer1 software PWM servos."
+        }
+      ]
+    },
+    "de": {
+      "title": "DS18B20 Wasserdichter 1-Wire-Temperatursensor",
+      "summary": "Abhängigkeitsfreier 1-Wire-Treiber mit nicht-blockierender 750-ms-Messabfrage und CRC-8-Prüfsumme.",
+      "cardinalityNote": "Nutzt eine einzelne statische Pin-Variable und sendet SKIP_ROM (0xCC); pro Projekt wird genau ein DS18B20 unterstützt.",
+      "loopHint": "Einmal requestDS18B20() starten und in loop() regelmäßig getDS18B20Data() abfragen; nach 750 ms liefert ein Aufruf isValid=true, danach erneut requestDS18B20() auslösen.",
+      "apiDocs": {
+        "initDS18B20": {
+          "desc": "Konfiguriert den 1-Wire-Datenpin, setzt den Messzustand zurück und prüft den 1-Wire-Presence-Puls.",
+          "params": {
+            "pin": "Digitaler GPIO-Pin für die DS18B20-Datenleitung DQ (mit externem 4,7-kΩ-Pull-up zu VCC)."
+          },
+          "returns": "true, wenn ein DS18B20-Presence-Puls erkannt wurde; false bei fehlendem Sensor oder fehlendem Pull-up."
+        },
+        "requestDS18B20": {
+          "desc": "Sendet SKIP_ROM (0xCC) und CONVERT_T (0x44), um eine nicht-blockierende 12-Bit-Temperaturmessung (~750 ms) zu starten.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getDS18B20Data": {
+          "desc": "Prüft, ob seit requestDS18B20() mindestens 750 ms vergangen sind; liest dann den 9-Byte-Scratchpad aus und prüft die CRC-8-Summe.",
+          "returns": "DS18B20Data-Struct mit isValid=true und temperatureC (°C) bei gültiger CRC-8; sonst isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ds18b20-missing-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Ein externer 4,7-kΩ-Pull-up-Widerstand zwischen DQ (Daten) und 5V/VCC ist zwingend erforderlich. Ohne Pull-up bleibt der Open-Drain-Bus undefiniert und initDS18B20() schlägt fehl."
+        },
+        {
+          "id": "ds18b20-singleton-skip-rom",
+          "severity": "warning",
+          "category": "api",
+          "text": "Der Treiber nutzt SKIP_ROM (0xCC) und einen einzelnen statischen Pin. Mehrere DS18B20 am selben Bus führen zu Datenkollisionen."
+        },
+        {
+          "id": "ds18b20-submerge-sleeve",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Nur die Metallhülse ist dauerhaft wasserdicht. Das Eintauchen des schwarzen Schrumpfschlauchs in heißes Wasser löst den Kleber und zerstört den Sensor."
+        },
+        {
+          "id": "ds18b20-isr-jitter",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Jeder 1-Wire-Bit-Slot sperrt Interrupts für bis zu 70 µs (insgesamt ca. 7 ms beim Auslesen). Bei gleichzeitigen Timer1-Servos kann leichter Jitter auftreten."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Temperaturës Rezistent ndaj Ujit DS18B20 (1-Wire)",
+      "summary": "Drejtues 1-Wire pa varësi të jashtme, me konvertim jobllokues 750 ms dhe verifikim të shumës së kontrollit CRC-8.",
+      "cardinalityNote": "Përdor një variabël të vetme statike për pinin dhe dërgon SKIP_ROM (0xCC); mbështetet vetëm një sensor DS18B20 për projekt.",
+      "loopHint": "Thirrni requestDS18B20() për të nisur matjen, pastaj kontrolloni getDS18B20Data() në loop(); pas 750 ms kthen isValid=true një herë dhe kërkon një thirrje të re requestDS18B20().",
+      "apiDocs": {
+        "initDS18B20": {
+          "desc": "Konfiguron pinin e të dhënave 1-Wire, rivendos gjendjen e brendshme dhe kryen kontrollin e pranisë 1-Wire.",
+          "params": {
+            "pin": "Pini dixhital GPIO i lidhur me linjën DQ të DS18B20 (me rezistor të jashtëm pull-up 4.7 kΩ drejt VCC)."
+          },
+          "returns": "true nëse zbulohet pulsi i pranisë së DS18B20; false nëse mungon sensori ose rezistori pull-up."
+        },
+        "requestDS18B20": {
+          "desc": "Dërgon SKIP_ROM (0xCC) dhe CONVERT_T (0x44) për të nisur një konvertim jobllokues 12-bitësh (~750 ms).",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getDS18B20Data": {
+          "desc": "Kontrollon nëse kanë kaluar 750 ms nga requestDS18B20(); kur është gati, lexon bllokun 9-bajtësh dhe verifikon CRC-8.",
+          "returns": "Strukturë DS18B20Data me isValid=true dhe temperatureC (°C) kur CRC-8 është e saktë; përndryshe isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ds18b20-missing-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Një rezistor i jashtëm pull-up 4.7 kΩ midis DQ dhe 5V/VCC është i detyrueshëm. Pa të, linja 1-Wire nuk kthehet në HIGH dhe initDS18B20() dështon gjithmonë."
+        },
+        {
+          "id": "ds18b20-singleton-skip-rom",
+          "severity": "warning",
+          "category": "api",
+          "text": "Ky drejtues përdor SKIP_ROM (0xCC) dhe një pin të vetëm statik. Lidhja e më shumë se një DS18B20 në të njëjtën linjë shkakton përplasje të dhënash."
+        },
+        {
+          "id": "ds18b20-submerge-sleeve",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Vetëm maja metalike është e papërshkueshme nga uji për lëngje të nxehta. Zhytja e tubit të zi tkurrës në ujë të valë shkrin ngjitësin dhe dëmton sensorin."
+        },
+        {
+          "id": "ds18b20-isr-jitter",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Çdo slot biti 1-Wire çaktivizon ndërprerjet deri në 70 µs (~7 ms gjithsej gjatë leximit). Mund të shfaqet dridhje e lehtë kur kombinohet me servo Timer1."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,659 @@
+{
+  "schema": "kcomp-driver-pack/3",
+  "packId": "kcomp-avr-v2",
+  "packVersion": "2.0.0",
+  "codeProfileId": "kcomp-avr",
+  "language": "c",
+  "ecosystem": "K-Comp",
+  "license": "MIT",
+  "sourceRepo": "https://github.com/andkuc/k-comp-next",
+  "sourceRef": "4bd9b6d",
+  "locales": [
+    "en",
+    "de",
+    "sq"
+  ],
+  "supportedMcus": [
+    "atmega328p",
+    "esp32s3"
+  ],
+  "drivers": [
+    {
+      "driverId": "button_start",
+      "library": "kcomp_button_start",
+      "entrypoint": "kcomp_button_start.h",
+      "domainCode": "01",
+      "componentIds": [
+        "onboard_start"
+      ],
+      "targets": [
+        "atmega328p"
+      ],
+      "compatByMcu": {
+        "atmega328p": "verified",
+        "esp32s3": "avr-only"
+      },
+      "cardinality": {
+        "maxInstances": 1,
+        "multiInstanceMode": "singleton",
+        "reasonCode": "fixed_onboard_hardware"
+      },
+      "sramBytes": {
+        "default": 26
+      },
+      "mcuResources": {
+        "dips": [
+          4
+        ],
+        "fixedPinsByMcu": {
+          "atmega328p": [
+            "D3"
+          ]
+        }
+      },
+      "conflictsWith": [],
+      "pinConstraints": [
+        {
+          "pinId": "sig",
+          "requiredCapabilities": [
+            "digital_in"
+          ],
+          "fixedPinByMcu": {
+            "atmega328p": "D3"
+          },
+          "noteCode": "onboard_dip_s1_4_active_high"
+        }
+      ],
+      "loopContract": {
+        "required": true,
+        "updateFn": "updateButtonStart()",
+        "maxPeriodMs": 20,
+        "minCallHz": 50,
+        "blocking": false,
+        "delaySensitive": true
+      },
+      "depends": [
+        "kcomp_button"
+      ],
+      "api": {
+        "functions": [
+          {
+            "name": "initButtonStart",
+            "sig": "void initButtonStart();",
+            "call": "initButtonStart()",
+            "phase": "init",
+            "returns": "void",
+            "params": [],
+            "blocking": false
+          },
+          {
+            "name": "isButtonStartPressed",
+            "sig": "bool isButtonStartPressed();",
+            "call": "isButtonStartPressed()",
+            "phase": "read",
+            "returns": "bool",
+            "params": [],
+            "blocking": false
+          },
+          {
+            "name": "updateButtonStart",
+            "sig": "void updateButtonStart();",
+            "call": "updateButtonStart()",
+            "phase": "update",
+            "returns": "void",
+            "params": [],
+            "blocking": false
+          },
+          {
+            "name": "attachButtonStartClick",
+            "sig": "void attachButtonStartClick(ButtonCallback callback);",
+            "call": "attachButtonStartClick(onStartClick)",
+            "phase": "callback",
+            "returns": "void",
+            "params": [
+              {
+                "name": "callback",
+                "type": "ButtonCallback"
+              }
+            ],
+            "blocking": false
+          },
+          {
+            "name": "attachButtonStartDoubleClick",
+            "sig": "void attachButtonStartDoubleClick(ButtonCallback callback);",
+            "call": "attachButtonStartDoubleClick(onStartDoubleClick)",
+            "phase": "callback",
+            "returns": "void",
+            "params": [
+              {
+                "name": "callback",
+                "type": "ButtonCallback"
+              }
+            ],
+            "blocking": false
+          },
+          {
+            "name": "attachButtonStartLongPressed",
+            "sig": "void attachButtonStartLongPressed(ButtonCallback callback);",
+            "call": "attachButtonStartLongPressed(onStartLongPressed)",
+            "phase": "callback",
+            "returns": "void",
+            "params": [
+              {
+                "name": "callback",
+                "type": "ButtonCallback"
+              }
+            ],
+            "blocking": false
+          },
+          {
+            "name": "attachButtonStartLongReleased",
+            "sig": "void attachButtonStartLongReleased(ButtonCallback callback);",
+            "call": "attachButtonStartLongReleased(onStartLongReleased)",
+            "phase": "callback",
+            "returns": "void",
+            "params": [
+              {
+                "name": "callback",
+                "type": "ButtonCallback"
+              }
+            ],
+            "blocking": false
+          }
+        ],
+        "macros": [
+          "BUTTON_START_PIN"
+        ],
+        "types": [
+          {
+            "kind": "typedef",
+            "name": "ButtonCallback",
+            "definition": "typedef void (*ButtonCallback)(void);"
+          }
+        ]
+      },
+      "codeTemplates": {
+        "default": {
+          "includes": [
+            "#include <kcomp_button_start.h>"
+          ],
+          "defines": [],
+          "globals": [],
+          "helpers": [
+            "void onStartClick() {",
+            "  Serial.println(\"START clicked\");",
+            "}"
+          ],
+          "setup": [
+            "initButtonStart();",
+            "attachButtonStartClick(onStartClick);"
+          ],
+          "loop": [
+            "updateButtonStart();"
+          ]
+        },
+        "polling": {
+          "includes": [
+            "#include <kcomp_button_start.h>"
+          ],
+          "setup": [
+            "initButtonStart();"
+          ],
+          "loop": [
+            "if (isButtonStartPressed()) {",
+            "  Serial.println(\"START held\");",
+            "}"
+          ]
+        }
+      },
+      "docRef": {
+        "slug": "button_start",
+        "pdfPath": "dist/docs/button_start/button_start.{locale}.pdf"
+      }
+    },
+    {
+      "driverId": "bmp280",
+      "library": "kcomp_bmp280",
+      "entrypoint": "kcomp_bmp280.h",
+      "domainCode": "02",
+      "componentIds": [
+        "bmp280"
+      ],
+      "targets": [
+        "atmega328p",
+        "esp32s3"
+      ],
+      "compatByMcu": {
+        "atmega328p": "verified",
+        "esp32s3": "portable-untested"
+      },
+      "cardinality": {
+        "maxInstances": 1,
+        "multiInstanceMode": "singleton",
+        "reasonCode": "static_module_state"
+      },
+      "sramBytes": {
+        "default": 30
+      },
+      "mcuResources": {
+        "fixedPinsByMcu": {
+          "atmega328p": [
+            "A4",
+            "A5"
+          ]
+        }
+      },
+      "conflictsWith": [],
+      "pinConstraints": [
+        {
+          "pinId": "sda",
+          "requiredCapabilities": [
+            "i2c_sda"
+          ],
+          "fixedPinByMcu": {
+            "atmega328p": "A4"
+          },
+          "noteCode": "shared_i2c_bus"
+        },
+        {
+          "pinId": "scl",
+          "requiredCapabilities": [
+            "i2c_scl"
+          ],
+          "fixedPinByMcu": {
+            "atmega328p": "A5"
+          },
+          "noteCode": "shared_i2c_bus"
+        }
+      ],
+      "loopContract": {
+        "required": false,
+        "blocking": false,
+        "delaySensitive": false
+      },
+      "depends": [],
+      "api": {
+        "functions": [
+          {
+            "name": "initBMP280",
+            "sig": "bool initBMP280(uint8_t address = BMP280_ADDR_DEFAULT);",
+            "call": "initBMP280(BMP280_ADDR_DEFAULT)",
+            "phase": "init",
+            "returns": "bool",
+            "params": [
+              {
+                "name": "address",
+                "type": "uint8_t",
+                "defaultValue": "BMP280_ADDR_DEFAULT",
+                "optional": true
+              }
+            ],
+            "blocking": true,
+            "maxBlockingMs": 5
+          },
+          {
+            "name": "getBMP280Temperature",
+            "sig": "float getBMP280Temperature();",
+            "call": "getBMP280Temperature()",
+            "phase": "read",
+            "returns": "float",
+            "params": [],
+            "blocking": true,
+            "maxBlockingMs": 1
+          },
+          {
+            "name": "getBMP280Pressure",
+            "sig": "float getBMP280Pressure();",
+            "call": "getBMP280Pressure()",
+            "phase": "read",
+            "returns": "float",
+            "params": [],
+            "blocking": true,
+            "maxBlockingMs": 2
+          },
+          {
+            "name": "getBMP280Altitude",
+            "sig": "float getBMP280Altitude(float seaLevelhPa = 1013.25f);",
+            "call": "getBMP280Altitude(1013.25f)",
+            "phase": "read",
+            "returns": "float",
+            "params": [
+              {
+                "name": "seaLevelhPa",
+                "type": "float",
+                "defaultValue": "1013.25f",
+                "optional": true
+              }
+            ],
+            "blocking": true,
+            "maxBlockingMs": 2
+          }
+        ],
+        "macros": [
+          "BMP280_ADDR_DEFAULT",
+          "BMP280_ADDR_ALT"
+        ]
+      },
+      "codeTemplates": {
+        "default": {
+          "includes": [
+            "#include <kcomp_bmp280.h>"
+          ],
+          "defines": [],
+          "globals": [],
+          "setup": [
+            "if (!initBMP280(BMP280_ADDR_DEFAULT)) {",
+            "  Serial.println(\"BMP280 not found on I2C bus\");",
+            "}"
+          ],
+          "loop": [
+            "float tempC = getBMP280Temperature();",
+            "float pressureHpa = getBMP280Pressure() / 100.0f;",
+            "float altitudeM = getBMP280Altitude(1013.25f);"
+          ]
+        }
+      },
+      "docRef": {
+        "slug": "bmp280",
+        "pdfPath": "dist/docs/bmp280/bmp280.{locale}.pdf"
+      }
+    },
+    {
+      "driverId": "ds18b20",
+      "library": "kcomp_ds18b20",
+      "entrypoint": "kcomp_ds18b20.h",
+      "domainCode": "02",
+      "componentIds": [
+        "ds18b20"
+      ],
+      "targets": [
+        "atmega328p",
+        "esp32s3"
+      ],
+      "compatByMcu": {
+        "atmega328p": "verified",
+        "esp32s3": "portable-untested"
+      },
+      "cardinality": {
+        "maxInstances": 1,
+        "multiInstanceMode": "singleton",
+        "reasonCode": "skip_rom_single_pin_state"
+      },
+      "sramBytes": {
+        "default": 12
+      },
+      "mcuResources": {},
+      "conflictsWith": [],
+      "pinConstraints": [
+        {
+          "pinId": "dq",
+          "requiredCapabilities": [
+            "digital_io"
+          ],
+          "forbiddenPinsByMcu": {
+            "atmega328p": [
+              "D0",
+              "D1"
+            ]
+          },
+          "noteCode": "requires_4k7_pullup"
+        }
+      ],
+      "loopContract": {
+        "required": false,
+        "blocking": false,
+        "delaySensitive": false
+      },
+      "depends": [],
+      "api": {
+        "functions": [
+          {
+            "name": "initDS18B20",
+            "sig": "bool initDS18B20(uint8_t pin);",
+            "call": "initDS18B20(DS18B20_PIN)",
+            "phase": "init",
+            "returns": "bool",
+            "params": [
+              {
+                "name": "pin",
+                "type": "uint8_t"
+              }
+            ],
+            "blocking": true,
+            "maxBlockingMs": 1
+          },
+          {
+            "name": "requestDS18B20",
+            "sig": "void requestDS18B20();",
+            "call": "requestDS18B20()",
+            "phase": "act",
+            "returns": "void",
+            "params": [],
+            "blocking": true,
+            "maxBlockingMs": 2.5
+          },
+          {
+            "name": "getDS18B20Data",
+            "sig": "DS18B20Data getDS18B20Data();",
+            "call": "getDS18B20Data()",
+            "phase": "read",
+            "returns": "DS18B20Data",
+            "params": [],
+            "blocking": true,
+            "maxBlockingMs": 7
+          }
+        ],
+        "types": [
+          {
+            "kind": "struct",
+            "name": "DS18B20Data",
+            "fields": [
+              "bool isValid;",
+              "float temperatureC;"
+            ]
+          }
+        ]
+      },
+      "codeTemplates": {
+        "default": {
+          "includes": [
+            "#include <kcomp_ds18b20.h>"
+          ],
+          "defines": [
+            "#define DS18B20_PIN 12"
+          ],
+          "globals": [],
+          "setup": [
+            "if (!initDS18B20(DS18B20_PIN)) {",
+            "  Serial.println(\"DS18B20 not found (check 4.7k pull-up)\");",
+            "} else {",
+            "  requestDS18B20();",
+            "}"
+          ],
+          "loop": [
+            "DS18B20Data ds = getDS18B20Data();",
+            "if (ds.isValid) {",
+            "  Serial.println(ds.temperatureC);",
+            "  requestDS18B20();",
+            "}"
+          ]
+        }
+      },
+      "docRef": {
+        "slug": "ds18b20",
+        "pdfPath": "dist/docs/ds18b20/ds18b20.{locale}.pdf"
+      }
+    },
+    {
+      "driverId": "servo_sg90",
+      "library": "kcomp_servo_sg90",
+      "entrypoint": "kcomp_servo_sg90.h",
+      "domainCode": "06",
+      "componentIds": [
+        "sg90-180"
+      ],
+      "targets": [
+        "atmega328p",
+        "esp32s3"
+      ],
+      "compatByMcu": {
+        "atmega328p": "verified",
+        "esp32s3": "portable-untested"
+      },
+      "cardinality": {
+        "maxInstances": 4,
+        "multiInstanceMode": "multi-pin",
+        "reasonCode": "fixed_channel_slots_4"
+      },
+      "sramBytes": {
+        "default": 36
+      },
+      "mcuResources": {
+        "timers": [
+          "timer1"
+        ],
+        "disablesPwmOnTimers": [
+          "timer1"
+        ],
+        "interrupts": [
+          "TIMER1_COMPA"
+        ],
+        "exclusiveGroups": [
+          "avr-timer1-isr"
+        ]
+      },
+      "conflictsWith": [
+        "rf433-tx",
+        "rf433-rx"
+      ],
+      "pinConstraints": [
+        {
+          "pinId": "sig",
+          "requiredCapabilities": [
+            "digital_out"
+          ],
+          "forbiddenPinsByMcu": {
+            "atmega328p": [
+              "D0",
+              "D1"
+            ]
+          },
+          "noteCode": "any_digital_pin_timer1_isr"
+        }
+      ],
+      "loopContract": {
+        "required": false,
+        "blocking": false,
+        "delaySensitive": false
+      },
+      "depends": [],
+      "api": {
+        "functions": [
+          {
+            "name": "initServo",
+            "sig": "bool initServo(uint8_t id, uint8_t pin, uint8_t type);",
+            "call": "initServo(0, SERVO0_PIN, SERVO_TYPE_180)",
+            "phase": "init",
+            "returns": "bool",
+            "params": [
+              {
+                "name": "id",
+                "type": "uint8_t"
+              },
+              {
+                "name": "pin",
+                "type": "uint8_t"
+              },
+              {
+                "name": "type",
+                "type": "uint8_t"
+              }
+            ],
+            "blocking": false
+          },
+          {
+            "name": "setServoAngle",
+            "sig": "void setServoAngle(uint8_t id, uint8_t angle);",
+            "call": "setServoAngle(0, 90)",
+            "phase": "act",
+            "returns": "void",
+            "params": [
+              {
+                "name": "id",
+                "type": "uint8_t"
+              },
+              {
+                "name": "angle",
+                "type": "uint8_t"
+              }
+            ],
+            "blocking": false
+          },
+          {
+            "name": "setServoSpeed",
+            "sig": "void setServoSpeed(uint8_t id, int8_t speed);",
+            "call": "setServoSpeed(0, 0)",
+            "phase": "act",
+            "returns": "void",
+            "params": [
+              {
+                "name": "id",
+                "type": "uint8_t"
+              },
+              {
+                "name": "speed",
+                "type": "int8_t"
+              }
+            ],
+            "blocking": false
+          },
+          {
+            "name": "stopServo",
+            "sig": "void stopServo(uint8_t id);",
+            "call": "stopServo(0)",
+            "phase": "act",
+            "returns": "void",
+            "params": [
+              {
+                "name": "id",
+                "type": "uint8_t"
+              }
+            ],
+            "blocking": false
+          }
+        ],
+        "macros": [
+          "SERVO_TYPE_180",
+          "SERVO_TYPE_360",
+          "SERVO_MAX_COUNT"
+        ]
+      },
+      "codeTemplates": {
+        "default": {
+          "includes": [
+            "#include <kcomp_servo_sg90.h>"
+          ],
+          "defines": [
+            "#define SERVO0_ID 0",
+            "#define SERVO0_PIN 6"
+          ],
+          "globals": [],
+          "setup": [
+            "initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);",
+            "setServoAngle(SERVO0_ID, 90);"
+          ],
+          "loop": [
+            "setServoAngle(SERVO0_ID, 0);",
+            "delay(1000);",
+            "setServoAngle(SERVO0_ID, 180);",
+            "delay(1000);"
+          ]
+        }
+      },
+      "docRef": {
+        "slug": "servo_sg90",
+        "pdfPath": "dist/docs/servo_sg90/servo_sg90.{locale}.pdf"
+      }
+    }
+  ]
+}

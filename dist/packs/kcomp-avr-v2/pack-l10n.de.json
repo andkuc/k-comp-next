@@ -1,0 +1,376 @@
+{
+  "schema": "kcomp-driver-pack-l10n/3",
+  "packId": "kcomp-avr-v2",
+  "locale": "de",
+  "physics": {
+    "bmp280": {
+      "electrical": "3,3 V / 5 V (Modul mit Spannungsregler), I2C-Bus (SDA/SCL), 7-Bit-Adresse 0x76 (SDO LOW) oder 0x77 (SDO HIGH)",
+      "flowDir": "in",
+      "flow": [
+        "Umgebungsluft",
+        "Piezoresistive Membran",
+        "20-Bit-ADC",
+        "I2C-Bus",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Elektrische Schnittstelle:</strong> 3,3 V / 5 V (Modul mit Spannungsregler), I2C-Bus (SDA/SCL), 7-Bit-Adresse 0x76 (SDO LOW) oder 0x77 (SDO HIGH)</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Umgebungsluft</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Piezoresistive</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Membran</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">20-Bit-ADC</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">I2C-Bus</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Werkskalibrierwerte im internen Speicher kompensieren Temperatur- und Druckwerte digital.</p></div><p>Der <strong>BMP280</strong> ist ein präziser digitaler Luftdruck- und Temperatursensor mit einer mikroskopischen <strong>piezoresistiven Siliziummembran</strong>. Ändert sich der atmosphärische Luftdruck, verformt sich die Membran minimal und verändert den elektrischen Widerstand einer integrierten Messbrücke. Ein interner 20-Bit-A/D-Wandler digitalisiert Druck und Chiptemperatur, sodass die Messwerte störsicher über den I2C-Bus an die <strong>MCU</strong> übertragen werden.</p>\n<p>Da sowohl Luftdichte als auch Silizium-Kennlinie temperaturabhängig sind, wird jeder Druckwert mithilfe werkseitig gespeicherter Kalibrierkoeffizienten rechnerisch kompensiert.</p>\n<h3>Elektrische Kenndaten</h3>\n<table><thead><tr><th>Parameter</th><th>Typischer Wert</th><th>Hinweis</th></tr></thead><tbody><tr><td>Versorgungsspannung</td><td>3,3 V (Chip) / 5 V (Breakout mit Regler)</td><td>Pegelwandlung bei 5-V-Bus prüfen</td></tr><tr><td>Schnittstelle</td><td>I2C (<code>SDA</code>, <code>SCL</code>)</td><td>Standard 100 kHz oder Fast 400 kHz</td></tr><tr><td>I2C-Adressen</td><td><code>0x76</code> (SDO = GND) / <code>0x77</code> (SDO = VCC)</td><td>SDO-Beschaltung am Modul beachten</td></tr><tr><td>Messbereich</td><td>300–1100 hPa, -40 °C bis +85 °C</td><td>Relative Genauigkeit ±0,12 hPa (~±1 m)</td></tr><tr><td>Höhenempfindlichkeit</td><td>ca. 8,5 m pro 1 hPa</td><td>Über barometrische Höhenformel berechnet</td></tr></tbody></table></div>",
+      "flowNote": "Werkskalibrierwerte im internen Speicher kompensieren Temperatur- und Druckwerte digital.",
+      "hardwarePitfalls": [
+        {
+          "id": "bmp280-hw-address-sdo",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Der SDO-Pin wählt die I2C-Adresse: LOW setzt 0x76, HIGH setzt 0x77. SDO darf nicht unbeschaltet bleiben."
+        },
+        {
+          "id": "bmp280-hw-weather-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Wetterbedingte Luftdruckänderungen verschieben die berechnete Höhe um rund 8,5 m pro 1 hPa."
+        },
+        {
+          "id": "bmp280-hw-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der BMP280 meldet die Chip-ID 0x58, während der optisch ähnliche BME280 die ID 0x60 liefert."
+        }
+      ]
+    },
+    "ds18b20": {
+      "electrical": "3,0 V–5,5 V Versorgung, einzelner Open-Drain-1-Wire-Datenpin (DQ) mit zwingendem externem 4,7-kΩ-Pull-up zu VCC",
+      "flowDir": "in",
+      "flow": [
+        "Messmedium",
+        "Edelstahl-Sensorhülse",
+        "Siliziumsensor & 12-Bit-ADC",
+        "1-Wire-Bus (4,7 kΩ Pull-up)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Elektrische Schnittstelle:</strong> 3,0 V–5,5 V Versorgung, einzelner Open-Drain-1-Wire-Datenpin (DQ) mit zwingendem externem 4,7-kΩ-Pull-up zu VCC</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Messmedium</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Edelstahl-Sensorhülse</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Siliziumsensor &amp;</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">12-Bit-ADC</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">1-Wire-Bus (4,7</text><text x=\"558.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">kΩ Pull-up)</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Der bidirektionale Open-Drain-Bus benötigt zwingend einen externen 4,7-kΩ-Pull-up-Widerstand.</p></div><p>Der <strong>DS18B20</strong> ist ein präziser digitaler Temperatursensor in einer Edelstahlhülse für Flüssigkeiten, Erde oder Außenluft im Bereich <strong>-55 °C bis +125 °C</strong> (±0,5 °C Genauigkeit von -10 °C bis +85 °C). Direkt im Sensorkopf wandelt ein integrierter 12-Bit-A/D-Wandler die Temperatur in ein digitales Signal (0,0625 °C/Schritt), wodurch lange Leitungen keine analogen Messfehler verursachen.</p>\n<p>Die Kommunikation erfolgt über das <strong>1-Wire-Protokoll</strong> auf einer einzelnen bidirektionalen Open-Drain-Datenleitung (<code>DQ</code>). Sowohl <strong>MCU</strong> als auch Sensor ziehen die Leitung für Bits auf LOW, während ein <strong>externer 4,7-kΩ-Pull-up-Widerstand</strong> den Pegel zwischen den Pulsen auf HIGH zurückführt.</p>\n<h3>Anschluss &amp; Elektrische Fakten</h3>\n<table><thead><tr><th>Aderfarbe</th><th>Signal</th><th>Anschluss</th></tr></thead><tbody><tr><td>Schwarz</td><td><code>GND</code></td><td>Masse (0 V)</td></tr><tr><td>Rot</td><td><code>VCC</code></td><td>5 V (bzw. 3,3 V bei 3,3-V-MCUs)</td></tr><tr><td>Gelb</td><td><code>DQ</code> (Daten)</td><td>Beliebiger digitaler GPIO-Pin (z. B. <code>D12</code>) + <strong>4,7-kΩ-Widerstand zu VCC</strong></td></tr></tbody></table>\n<ul><li><strong>Wandlungszeit (12 Bit):</strong> ca. 750 ms pro Messung.</li><li><strong>Datensicherheit:</strong> Jedes 9-Byte-Scratchpad-Paket enthält ein Hardware-<strong>CRC-8</strong>-Prüfbyte.</li></ul></div>",
+      "flowNote": "Der bidirektionale Open-Drain-Bus benötigt zwingend einen externen 4,7-kΩ-Pull-up-Widerstand.",
+      "hardwarePitfalls": [
+        {
+          "id": "ds18b20-hw-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Ein 4,7-kΩ-Pull-up-Widerstand zwischen DQ und VCC ist zwingend nötig; ohne ihn schwebt die Leitung und jede Kommunikation scheitert."
+        },
+        {
+          "id": "ds18b20-hw-heat-shrink",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Nur die Edelstahlhülse ist dauerhaft für heiße Flüssigkeiten geeignet; der schwarze Schrumpfschlauch wird in heißem Wasser undicht."
+        }
+      ]
+    },
+    "onboard_start": {
+      "electrical": "5-V-Aktiv-HIGH-Taster mit externem 10-kΩ-Pull-down-Widerstand und 220-Ω-Serienschutzwiderstand",
+      "flowDir": "in",
+      "flow": [
+        "5-V-Versorgung",
+        "Kurzhubtaster",
+        "220 Ω Serie & 10 kΩ Pull-down",
+        "Digitaleingang",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Elektrische Schnittstelle:</strong> 5-V-Aktiv-HIGH-Taster mit externem 10-kΩ-Pull-down-Widerstand und 220-Ω-Serienschutzwiderstand</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">5-V-Versorgung</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Kurzhubtaster</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">220 Ω Serie &amp; 10</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">kΩ Pull-down</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Digitaleingang</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Der externe 10-kΩ-Pull-down hält den offenen Eingang stabil auf 0 V (LOW); beim Drücken liegen +5 V (HIGH) an.</p></div><p>Ein <strong>Kurzhubtaster</strong> schließt einen elektrischen Kontakt nur solange er gedrückt wird. Da ein offener Digitaleingang Umgebungsstörungen auffängt (schwebender Pegel), nutzt die Schaltung eine <strong>Aktiv-HIGH-Topologie mit externem 10-kΩ-Pull-down-Widerstand</strong> gegen GND sowie einem <strong>220-Ω-Serienschutzwiderstand</strong> zur <strong>MCU</strong>.</p>\n<ul><li><strong>Losgelassen (Ruhezustand):</strong> Kontakt offen — der 10-kΩ-Pull-down zieht den Eingang sicher auf <strong>0 V (<code>LOW</code>)</strong>.</li><li><strong>Gedrückt:</strong> Kontakt geschlossen — am Eingang liegen <strong>5 V (<code>HIGH</code>)</strong> an.</li></ul>\n<h3>Mechanisches Kontaktprellen</h3>\n<p>Beim Schließen federn Metallkontakte innerhalb von <strong>5–20 ms</strong> mehrfach zurück. Ein schneller Digitaleingang erkennt ohne Entprellung einen einzigen Tastendruck als 5–15 Schaltvorgänge.</p>\n<table><thead><tr><th>Zustand</th><th>Elektrischer Pegel</th><th>Logikwert</th></tr></thead><tbody><tr><td>Ruhezustand (offen)</td><td>0 V über 10-kΩ-Pull-down</td><td><code>LOW</code> (<code>false</code>)</td></tr><tr><td>Gedrückt</td><td>5 V über 220-Ω-Serienwiderstand</td><td><code>HIGH</code> (<code>true</code>)</td></tr></tbody></table></div>",
+      "flowNote": "Der externe 10-kΩ-Pull-down hält den offenen Eingang stabil auf 0 V (LOW); beim Drücken liegen +5 V (HIGH) an.",
+      "hardwarePitfalls": [
+        {
+          "id": "button-hw-bounce",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Mechanische Schaltkontakte prellen beim Drücken und Loslassen für 5–20 ms und erzeugen ohne Entprellung mehrfache Flanken."
+        },
+        {
+          "id": "button-hw-pulldown",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Ein Aktiv-HIGH-Taster benötigt einen Pull-down-Widerstand gegen GND, damit der Eingang im Ruhezustand nicht schwebt."
+        }
+      ]
+    },
+    "sg90-180": {
+      "electrical": "4,8 V–6,0 V Versorgung (100–250 mA Betrieb, bis 500–700 mA Blockierstrom), 50-Hz-Steuerpuls (544–2400 µs Pulsbreite, 20-ms-Rahmen)",
+      "flowDir": "out",
+      "flow": [
+        "MCU",
+        "50-Hz-Steuerpuls (544–2400 µs)",
+        "Interne Servo-Regelung",
+        "DC-Motor & Getriebe",
+        "Wellenwinkel (0°–180°)"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Elektrische Schnittstelle:</strong> 4,8 V–6,0 V Versorgung (100–250 mA Betrieb, bis 500–700 mA Blockierstrom), 50-Hz-Steuerpuls (544–2400 µs Pulsbreite, 20-ms-Rahmen)</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">50-Hz-Steuerpuls</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">(544–2400 µs)</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Interne</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Servo-Regelung</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">DC-Motor &amp;</text><text x=\"558.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Getriebe</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Wellenwinkel</text><text x=\"718.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">(0°–180°)</text></svg><p class=\"kcomp-signal-note\">Ein internes Potentiometer regelt die Welle im geschlossenen Regelkreis auf die vorgegebene Pulsbreite.</p></div><p>Der <strong>SG90 Mikro-Servo</strong> ist ein kompakter geregelter Drehaktor aus DC-Motor, mehrstufigem Getriebe, internem Positionspotentiometer und Regel-IC. Anders als beim Dimmen einer LED zählt nicht das Tastverhältnis von 0–100 %, sondern die <strong>exakte HIGH-Pulsdauer</strong> innerhalb eines <strong>20-ms-Rahmens (50 Hz)</strong>:</p>\n<ul><li><strong>~544 µs Puls:</strong> 0° Endlage</li><li><strong>1500 µs Puls:</strong> 90° Mittelstellung (bzw. Stillstand bei 360°-Endlos-Servos)</li><li><strong>~2400 µs Puls:</strong> 180° Endlage</li></ul>\n<h3>Anschluss &amp; Leistungsbedarf</h3>\n<table><thead><tr><th>Aderfarbe</th><th>Signal</th><th>Anschluss</th></tr></thead><tbody><tr><td>Braun</td><td><code>GND</code></td><td>Gemeinsame Masse (0 V) — externe Versorgungsmasse immer mit MCU-GND verbinden</td></tr><tr><td>Rot</td><td><code>VCC</code></td><td>5-V-Versorgung (ab 2 Servos oder Last eigene 5-V-Quelle verwenden)</td></tr><tr><td>Orange</td><td><code>SIG</code></td><td>Steuerpuls-Ausgang der <strong>MCU</strong></td></tr></tbody></table></div>",
+      "flowNote": "Ein internes Potentiometer regelt die Welle im geschlossenen Regelkreis auf die vorgegebene Pulsbreite.",
+      "hardwarePitfalls": [
+        {
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "SG90-Blockierströme erreichen 500–700 mA; mehrere oder belastete Servos am USB-5-V-Port verursachen MCU-Resets (Brown-out). Eigene 5-V-Versorgung mit gemeinsamem GND nutzen."
+        },
+        {
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Mechanisches Blockieren an den 0°/180°-Anschlägen beschädigt das Kunststoffgetriebe und führt zu dauerhaft hohem Blockierstrom."
+        }
+      ]
+    }
+  },
+  "drivers": {
+    "bmp280": {
+      "title": "BMP280 Luftdruck- & Temperatursensor",
+      "summary": "Heap-freier I2C-Treiber für kompensierte Temperatur (°C), absoluten Luftdruck (Pa) und barometrische Höhenschätzung (m).",
+      "apiDocs": {
+        "initBMP280": {
+          "desc": "Startet den I2C-Bus, prüft die Chip-ID 0x58, lädt die Werkskalibrierwerte und aktiviert den normalen Messmodus.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (BMP280_ADDR_DEFAULT = 0x76 oder BMP280_ADDR_ALT = 0x77)."
+          },
+          "returns": "true, wenn ein BMP280 mit Chip-ID 0x58 antwortet und konfiguriert wurde; sonst false."
+        },
+        "getBMP280Temperature": {
+          "desc": "Liest den 20-Bit-Rohwert der Temperatur und wendet die Integer-Kompensationsformel an.",
+          "returns": "Kompensierte Temperatur in Grad Celsius (°C) oder NAN bei einem I2C-Lesefehler."
+        },
+        "getBMP280Pressure": {
+          "desc": "Aktualisiert zuerst die interne Temperaturkompensation (tFine), liest den 20-Bit-Druckwert und berechnet den 64-Bit-kompensierten Luftdruck.",
+          "returns": "Absoluter Luftdruck in Pascal (Pa; durch 100.0f teilen für hPa) oder NAN bei I2C-Fehler."
+        },
+        "getBMP280Altitude": {
+          "desc": "Schätzt die Höhe über Meeresspiegel aus dem aktuellen Luftdruck anhand der barometrischen Höhenformel.",
+          "params": {
+            "seaLevelhPa": "Referenzdruck auf Meereshöhe in Hektopascal (hPa, Standardatmosphäre 1013.25f)."
+          },
+          "returns": "Geschätzte Höhe in Metern (m) oder NAN bei ungültigem Druck- oder Referenzwert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmp280-address-0x76-vs-0x77",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Der Treiber verwendet standardmäßig die I2C-Adresse 0x76 (BMP280_ADDR_DEFAULT). Module mit SDO auf HIGH nutzen 0x77 — bei fehlgeschlagener Initialisierung BMP280_ADDR_ALT an initBMP280() übergeben."
+        },
+        {
+          "id": "bmp280-weather-altitude-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Wetterbedingte Luftdruckänderungen verschieben die berechnete Höhe um ca. 8,5 m pro 1 hPa. Für genaue Höhen den lokalen QNH-Meereshöhendruck an getBMP280Altitude() übergeben."
+        },
+        {
+          "id": "bmp280-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Ein zweiter Aufruf von initBMP280() überschreibt gespeicherte I2C-Adresse und Kalibrierdaten. Mit diesem Treiber ist nur ein BMP280 gleichzeitig betreibbar."
+        },
+        {
+          "id": "bmp280-bme280-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "initBMP280() prüft strikt auf Chip-ID 0x58. Ein BME280-Modul meldet 0x60 und lässt initBMP280() mit false fehlschlagen."
+        }
+      ],
+      "cardinalityNote": "Speichert aktive I2C-Adresse und Werkskalibrierdaten in modulprivaten statischen Variablen; unterstützt eine aktive BMP280-Instanz pro Programm.",
+      "loopHint": "Kein periodischer Update-Aufruf erforderlich; Temperatur, Druck oder Höhe einfach bei Bedarf auslesen.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Mit <code>#include &lt;kcomp_bmp280.h&gt;</code> wird der heap-freie C-Treiber eingebunden. Bei der Initialisierung liest der Treiber alle Werkskalibrierregister aus und berechnet Temperatur (32-Bit-Integer) sowie Luftdruck (64-Bit-Integer) über vier flache C-Funktionen.</p>\n<h3>Öffentliche Konstanten &amp; Funktionen</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Beschreibung</th></tr></thead><tbody><tr><td><code>BMP280_ADDR_DEFAULT</code> / <code>BMP280_ADDR_ALT</code></td><td>Makro</td><td><code>0x76</code> (Standard) und <code>0x77</code> (Alternative I2C-Adresse)</td></tr><tr><td><code>bool initBMP280(uint8_t address = BMP280_ADDR_DEFAULT)</code></td><td><code>init</code></td><td>Startet I2C, prüft Chip-ID <code>0x58</code>, lädt Kalibrierdaten, aktiviert Normalmodus (~5 ms)</td></tr><tr><td><code>float getBMP280Temperature()</code></td><td><code>read</code></td><td>Liefert die kompensierte Temperatur in <code>°C</code> (oder <code>NAN</code> bei I2C-Fehler)</td></tr><tr><td><code>float getBMP280Pressure()</code></td><td><code>read</code></td><td>Aktualisiert <code>tFine</code> und liefert den absoluten Luftdruck in <code>Pa</code> (durch <code>100.0f</code> für <code>hPa</code>)</td></tr><tr><td><code>float getBMP280Altitude(float seaLevelhPa = 1013.25f)</code></td><td><code>read</code></td><td>Berechnet die Höhe in Metern aus aktuellem Druck und Referenzdruck <code>seaLevelhPa</code></td></tr></tbody></table>\n<h3>Minimalbeispiel</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_bmp280.h&gt;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!initBMP280(BMP280_ADDR_DEFAULT)) {\n    Serial.println(&quot;BMP280 nicht gefunden (BMP280_ADDR_ALT testen)&quot;);\n    while (1) { delay(100); }\n  }\n}\n\nvoid loop() {\n  float tempC = getBMP280Temperature();\n  float pressureHpa = getBMP280Pressure() / 100.0f;\n  float altitudeM = getBMP280Altitude(1013.25f);\n\n  Serial.print(&quot;T=&quot;); Serial.print(tempC);\n  Serial.print(&quot; C  P=&quot;); Serial.print(pressureHpa);\n  Serial.print(&quot; hPa  Hoehe=&quot;); Serial.print(altitudeM); Serial.println(&quot; m&quot;);\n  delay(1000);\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Aufgabe 1 — Klima-Monitor (Basis):</strong> Initialisiere den BMP280, gib Temperatur (<code>°C</code>) und Luftdruck (<code>hPa</code>) sekündlich seriell aus und fange fehlgeschlagene Lesezugriffe mit <code>isnan()</code> ab.</li><li><strong>Aufgabe 2 — Relativer Höhenmesser (Erweiterung):</strong> Speichere in <code>setup()</code> den Startdruck als Referenz (<code>Pa / 100.0f</code>) und übergib ihn an <code>getBMP280Altitude()</code>, sodass beim Anheben um 1–2 m die relative Höhenänderung ab <code>0,0 m</code> angezeigt wird.</li><li><strong>Aufgabe 3 — Adress-Fallback &amp; Bus-Diagnose (Fehlersuche):</strong> Implementiere eine automatische Erkennung, die zuerst <code>BMP280_ADDR_DEFAULT</code> und bei Fehlschlag <code>BMP280_ADDR_ALT</code> prüft, die erkannte Adresse meldet und erklärt, warum die Chip-ID-Prüfung ungültige Messwerte verhindert.</li></ol></div>"
+    },
+    "button_start": {
+      "title": "Onboard START-Taster",
+      "summary": "Nicht-blockierende Entprellung und Gesten-Zustandsmaschine (Klick, Doppelklick, Langdruck/Loslassen) sowie Direktabfrage für den Onboard-START-Taster an D3.",
+      "apiDocs": {
+        "initButtonStart": {
+          "desc": "Konfiguriert Pin D3 als INPUT (externer 10-kΩ-Pull-down, aktiv HIGH) und setzt Entprellung und Zustandsmaschine zurück.",
+          "returns": "Kein Rückgabewert."
+        },
+        "isButtonStartPressed": {
+          "desc": "Liest den unmittelbaren Rohzustand des START-Tasters ohne Software-Entprellung.",
+          "returns": "true solange der Taster gedrückt ist (HIGH); false im losgelassenen Zustand (LOW)."
+        },
+        "updateButtonStart": {
+          "desc": "Tastet den Eingang ab, wendet den 25-ms-Entprellfilter an, schaltet die Gesten-FSM weiter und ruft registrierte Callbacks auf.",
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartClick": {
+          "desc": "Registriert eine Callback-Funktion für einen erkannten Einfachklick (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Einfachklick oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartDoubleClick": {
+          "desc": "Registriert eine Callback-Funktion für einen Doppelklick innerhalb von 200 ms (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Doppelklick oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartLongPressed": {
+          "desc": "Registriert eine Callback-Funktion, sobald der Taster mindestens 600 ms gehalten wird (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Langdruck-Beginn oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartLongReleased": {
+          "desc": "Registriert eine Callback-Funktion beim Loslassen nach einem Langdruck (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Langdruck-Ende oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "button-start-dip-s1-4",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der DIP-Schalter S1-4 muss auf ON stehen, damit der Onboard-START-Taster mit D3 verbunden ist. Bei OFF reagiert der Taster nicht."
+        },
+        {
+          "id": "button-start-blocking-delay",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Blockierende delay()-Aufrufe über 20 ms lassen updateButtonStart() verhungern — kurze Klicks und Doppelklicks (25 ms Entprellung, 200 ms Klickfenster) gehen verloren."
+        },
+        {
+          "id": "button-start-callback-parens",
+          "severity": "warning",
+          "category": "api",
+          "text": "Callback-Funktionsnamen ohne Klammern übergeben (attachButtonStartClick(onClick), nicht onClick()). Mit () wird die Funktion sofort ausgeführt statt registriert."
+        },
+        {
+          "id": "button-start-raw-bounce",
+          "severity": "tip",
+          "category": "physics",
+          "text": "isButtonStartPressed() liest den ungefilterten Pegel inklusive mechanischem Kontaktprellen. Für saubere Ereignisse updateButtonStart() mit Callbacks nutzen."
+        }
+      ],
+      "cardinalityNote": "Fest an den einzelnen Onboard-START-Taster des K-Comp V2 (D3, DIP S1-4) gebunden.",
+      "loopHint": "Für Event-Callbacks updateButtonStart() mindestens alle 20 ms (>= 50 Hz) ohne blockierendes delay() aufrufen.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Mit <code>#include &lt;kcomp_button_start.h&gt;</code> (bindet auch die Zeitkonstanten und <code>ButtonCallback</code> aus <code>kcomp_button.h</code> ein) wird der Treiber eingebunden. Auf dem K-Comp V2 liegt der START-Taster fest an <strong><code>D3</code></strong> (<code>BUTTON_START_PIN</code>), sobald <strong>DIP-Schalter S1-4 auf ON</strong> steht.</p>\n<p>Der Treiber bietet zwei Betriebsarten:</p>\n<ol><li><strong>Direktabfrage (<code>isButtonStartPressed()</code>):</strong> Unmittelbarer Rohpegel (z. B. solange eine Taste gehalten wird).</li><li><strong>Nicht-blockierende Gesten-Callbacks (<code>updateButtonStart()</code>):</strong> 25 ms Entprellung (<code>BUTTON_DEBOUNCE_MS</code>), 200 ms Doppelklick-Fenster (<code>BUTTON_CLICK_MS</code>) und 600 ms Langdruck-Schwelle (<code>BUTTON_LONG_PRESS_MS</code>). <strong><code>updateButtonStart()</code> mindestens alle 20 ms (≥ 50 Hz) in <code>loop()</code> aufrufen.</strong></li></ol>\n<h3>Öffentliche Symbole &amp; Funktionen</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Beschreibung</th></tr></thead><tbody><tr><td><code>BUTTON_START_PIN</code></td><td>Makro</td><td>Fester Pin <code>3</code> (<code>D3</code>, DIP S1-4 ON)</td></tr><tr><td><code>typedef void (*ButtonCallback)(void)</code></td><td>Typ</td><td>Funktionszeiger-Signatur für Callbacks (aus <code>kcomp_button.h</code>)</td></tr><tr><td><code>void initButtonStart()</code></td><td><code>init</code></td><td>Konfiguriert <code>D3</code> als <code>INPUT</code> und setzt Entprellung &amp; FSM zurück</td></tr><tr><td><code>bool isButtonStartPressed()</code></td><td><code>read</code></td><td>Liefert unmittelbaren Rohzustand (<code>true</code> bei <code>HIGH</code>, ungefiltert)</td></tr><tr><td><code>void updateButtonStart()</code></td><td><code>update</code></td><td>Führt 25-ms-Entprellung und Gesten-FSM aus; alle ≤ 20 ms aufrufen</td></tr><tr><td><code>void attachButtonStartClick(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registriert Einfachklick-Handler (<code>NULL</code> zum Abmelden)</td></tr><tr><td><code>void attachButtonStartDoubleClick(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registriert Doppelklick-Handler (innerhalb von 200 ms)</td></tr><tr><td><code>void attachButtonStartLongPressed(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registriert Handler nach ≥ 600 ms Haltedauer</td></tr><tr><td><code>void attachButtonStartLongReleased(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Registriert Handler beim Loslassen nach einem Langdruck</td></tr></tbody></table>\n<h3>Ereignisgesteuertes Minimalbeispiel</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_button_start.h&gt;\n\nvoid onStartClick()       { Serial.println(&quot;Einfachklick&quot;); }\nvoid onStartDoubleClick() { Serial.println(&quot;Doppelklick&quot;); }\nvoid onStartLongPress()   { Serial.println(&quot;Langdruck&quot;); }\n\nvoid setup() {\n  Serial.begin(115200);\n  initButtonStart();\n  attachButtonStartClick(onStartClick);\n  attachButtonStartDoubleClick(onStartDoubleClick);\n  attachButtonStartLongPressed(onStartLongPress);\n}\n\nvoid loop() {\n  updateButtonStart(); // Zykluszeit &lt;= 20 ms einhalten\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Aufgabe 1 — Gesten-Konsole (Basis):</strong> Prüfe DIP S1-4 = ON, registriere alle vier Callbacks (<code>Click</code>, <code>DoubleClick</code>, <code>LongPressed</code>, <code>LongReleased</code>) und überprüfe jede Geste im seriellen Monitor.</li><li><strong>Aufgabe 2 — Modus-Umschalter mit Zähler (Erweiterung):</strong> Implementiere eine Zustandssteuerung: Einfachklick erhöht den Modus (<code>0..3</code>), Doppelklick setzt auf <code>0</code> zurück und Langdruck schaltet zwischen Aktiv und Pause um — komplett ohne <code>delay()</code>.</li><li><strong>Aufgabe 3 — Prell- &amp; Timing-Analyse (Fehlersuche):</strong> Füge testweise ein <code>delay(250)</code> in <code>loop()</code> ein und dokumentiere, warum Klicks/Doppelklicks verloren gehen; vergleiche danach Rohflanken-Zählung über <code>isButtonStartPressed()</code> mit dem entprellten <code>attachButtonStartClick()</code>.</li></ol></div>"
+    },
+    "ds18b20": {
+      "title": "DS18B20 Wasserdichter 1-Wire-Temperatursensor",
+      "summary": "Abhängigkeitsfreier 1-Wire-Treiber mit nicht-blockierender 750-ms-Messabfrage und CRC-8-Prüfsumme.",
+      "apiDocs": {
+        "initDS18B20": {
+          "desc": "Konfiguriert den 1-Wire-Datenpin, setzt den Messzustand zurück und prüft den 1-Wire-Presence-Puls.",
+          "params": {
+            "pin": "Digitaler GPIO-Pin für die DS18B20-Datenleitung DQ (mit externem 4,7-kΩ-Pull-up zu VCC)."
+          },
+          "returns": "true, wenn ein DS18B20-Presence-Puls erkannt wurde; false bei fehlendem Sensor oder fehlendem Pull-up."
+        },
+        "requestDS18B20": {
+          "desc": "Sendet SKIP_ROM (0xCC) und CONVERT_T (0x44), um eine nicht-blockierende 12-Bit-Temperaturmessung (~750 ms) zu starten.",
+          "returns": "Kein Rückgabewert."
+        },
+        "getDS18B20Data": {
+          "desc": "Prüft, ob seit requestDS18B20() mindestens 750 ms vergangen sind; liest dann den 9-Byte-Scratchpad aus und prüft die CRC-8-Summe.",
+          "returns": "DS18B20Data-Struct mit isValid=true und temperatureC (°C) bei gültiger CRC-8; sonst isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ds18b20-missing-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Ein externer 4,7-kΩ-Pull-up-Widerstand zwischen DQ (Daten) und 5V/VCC ist zwingend erforderlich. Ohne Pull-up bleibt der Open-Drain-Bus undefiniert und initDS18B20() schlägt fehl."
+        },
+        {
+          "id": "ds18b20-singleton-skip-rom",
+          "severity": "warning",
+          "category": "api",
+          "text": "Der Treiber nutzt SKIP_ROM (0xCC) und einen einzelnen statischen Pin. Mehrere DS18B20 am selben Bus führen zu Datenkollisionen."
+        },
+        {
+          "id": "ds18b20-submerge-sleeve",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Nur die Metallhülse ist dauerhaft wasserdicht. Das Eintauchen des schwarzen Schrumpfschlauchs in heißes Wasser löst den Kleber und zerstört den Sensor."
+        },
+        {
+          "id": "ds18b20-isr-jitter",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Jeder 1-Wire-Bit-Slot sperrt Interrupts für bis zu 70 µs (insgesamt ca. 7 ms beim Auslesen). Bei gleichzeitigen Timer1-Servos kann leichter Jitter auftreten."
+        }
+      ],
+      "cardinalityNote": "Nutzt eine einzelne statische Pin-Variable und sendet SKIP_ROM (0xCC); pro Projekt wird genau ein DS18B20 unterstützt.",
+      "loopHint": "Einmal requestDS18B20() starten und in loop() regelmäßig getDS18B20Data() abfragen; nach 750 ms liefert ein Aufruf isValid=true, danach erneut requestDS18B20() auslösen.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Mit <code>#include &lt;kcomp_ds18b20.h&gt;</code> wird der eigenständige C-Treiber ohne externe 1-Wire-Bibliothek eingebunden. Reset, Mikrosekunden-Bit-Slots und CRC-8 laufen intern. Die 750-ms-Messung erfolgt <strong>nicht-blockierend</strong> über Starten und Abfragen.</p>\n<h3>Öffentliche Struktur &amp; Funktionen</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Beschreibung</th></tr></thead><tbody><tr><td><code>struct DS18B20Data</code></td><td>Typ</td><td>Felder: <code>bool isValid</code> (<code>true</code> nach 750 ms und gültiger CRC-8) sowie <code>float temperatureC</code> (<code>°C</code>)</td></tr><tr><td><code>bool initDS18B20(uint8_t pin)</code></td><td><code>init</code></td><td>Konfiguriert <code>pin</code> und prüft den 1-Wire-Presence-Puls (~1 ms); liefert <code>false</code> bei fehlendem Sensor</td></tr><tr><td><code>void requestDS18B20()</code></td><td><code>act</code></td><td>Sendet <code>SKIP_ROM (0xCC)</code> + <code>CONVERT_T (0x44)</code> zum Start der 750-ms-Messung (~2,1 ms Buszeit)</td></tr><tr><td><code>DS18B20Data getDS18B20Data()</code></td><td><code>read</code></td><td>Kehrt vor Ablauf von 750 ms sofort mit <code>isValid = false</code> zurück; liest danach 9 Bytes + CRC-8 (~6,9 ms)</td></tr></tbody></table>\n<h3>Nicht-blockierendes Minimalbeispiel</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_ds18b20.h&gt;\n\n#define DS18B20_PIN 12\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!initDS18B20(DS18B20_PIN)) {\n    Serial.println(&quot;DS18B20 nicht gefunden! 4,7k Pull-up pruefen.&quot;);\n    while (1) { delay(100); }\n  }\n  requestDS18B20();\n}\n\nvoid loop() {\n  DS18B20Data reading = getDS18B20Data();\n  if (reading.isValid) {\n    Serial.print(&quot;Temperatur: &quot;);\n    Serial.print(reading.temperatureC);\n    Serial.println(&quot; C&quot;);\n    requestDS18B20();\n  }\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Aufgabe 1 — Nicht-blockierendes Thermometer (Basis):</strong> Schließe den DS18B20 an <code>D12</code> mit 4,7-kΩ-Pull-up an, lies die Temperatur zyklisch aus und lasse parallel eine LED per <code>millis()</code> im 100-ms-Takt blinken, um den nicht-blockierenden Ablauf nachzuweisen.</li><li><strong>Aufgabe 2 — Min-/Max-Temperaturlogger (Erweiterung):</strong> Speichere die kleinste und größte gültige Temperatur seit Programmstart und gib bei jedem <code>reading.isValid</code> die Werte <code>Aktuell / Min / Max</code> aus.</li><li><strong>Aufgabe 3 — Pull-up- &amp; Ausfalldiagnose (Fehlersuche):</strong> Entferne testweise den 4,7-kΩ-Pull-up und beobachte <code>initDS18B20() == false</code>. Ergänze eine Laufzeit-Überwachung, die eine Störung meldet, wenn innerhalb von 1500 ms kein gültiger CRC-8-Messwert eintrifft.</li></ol></div>"
+    },
+    "servo_sg90": {
+      "title": "SG90 Mikro-Servo (180° Positionier- & 360° Endlos-Servo)",
+      "summary": "Abhängigkeitsfreier Mehrkanal-Servotreiber (bis zu 4 Kanäle) über AVR-Timer1-Compare-ISR auf ATmega328P oder natives LEDC-PWM auf ESP32-S3.",
+      "apiDocs": {
+        "initServo": {
+          "desc": "Bindet Servokanal id (0..3) an einen beliebigen digitalen Ausgangspin, startet die 50-Hz-Pulserzeugung und setzt den Neutralpuls (1500 µs).",
+          "params": {
+            "id": "Kanalindex von 0 bis 3 (SERVO_MAX_COUNT - 1).",
+            "pin": "Beliebiger digitaler Ausgangspin (kein Hardware-PWM-Pin nötig).",
+            "type": "Servotyp-Konstante: SERVO_TYPE_180 (Positionier-Servo) oder SERVO_TYPE_360 (Endlos-Servo)."
+          },
+          "returns": "true, wenn id und pin gültig sind und der Kanal aktiviert wurde; sonst false."
+        },
+        "setServoAngle": {
+          "desc": "Setzt den Zielwinkel für einen SERVO_TYPE_180-Kanal (bildet 0..180° auf 544..2400 µs ab; wird bei 360°-Kanälen ignoriert).",
+          "params": {
+            "id": "Kanalindex (0..3), initialisiert als SERVO_TYPE_180.",
+            "angle": "Zielwinkel in Grad (begrenzt auf 0..180)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setServoSpeed": {
+          "desc": "Setzt Drehrichtung und Geschwindigkeit für einen SERVO_TYPE_360-Endlos-Servo (wird bei 180°-Kanälen ignoriert).",
+          "params": {
+            "id": "Kanalindex (0..3), initialisiert als SERVO_TYPE_360.",
+            "speed": "Geschwindigkeit in Prozent, begrenzt auf -100 (rückwärts) .. 0 (Stopp) .. +100 (vorwärts)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopServo": {
+          "desc": "Setzt einen SERVO_TYPE_360-Kanal auf den Neutralpuls (1500 µs) zum Anhalten; SERVO_TYPE_180-Kanäle halten weiter ihren aktuellen Winkel.",
+          "params": {
+            "id": "Kanalindex (0..3)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "servo-timer1-disables-d9-d10-pwm",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Auf dem ATmega328P belegt dieser Treiber Timer1 exklusiv (ISR TIMER1_COMPA). Dadurch ist analogWrite()-PWM auf D9 und D10 deaktiviert und kollidiert mit anderen Timer1-Treibern (z. B. RF433)."
+        },
+        {
+          "id": "servo-any-digital-pin",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Es ist KEIN Hardware-PWM-Pin erforderlich: Die AVR-Timer1-ISR schaltet jeden beliebigen digitalen Ausgangspin direkt über Port-Register."
+        },
+        {
+          "id": "servo-power-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Blockierte oder mehrere SG90-Servos ziehen Stromspitzen von 500–700 mA und können am USB-Port einen MCU-Reset (Brown-out) auslösen. Bei 2+ Servos oder Last eine eigene 5-V-Versorgung mit gemeinsamem GND verwenden."
+        },
+        {
+          "id": "servo-type-mismatch",
+          "severity": "warning",
+          "category": "api",
+          "text": "Die Typprüfung ignoriert unpassende Aufrufe: setServoAngle() wirkt nicht auf SERVO_TYPE_360-Kanäle, und setServoSpeed()/stopServo() wirken nicht auf SERVO_TYPE_180-Kanäle."
+        }
+      ],
+      "cardinalityNote": "Unterstützt bis zu 4 Servokanäle gleichzeitig (IDs 0..3) an beliebigen digitalen Ausgangspins.",
+      "loopHint": "Die 50-Hz-Servopulse laufen im Hintergrund über Timer1-ISR (ATmega328P) bzw. LEDC-Hardware (ESP32-S3); keine Update-Funktion in loop() erforderlich.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Mit <code>#include &lt;kcomp_servo_sg90.h&gt;</code> wird der abhängigkeitsfreie Treiber für bis zu <strong>4 unabhängige Servokanäle (<code>id = 0..3</code>)</strong> ohne <code>Servo.h</code> eingebunden:</p>\n<ul><li><strong>ATmega328P:</strong> Nutzt eine eigene <strong>Timer1-Compare-ISR (<code>TIMER1_COMPA</code>)</strong> mit direktem Port-Register-Zugriff — daher funktioniert <strong>jeder beliebige digitale Ausgangspin</strong> (kein Hardware-PWM-Pin nötig!). Durch die exklusive Timer1-Belegung ist <code>analogWrite()</code>-PWM auf <strong><code>D9</code> und <code>D10</code> deaktiviert</strong> und der Treiber kollidiert mit anderen Timer1-Treibern (z. B. RF433).</li><li><strong>ESP32-S3:</strong> Erzeugt 14-Bit-50-Hz-Signale per Hardware-LEDC auf jedem ausgangsfähigen GPIO.</li></ul>\n<h3>Öffentliche Makros &amp; Funktionen</h3>\n<table><thead><tr><th>Symbol</th><th>Phase</th><th>Beschreibung</th></tr></thead><tbody><tr><td><code>SERVO_TYPE_180</code> / <code>SERVO_TYPE_360</code> / <code>SERVO_MAX_COUNT</code></td><td>Makro</td><td>Typkonstanten (<code>0</code>, <code>1</code>) und Kanalanzahl (<code>4</code>)</td></tr><tr><td><code>bool initServo(uint8_t id, uint8_t pin, uint8_t type)</code></td><td><code>init</code></td><td>Bindet Kanal <code>0..3</code> an einen digitalen Ausgangspin und setzt 1500-µs-Neutralpuls</td></tr><tr><td><code>void setServoAngle(uint8_t id, uint8_t angle)</code></td><td><code>act</code></td><td>Fährt einen <code>SERVO_TYPE_180</code>-Kanal auf <code>0..180°</code> (544–2400 µs); bei 360° ignoriert</td></tr><tr><td><code>void setServoSpeed(uint8_t id, int8_t speed)</code></td><td><code>act</code></td><td>Setzt <code>-100..+100 %</code> bei <code>SERVO_TYPE_360</code>; bei 180° ignoriert</td></tr><tr><td><code>void stopServo(uint8_t id)</code></td><td><code>act</code></td><td>Stoppt einen <code>SERVO_TYPE_360</code>-Servo (1500 µs); <code>SERVO_TYPE_180</code> hält seinen Winkel</td></tr></tbody></table>\n<h3>Minimalbeispiel Positionierung</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_servo_sg90.h&gt;\n\n#define SERVO0_ID  0\n#define SERVO0_PIN 6\n\nvoid setup() {\n  initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);\n  setServoAngle(SERVO0_ID, 90);\n}\n\nvoid loop() {\n  setServoAngle(SERVO0_ID, 0);\n  delay(1000);\n  setServoAngle(SERVO0_ID, 90);\n  delay(1000);\n  setServoAngle(SERVO0_ID, 180);\n  delay(1000);\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Aufgabe 1 — Sanfter Schwenk ohne Anschlag (Basis):</strong> Schließe einen SG90 an <code>D6</code> an, schwenke per <code>millis()</code> (ohne blockierendes <code>delay()</code>) in <code>5°</code>-Schritten zwischen <code>10°</code> und <code>170°</code> und prüfe, dass der Servo an den Endpunkten nicht brummt.</li><li><strong>Aufgabe 2 — Synchroner Zweikanal-Betrieb (Erweiterung):</strong> Betreibe zwei Servos (<code>id = 0</code> an <code>D6</code>, <code>id = 1</code> an <code>D7</code>) gegenläufig (<code>angle</code> bzw. <code>180 - angle</code>) und achte auf die Stromversorgung sowie freie <code>D9</code>/<code>D10</code>-Pins.</li><li><strong>Aufgabe 3 — Timer1- &amp; Typ-Diagnose (Fehlersuche):</strong> Teste gezielt einen <code>setServoSpeed()</code>-Aufruf auf einem <code>SERVO_TYPE_180</code>-Kanal und erkläre anhand der Timer1-Register, warum ein LED-Fade per <code>analogWrite()</code> auf <code>D9</code> nach <code>initServo()</code> nicht mehr funktioniert.</li></ol></div>"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+name: K-Comp CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Styleguide, SSOT Pack v3 & Docs Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema for cross-validation
+        run: python3 -m pip install --upgrade --quiet jsonschema
+
+      - name: Validate kcomp_* libraries against STYLEGUIDE.md
+        run: python3 tools/check_repo.py avr/libraries
+
+      - name: Validate SSOT Driver Pack v3 (schema, drift, hygiene, freshness, PDFs)
+        run: python3 tools/validate_pack.py
+
+      - name: Run Python unit, schema, drift & hygiene test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify structured module docs PDF build (2-3 A4 pages)
+        run: |
+          python3 tools/build_docs.py \
+            --docs-root docs/modules \
+            --pdf-out /tmp/kcomp-docs-ci \
+            --pdf-engine auto \
+            --check-pages
+
+      - name: Verify reproducible AVR board package build
+        run: |
+          cp package_kcomp_index.json /tmp/package_kcomp_index.ci.json
+          python3 tools/build_board_package.py \
+            --avr-dir avr \
+            --version 2.0.0 \
+            --base-url https://github.com/andkuc/k-comp-next/releases/download \
+            --output /tmp/kcomp-avr-2.0.0-run1.zip \
+            --index /tmp/package_kcomp_index.ci.json
+          python3 tools/build_board_package.py \
+            --avr-dir avr \
+            --version 2.0.0 \
+            --base-url https://github.com/andkuc/k-comp-next/releases/download \
+            --output /tmp/kcomp-avr-2.0.0-run2.zip \
+            --index /tmp/package_kcomp_index.ci.json
+          SHA1=$(sha256sum /tmp/kcomp-avr-2.0.0-run1.zip | awk '{print $1}')
+          SHA2=$(sha256sum /tmp/kcomp-avr-2.0.0-run2.zip | awk '{print $1}')
+          echo "Run 1 SHA-256: $SHA1"
+          echo "Run 2 SHA-256: $SHA2"
+          test "$SHA1" = "$SHA2"
+
+      - name: Upload Driver Pack v3, PDFs & Board Package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kcomp-v3-artifacts
+          path: |
+            kcomp-manifest.json
+            package_kcomp_index.json
+            dist/packs/kcomp-avr-v2/
+            dist/docs/
+            /tmp/kcomp-avr-2.0.0-run1.zip

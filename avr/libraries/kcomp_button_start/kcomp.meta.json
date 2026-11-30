@@ -1,0 +1,339 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "button_start",
+  "componentIds": ["onboard_start"],
+  "targets": ["atmega328p"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "avr-only"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "fixed_onboard_hardware"
+  },
+  "sramBytes": {
+    "default": 26
+  },
+  "mcuResources": {
+    "dips": [4],
+    "fixedPinsByMcu": {
+      "atmega328p": ["D3"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["digital_in"],
+      "fixedPinByMcu": {
+        "atmega328p": "D3"
+      },
+      "noteCode": "onboard_dip_s1_4_active_high"
+    }
+  ],
+  "loopContract": {
+    "required": true,
+    "updateFn": "updateButtonStart()",
+    "maxPeriodMs": 20,
+    "minCallHz": 50,
+    "blocking": false,
+    "delaySensitive": true
+  },
+  "depends": ["kcomp_button"],
+  "docRef": {
+    "slug": "button_start",
+    "pdfPath": "dist/docs/button_start/button_start.{locale}.pdf"
+  },
+  "functions": {
+    "initButtonStart": {
+      "phase": "init",
+      "call": "initButtonStart()",
+      "blocking": false
+    },
+    "isButtonStartPressed": {
+      "phase": "read",
+      "call": "isButtonStartPressed()",
+      "blocking": false
+    },
+    "updateButtonStart": {
+      "phase": "update",
+      "call": "updateButtonStart()",
+      "blocking": false
+    },
+    "attachButtonStartClick": {
+      "phase": "callback",
+      "call": "attachButtonStartClick(onStartClick)",
+      "blocking": false
+    },
+    "attachButtonStartDoubleClick": {
+      "phase": "callback",
+      "call": "attachButtonStartDoubleClick(onStartDoubleClick)",
+      "blocking": false
+    },
+    "attachButtonStartLongPressed": {
+      "phase": "callback",
+      "call": "attachButtonStartLongPressed(onStartLongPressed)",
+      "blocking": false
+    },
+    "attachButtonStartLongReleased": {
+      "phase": "callback",
+      "call": "attachButtonStartLongReleased(onStartLongReleased)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_button_start.h>"],
+      "defines": [],
+      "globals": [],
+      "helpers": [
+        "void onStartClick() {",
+        "  Serial.println(\"START clicked\");",
+        "}"
+      ],
+      "setup": [
+        "initButtonStart();",
+        "attachButtonStartClick(onStartClick);"
+      ],
+      "loop": [
+        "updateButtonStart();"
+      ]
+    },
+    "polling": {
+      "includes": ["#include <kcomp_button_start.h>"],
+      "setup": [
+        "initButtonStart();"
+      ],
+      "loop": [
+        "if (isButtonStartPressed()) {",
+        "  Serial.println(\"START held\");",
+        "}"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "Onboard START Button",
+      "summary": "Non-blocking debounce and gesture state machine (click, double-click, long press/release) plus raw polling for the onboard START button on D3.",
+      "cardinalityNote": "Bound to the single onboard START tactile switch on K-Comp V2 (D3, DIP S1-4).",
+      "loopHint": "Call updateButtonStart() at least every 20 ms (>= 50 Hz) without blocking delay() calls when using event callbacks.",
+      "apiDocs": {
+        "initButtonStart": {
+          "desc": "Configures pin D3 as INPUT (external 10 kΩ pull-down, active HIGH) and resets the internal debounce and gesture state machine.",
+          "returns": "None."
+        },
+        "isButtonStartPressed": {
+          "desc": "Reads the immediate raw digital input state of the START button without software debouncing.",
+          "returns": "true while the button is pressed (HIGH); false when released (LOW)."
+        },
+        "updateButtonStart": {
+          "desc": "Samples the input, applies the 25 ms software debounce filter, advances the gesture state machine, and invokes registered callbacks.",
+          "returns": "None."
+        },
+        "attachButtonStartClick": {
+          "desc": "Registers a callback function invoked after a confirmed single click (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke on single click, or NULL."
+          },
+          "returns": "None."
+        },
+        "attachButtonStartDoubleClick": {
+          "desc": "Registers a callback function invoked when two clicks occur within the 200 ms window (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke on double click, or NULL."
+          },
+          "returns": "None."
+        },
+        "attachButtonStartLongPressed": {
+          "desc": "Registers a callback function invoked once the button is held continuously for at least 600 ms (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke when a long press triggers, or NULL."
+          },
+          "returns": "None."
+        },
+        "attachButtonStartLongReleased": {
+          "desc": "Registers a callback function invoked when the button is released after a long press (pass NULL to detach).",
+          "params": {
+            "callback": "Function pointer of type void (*)(void) to invoke after a long press release, or NULL."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "button-start-dip-s1-4",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "DIP switch S1-4 must be switched ON to connect the onboard START button to D3. If S1-4 is OFF, the button never triggers."
+        },
+        {
+          "id": "button-start-blocking-delay",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Blocking delay() calls longer than 20 ms starve updateButtonStart(), causing missed short taps and broken double-click detection (25 ms debounce, 200 ms click window)."
+        },
+        {
+          "id": "button-start-callback-parens",
+          "severity": "warning",
+          "category": "api",
+          "text": "Pass callback function names without parentheses (attachButtonStartClick(onClick), not onClick()). Adding () calls the function immediately instead of registering it."
+        },
+        {
+          "id": "button-start-raw-bounce",
+          "severity": "tip",
+          "category": "physics",
+          "text": "isButtonStartPressed() reads the raw contact level and observes mechanical contact bounce. Use updateButtonStart() with callbacks for clean edge events."
+        }
+      ]
+    },
+    "de": {
+      "title": "Onboard START-Taster",
+      "summary": "Nicht-blockierende Entprellung und Gesten-Zustandsmaschine (Klick, Doppelklick, Langdruck/Loslassen) sowie Direktabfrage für den Onboard-START-Taster an D3.",
+      "cardinalityNote": "Fest an den einzelnen Onboard-START-Taster des K-Comp V2 (D3, DIP S1-4) gebunden.",
+      "loopHint": "Für Event-Callbacks updateButtonStart() mindestens alle 20 ms (>= 50 Hz) ohne blockierendes delay() aufrufen.",
+      "apiDocs": {
+        "initButtonStart": {
+          "desc": "Konfiguriert Pin D3 als INPUT (externer 10-kΩ-Pull-down, aktiv HIGH) und setzt Entprellung und Zustandsmaschine zurück.",
+          "returns": "Kein Rückgabewert."
+        },
+        "isButtonStartPressed": {
+          "desc": "Liest den unmittelbaren Rohzustand des START-Tasters ohne Software-Entprellung.",
+          "returns": "true solange der Taster gedrückt ist (HIGH); false im losgelassenen Zustand (LOW)."
+        },
+        "updateButtonStart": {
+          "desc": "Tastet den Eingang ab, wendet den 25-ms-Entprellfilter an, schaltet die Gesten-FSM weiter und ruft registrierte Callbacks auf.",
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartClick": {
+          "desc": "Registriert eine Callback-Funktion für einen erkannten Einfachklick (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Einfachklick oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartDoubleClick": {
+          "desc": "Registriert eine Callback-Funktion für einen Doppelklick innerhalb von 200 ms (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Doppelklick oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartLongPressed": {
+          "desc": "Registriert eine Callback-Funktion, sobald der Taster mindestens 600 ms gehalten wird (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Langdruck-Beginn oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "attachButtonStartLongReleased": {
+          "desc": "Registriert eine Callback-Funktion beim Loslassen nach einem Langdruck (NULL zum Abmelden).",
+          "params": {
+            "callback": "Funktionszeiger vom Typ void (*)(void) für Langdruck-Ende oder NULL."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "button-start-dip-s1-4",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Der DIP-Schalter S1-4 muss auf ON stehen, damit der Onboard-START-Taster mit D3 verbunden ist. Bei OFF reagiert der Taster nicht."
+        },
+        {
+          "id": "button-start-blocking-delay",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Blockierende delay()-Aufrufe über 20 ms lassen updateButtonStart() verhungern — kurze Klicks und Doppelklicks (25 ms Entprellung, 200 ms Klickfenster) gehen verloren."
+        },
+        {
+          "id": "button-start-callback-parens",
+          "severity": "warning",
+          "category": "api",
+          "text": "Callback-Funktionsnamen ohne Klammern übergeben (attachButtonStartClick(onClick), nicht onClick()). Mit () wird die Funktion sofort ausgeführt statt registriert."
+        },
+        {
+          "id": "button-start-raw-bounce",
+          "severity": "tip",
+          "category": "physics",
+          "text": "isButtonStartPressed() liest den ungefilterten Pegel inklusive mechanischem Kontaktprellen. Für saubere Ereignisse updateButtonStart() mit Callbacks nutzen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Butoni i Integruar START",
+      "summary": "Filtrim jobllokues kundër kërcimit (debounce) dhe makinë gjendjesh për gjeste (klik, klik i dyfishtë, shtypje e gjatë/lëshim) plus lexim i drejtpërdrejtë për butonin START në D3.",
+      "cardinalityNote": "I lidhur fiks me butonin e vetëm të integruar START në K-Comp V2 (D3, DIP S1-4).",
+      "loopHint": "Thirrni updateButtonStart() të paktën çdo 20 ms (>= 50 Hz) pa thirrje bllokuese delay() kur përdorni callbacks.",
+      "apiDocs": {
+        "initButtonStart": {
+          "desc": "Konfiguron pinin D3 si INPUT (pull-down i jashtëm 10 kΩ, aktiv HIGH) dhe rivendos filtrin e debounce dhe makinën e gjesteve.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isButtonStartPressed": {
+          "desc": "Lexon gjendjen e menjëhershme të papërpunuar të butonit START pa filtrim softuerik.",
+          "returns": "true ndërsa butoni është i shtypur (HIGH); false kur është i lëshuar (LOW)."
+        },
+        "updateButtonStart": {
+          "desc": "Lexon hyrjen, zbaton filtrin debounce 25 ms, avancon makinën e gjesteve dhe thërret funksionet callback të regjistruara.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartClick": {
+          "desc": "Regjistron një funksion callback që thirret pas një kliki të vetëm të konfirmuar (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për klik të vetëm, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartDoubleClick": {
+          "desc": "Regjistron një funksion callback që thirret kur ndodhin dy klikime brenda dritares 200 ms (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për klik të dyfishtë, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartLongPressed": {
+          "desc": "Regjistron një funksion callback që thirret pasi butoni mbahet shtypur vazhdimisht për të paktën 600 ms (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për shtypje të gjatë, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartLongReleased": {
+          "desc": "Regjistron një funksion callback që thirret kur butoni lëshohet pas një shtypjeje të gjatë (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për lëshimin pas shtypjes së gjatë, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "button-start-dip-s1-4",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Çelësi DIP S1-4 duhet të jetë në pozicionin ON për të lidhur butonin e integruar START me D3. Nëse S1-4 është OFF, butoni nuk reagon."
+        },
+        {
+          "id": "button-start-blocking-delay",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Thirrjet bllokuese delay() mbi 20 ms pengojnë updateButtonStart(), duke humbur klikimet e shkurtra dhe klikimet e dyfishta (25 ms debounce, 200 ms dritare kliki)."
+        },
+        {
+          "id": "button-start-callback-parens",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kaloni emrin e funksionit callback pa kllapa (attachButtonStartClick(onClick), jo onClick()). Shtimi i () e ekzekuton funksionin menjëherë në vend që ta regjistrojë."
+        },
+        {
+          "id": "button-start-raw-bounce",
+          "severity": "tip",
+          "category": "physics",
+          "text": "isButtonStartPressed() lexon nivelin e papërpunuar duke përfshirë dridhjen mekanike të kontaktit. Përdorni updateButtonStart() me callbacks për ngjarje të pastra."
+        }
+      ]
+    }
+  }
+}

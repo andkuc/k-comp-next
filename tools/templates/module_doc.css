@@ -1,0 +1,250 @@
+/* SPDX-License-Identifier: MIT */
+/* Shared K-Comp v3 Module Datasheet & Web Fragment Stylesheet */
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 15mm 15mm 15mm;
+}
+
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --surface: #f8fafc;
+  --accent: #0f766e;
+  --accent-soft: #f0fdfa;
+  --warn-bg: #fffbeb;
+  --warn-border: #d97706;
+  --crit-bg: #fef2f2;
+  --crit-border: #dc2626;
+  --tip-bg: #eff6ff;
+  --tip-border: #2563eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: "Segoe UI", "Inter", "Liberation Sans", Arial, sans-serif;
+  font-size: 9.7pt;
+  line-height: 1.48;
+  background: #ffffff;
+}
+
+.doc-shell {
+  max-width: 180mm;
+  margin: 0 auto;
+}
+
+.doc-header {
+  border-bottom: 2.5px solid var(--accent);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.doc-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.doc-badge {
+  display: inline-block;
+  font-size: 7.8pt;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid #99f6e4;
+}
+
+.doc-title {
+  margin: 0 0 3px 0;
+  font-size: 17pt;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.doc-subtitle {
+  margin: 0;
+  font-size: 10pt;
+  color: var(--muted);
+}
+
+.doc-section {
+  margin-top: 14px;
+  margin-bottom: 12px;
+}
+
+.doc-section-driver {
+  page-break-before: always;
+  break-before: page;
+}
+
+.doc-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  padding: 5px 10px;
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  font-size: 12pt;
+  color: var(--ink);
+  break-after: avoid;
+}
+
+.layer-tag {
+  font-size: 7.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.kcomp-doc-fragment h3 {
+  margin: 10px 0 5px 0;
+  font-size: 10.2pt;
+  color: var(--accent);
+  break-after: avoid;
+}
+
+.kcomp-doc-fragment p {
+  margin: 0 0 7px 0;
+}
+
+.kcomp-doc-fragment ul,
+.kcomp-doc-fragment ol {
+  margin: 4px 0 8px 0;
+  padding-left: 18px;
+}
+
+.kcomp-doc-fragment li {
+  margin-bottom: 4px;
+}
+
+.kcomp-signal-flow {
+  margin: 8px 0 10px 0;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  break-inside: avoid;
+}
+
+.kcomp-signal-flow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kcomp-signal-note {
+  margin: 6px 0 0 0;
+  font-size: 8.6pt;
+  color: var(--muted);
+}
+
+.kcomp-electrical-summary {
+  margin: 0 0 8px 0;
+  padding: 7px 10px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  font-size: 9pt;
+  break-inside: avoid;
+}
+
+.kcomp-doc-fragment table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 10px 0;
+  font-size: 8.8pt;
+  break-inside: avoid;
+}
+
+.kcomp-doc-fragment th,
+.kcomp-doc-fragment td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+}
+
+.kcomp-doc-fragment th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.kcomp-doc-fragment code {
+  font-family: "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+  font-size: 8.5pt;
+  background: #f1f5f9;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.kcomp-doc-fragment pre {
+  margin: 6px 0 10px 0;
+  padding: 8px 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 8.2pt;
+  line-height: 1.42;
+  break-inside: avoid;
+}
+
+.kcomp-doc-fragment pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.kcomp-pitfalls-box ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.kcomp-pitfalls-box li {
+  padding: 6px 9px;
+  margin-bottom: 6px;
+  border-left: 3.5px solid var(--warn-border);
+  background: var(--warn-bg);
+  border-radius: 4px;
+  break-inside: avoid;
+}
+
+.kcomp-lab-tasks ol {
+  padding-left: 18px;
+}
+
+.kcomp-lab-tasks li {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  background: var(--tip-bg);
+  border-left: 3px solid var(--tip-border);
+  border-radius: 4px;
+  break-inside: avoid;
+}
+
+.doc-footer {
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.8pt;
+  color: var(--muted);
+}

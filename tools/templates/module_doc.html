@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8" />
+  <title>{{TITLE}}</title>
+  <style>
+{{CSS}}
+  </style>
+</head>
+<body>
+  <main class="doc-shell">
+    <header class="doc-header">
+      <div class="doc-badge-row">
+        <span class="doc-badge">K-Comp Driver Pack v3</span>
+        <span class="doc-badge">{{COMPONENT_ID}}</span>
+        <span class="doc-badge">{{DRIVER_ID}}</span>
+        <span class="doc-badge">{{LOCALE_UPPER}}</span>
+      </div>
+      <h1 class="doc-title">{{TITLE}}</h1>
+      <p class="doc-subtitle">{{SUBTITLE}}</p>
+    </header>
+
+    <section class="doc-section doc-section-physics">
+      <h2 class="doc-section-heading"><span class="layer-tag">Layer 1</span> {{HEADING_PHYSICS}}</h2>
+      {{PHYSICS_HTML}}
+    </section>
+
+    <section class="doc-section doc-section-driver">
+      <h2 class="doc-section-heading"><span class="layer-tag">Layer 3</span> {{HEADING_DRIVER}}</h2>
+      {{DRIVER_HTML}}
+    </section>
+
+    <section class="doc-section doc-section-pitfalls">
+      <h2 class="doc-section-heading"><span class="layer-tag">Guardrails</span> {{HEADING_PITFALLS}}</h2>
+      {{PITFALLS_HTML}}
+    </section>
+
+    <section class="doc-section doc-section-labs">
+      <h2 class="doc-section-heading"><span class="layer-tag">Practice</span> {{HEADING_LABS}}</h2>
+      {{LAB_TASKS_HTML}}
+    </section>
+
+    <footer class="doc-footer">
+      <span>K-Comp Module Documentation &middot; {{SLUG}}</span>
+      <span>MIT License &middot; SSOT Pack {{PACK_ID}}</span>
+    </footer>
+  </main>
+</body>
+</html>

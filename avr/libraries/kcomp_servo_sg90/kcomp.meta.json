@@ -1,0 +1,287 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "servo_sg90",
+  "componentIds": ["sg90-180"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 4,
+    "multiInstanceMode": "multi-pin",
+    "reasonCode": "fixed_channel_slots_4"
+  },
+  "sramBytes": {
+    "default": 36
+  },
+  "mcuResources": {
+    "timers": ["timer1"],
+    "disablesPwmOnTimers": ["timer1"],
+    "interrupts": ["TIMER1_COMPA"],
+    "exclusiveGroups": ["avr-timer1-isr"]
+  },
+  "conflictsWith": ["rf433-tx", "rf433-rx"],
+  "pinConstraints": [
+    {
+      "pinId": "sig",
+      "requiredCapabilities": ["digital_out"],
+      "forbiddenPinsByMcu": {
+        "atmega328p": ["D0", "D1"]
+      },
+      "noteCode": "any_digital_pin_timer1_isr"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "servo_sg90",
+    "pdfPath": "dist/docs/servo_sg90/servo_sg90.{locale}.pdf"
+  },
+  "functions": {
+    "initServo": {
+      "phase": "init",
+      "call": "initServo(0, SERVO0_PIN, SERVO_TYPE_180)",
+      "blocking": false
+    },
+    "setServoAngle": {
+      "phase": "act",
+      "call": "setServoAngle(0, 90)",
+      "blocking": false
+    },
+    "setServoSpeed": {
+      "phase": "act",
+      "call": "setServoSpeed(0, 0)",
+      "blocking": false
+    },
+    "stopServo": {
+      "phase": "act",
+      "call": "stopServo(0)",
+      "blocking": false
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_servo_sg90.h>"],
+      "defines": [
+        "#define SERVO0_ID 0",
+        "#define SERVO0_PIN 6"
+      ],
+      "globals": [],
+      "setup": [
+        "initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);",
+        "setServoAngle(SERVO0_ID, 90);"
+      ],
+      "loop": [
+        "setServoAngle(SERVO0_ID, 0);",
+        "delay(1000);",
+        "setServoAngle(SERVO0_ID, 180);",
+        "delay(1000);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "SG90 Micro Servo (180° Positional & 360° Continuous)",
+      "summary": "Zero-dependency multi-channel servo driver (up to 4 channels) using AVR Timer1 compare ISR on ATmega328P or native LEDC PWM on ESP32-S3.",
+      "cardinalityNote": "Supports up to 4 simultaneous servo channels (IDs 0..3) on arbitrary digital output pins.",
+      "loopHint": "50 Hz servo pulses are generated in the background via Timer1 ISR (ATmega328P) or LEDC hardware (ESP32-S3); no loop update function is required.",
+      "apiDocs": {
+        "initServo": {
+          "desc": "Attaches servo channel id (0..3) to any digital output pin, configures the 50 Hz pulse engine, and sets the neutral 1500 µs pulse.",
+          "params": {
+            "id": "Channel index from 0 to 3 (SERVO_MAX_COUNT - 1).",
+            "pin": "Any valid digital output GPIO pin (a hardware PWM pin is not required).",
+            "type": "Servo mode constant: SERVO_TYPE_180 (positional) or SERVO_TYPE_360 (continuous rotation)."
+          },
+          "returns": "true if id and pin are valid and the channel was activated; false otherwise."
+        },
+        "setServoAngle": {
+          "desc": "Sets the target position for a SERVO_TYPE_180 channel (maps 0..180° to 544..2400 µs pulses; ignored on 360° channels).",
+          "params": {
+            "id": "Channel index (0..3) initialized as SERVO_TYPE_180.",
+            "angle": "Target angle in degrees (clamped to 0..180)."
+          },
+          "returns": "None."
+        },
+        "setServoSpeed": {
+          "desc": "Sets rotation direction and speed for a SERVO_TYPE_360 continuous servo (ignored on 180° channels).",
+          "params": {
+            "id": "Channel index (0..3) initialized as SERVO_TYPE_360.",
+            "speed": "Signed speed percentage clamped to -100 (full reverse) .. 0 (stop) .. +100 (full forward)."
+          },
+          "returns": "None."
+        },
+        "stopServo": {
+          "desc": "Returns a SERVO_TYPE_360 channel to neutral 1500 µs pulse to halt rotation; SERVO_TYPE_180 channels keep holding their current angle.",
+          "params": {
+            "id": "Channel index (0..3)."
+          },
+          "returns": "None."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "servo-timer1-disables-d9-d10-pwm",
+          "severity": "critical",
+          "category": "timing",
+          "text": "On ATmega328P this driver claims Timer1 exclusively (ISR TIMER1_COMPA), which disables analogWrite() PWM on D9 and D10 and conflicts with other Timer1 libraries (e.g. RF433)."
+        },
+        {
+          "id": "servo-any-digital-pin",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "A hardware PWM pin is NOT required: the AVR Timer1 ISR drives any digital output pin directly via port registers."
+        },
+        {
+          "id": "servo-power-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Stalled or multiple SG90 servos draw 500–700 mA peaks and can brown-out the MCU via USB power. Use a dedicated 5 V supply with common GND when running 2+ servos or under load."
+        },
+        {
+          "id": "servo-type-mismatch",
+          "severity": "warning",
+          "category": "api",
+          "text": "Type safety ignores mismatched calls: setServoAngle() has no effect on SERVO_TYPE_360 channels, and setServoSpeed()/stopServo() have no effect on SERVO_TYPE_180 channels."
+        }
+      ]
+    },
+    "de": {
+      "title": "SG90 Mikro-Servo (180° Positionier- & 360° Endlos-Servo)",
+      "summary": "Abhängigkeitsfreier Mehrkanal-Servotreiber (bis zu 4 Kanäle) über AVR-Timer1-Compare-ISR auf ATmega328P oder natives LEDC-PWM auf ESP32-S3.",
+      "cardinalityNote": "Unterstützt bis zu 4 Servokanäle gleichzeitig (IDs 0..3) an beliebigen digitalen Ausgangspins.",
+      "loopHint": "Die 50-Hz-Servopulse laufen im Hintergrund über Timer1-ISR (ATmega328P) bzw. LEDC-Hardware (ESP32-S3); keine Update-Funktion in loop() erforderlich.",
+      "apiDocs": {
+        "initServo": {
+          "desc": "Bindet Servokanal id (0..3) an einen beliebigen digitalen Ausgangspin, startet die 50-Hz-Pulserzeugung und setzt den Neutralpuls (1500 µs).",
+          "params": {
+            "id": "Kanalindex von 0 bis 3 (SERVO_MAX_COUNT - 1).",
+            "pin": "Beliebiger digitaler Ausgangspin (kein Hardware-PWM-Pin nötig).",
+            "type": "Servotyp-Konstante: SERVO_TYPE_180 (Positionier-Servo) oder SERVO_TYPE_360 (Endlos-Servo)."
+          },
+          "returns": "true, wenn id und pin gültig sind und der Kanal aktiviert wurde; sonst false."
+        },
+        "setServoAngle": {
+          "desc": "Setzt den Zielwinkel für einen SERVO_TYPE_180-Kanal (bildet 0..180° auf 544..2400 µs ab; wird bei 360°-Kanälen ignoriert).",
+          "params": {
+            "id": "Kanalindex (0..3), initialisiert als SERVO_TYPE_180.",
+            "angle": "Zielwinkel in Grad (begrenzt auf 0..180)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "setServoSpeed": {
+          "desc": "Setzt Drehrichtung und Geschwindigkeit für einen SERVO_TYPE_360-Endlos-Servo (wird bei 180°-Kanälen ignoriert).",
+          "params": {
+            "id": "Kanalindex (0..3), initialisiert als SERVO_TYPE_360.",
+            "speed": "Geschwindigkeit in Prozent, begrenzt auf -100 (rückwärts) .. 0 (Stopp) .. +100 (vorwärts)."
+          },
+          "returns": "Kein Rückgabewert."
+        },
+        "stopServo": {
+          "desc": "Setzt einen SERVO_TYPE_360-Kanal auf den Neutralpuls (1500 µs) zum Anhalten; SERVO_TYPE_180-Kanäle halten weiter ihren aktuellen Winkel.",
+          "params": {
+            "id": "Kanalindex (0..3)."
+          },
+          "returns": "Kein Rückgabewert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "servo-timer1-disables-d9-d10-pwm",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Auf dem ATmega328P belegt dieser Treiber Timer1 exklusiv (ISR TIMER1_COMPA). Dadurch ist analogWrite()-PWM auf D9 und D10 deaktiviert und kollidiert mit anderen Timer1-Treibern (z. B. RF433)."
+        },
+        {
+          "id": "servo-any-digital-pin",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "Es ist KEIN Hardware-PWM-Pin erforderlich: Die AVR-Timer1-ISR schaltet jeden beliebigen digitalen Ausgangspin direkt über Port-Register."
+        },
+        {
+          "id": "servo-power-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Blockierte oder mehrere SG90-Servos ziehen Stromspitzen von 500–700 mA und können am USB-Port einen MCU-Reset (Brown-out) auslösen. Bei 2+ Servos oder Last eine eigene 5-V-Versorgung mit gemeinsamem GND verwenden."
+        },
+        {
+          "id": "servo-type-mismatch",
+          "severity": "warning",
+          "category": "api",
+          "text": "Die Typprüfung ignoriert unpassende Aufrufe: setServoAngle() wirkt nicht auf SERVO_TYPE_360-Kanäle, und setServoSpeed()/stopServo() wirken nicht auf SERVO_TYPE_180-Kanäle."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Mikro-Servo SG90 (180° Pozicional dhe 360° i Vazhdueshëm)",
+      "summary": "Drejtues servo me shumë kanale pa varësi të jashtme (deri në 4 kanale) duke përdorur AVR Timer1 ISR në ATmega328P ose LEDC PWM në ESP32-S3.",
+      "cardinalityNote": "Mbështet deri në 4 kanale servo njëkohësisht (ID 0..3) në çdo pin dixhital dalës.",
+      "loopHint": "Pulset 50 Hz gjenerohen në sfond nga Timer1 ISR (ATmega328P) ose hardueri LEDC (ESP32-S3); nuk kërkohet funksion përditësimi në loop().",
+      "apiDocs": {
+        "initServo": {
+          "desc": "Lidh kanalin e servos id (0..3) me çdo pin dixhital dalës, nis gjeneratorin 50 Hz dhe vendos pulsin neutral 1500 µs.",
+          "params": {
+            "id": "Indeksi i kanalit nga 0 në 3 (SERVO_MAX_COUNT - 1).",
+            "pin": "Çdo pin i vlefshëm dixhital dalës GPIO (nuk kërkohet pin harduerik PWM).",
+            "type": "Konstantja e tipit: SERVO_TYPE_180 (pozicional) ose SERVO_TYPE_360 (rrotullim i vazhdueshëm)."
+          },
+          "returns": "true nëse id dhe pin janë të vlefshëm dhe kanali u aktivizua; përndryshe false."
+        },
+        "setServoAngle": {
+          "desc": "Vendos këndin e synuar për një kanal SERVO_TYPE_180 (harton 0..180° në 544..2400 µs; injorohet për kanalet 360°).",
+          "params": {
+            "id": "Indeksi i kanalit (0..3) i inicializuar si SERVO_TYPE_180.",
+            "angle": "Këndi i synuar në gradë (i kufizuar në 0..180)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setServoSpeed": {
+          "desc": "Vendos drejtimin dhe shpejtësinë e rrotullimit për një servo 360° (injorohet për kanalet 180°).",
+          "params": {
+            "id": "Indeksi i kanalit (0..3) i inicializuar si SERVO_TYPE_360.",
+            "speed": "Përqindja e shpejtësisë e kufizuar në -100 (prapa) .. 0 (ndal) .. +100 (përpara)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopServo": {
+          "desc": "Kthen një kanal SERVO_TYPE_360 në pulsin neutral 1500 µs për ta ndalur; kanalet SERVO_TYPE_180 vazhdojnë të mbajnë këndin aktual.",
+          "params": {
+            "id": "Indeksi i kanalit (0..3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "servo-timer1-disables-d9-d10-pwm",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Në ATmega328P ky drejtues merr ekskluzivisht Timer1 (ISR TIMER1_COMPA), gjë që çaktivizon analogWrite() PWM në D9 dhe D10 dhe bie ndesh me drejtues të tjerë Timer1 (p.sh. RF433)."
+        },
+        {
+          "id": "servo-any-digital-pin",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "NUK kërkohet pin harduerik PWM: AVR Timer1 ISR drejton çdo pin dixhital dalës direkt përmes regjistrave të portit."
+        },
+        {
+          "id": "servo-power-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Servot SG90 nën ngarkesë ose të bllokuara tërheqin rrymë kulmore 500–700 mA dhe mund të shkaktojnë rinisje (brown-out) të MCU në USB. Përdorni furnizim të veçantë 5 V me GND të përbashkët për 2+ servo."
+        },
+        {
+          "id": "servo-type-mismatch",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kontrolli i tipit injoron thirrjet e papërshtatshme: setServoAngle() nuk vepron në kanale SERVO_TYPE_360, ndërsa setServoSpeed()/stopServo() nuk veprojnë në kanale SERVO_TYPE_180."
+        }
+      ]
+    }
+  }
+}

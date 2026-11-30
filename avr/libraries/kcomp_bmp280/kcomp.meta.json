@@ -1,0 +1,265 @@
+{
+  "schema": "kcomp-meta/3",
+  "driverId": "bmp280",
+  "componentIds": ["bmp280"],
+  "targets": ["atmega328p", "esp32s3"],
+  "compatByMcu": {
+    "atmega328p": "verified",
+    "esp32s3": "portable-untested"
+  },
+  "cardinality": {
+    "maxInstances": 1,
+    "multiInstanceMode": "singleton",
+    "reasonCode": "static_module_state"
+  },
+  "sramBytes": {
+    "default": 30
+  },
+  "mcuResources": {
+    "fixedPinsByMcu": {
+      "atmega328p": ["A4", "A5"]
+    }
+  },
+  "conflictsWith": [],
+  "pinConstraints": [
+    {
+      "pinId": "sda",
+      "requiredCapabilities": ["i2c_sda"],
+      "fixedPinByMcu": {
+        "atmega328p": "A4"
+      },
+      "noteCode": "shared_i2c_bus"
+    },
+    {
+      "pinId": "scl",
+      "requiredCapabilities": ["i2c_scl"],
+      "fixedPinByMcu": {
+        "atmega328p": "A5"
+      },
+      "noteCode": "shared_i2c_bus"
+    }
+  ],
+  "loopContract": {
+    "required": false,
+    "blocking": false,
+    "delaySensitive": false
+  },
+  "depends": [],
+  "docRef": {
+    "slug": "bmp280",
+    "pdfPath": "dist/docs/bmp280/bmp280.{locale}.pdf"
+  },
+  "functions": {
+    "initBMP280": {
+      "phase": "init",
+      "call": "initBMP280(BMP280_ADDR_DEFAULT)",
+      "blocking": true,
+      "maxBlockingMs": 5
+    },
+    "getBMP280Temperature": {
+      "phase": "read",
+      "call": "getBMP280Temperature()",
+      "blocking": true,
+      "maxBlockingMs": 1
+    },
+    "getBMP280Pressure": {
+      "phase": "read",
+      "call": "getBMP280Pressure()",
+      "blocking": true,
+      "maxBlockingMs": 2
+    },
+    "getBMP280Altitude": {
+      "phase": "read",
+      "call": "getBMP280Altitude(1013.25f)",
+      "blocking": true,
+      "maxBlockingMs": 2
+    }
+  },
+  "codeTemplates": {
+    "default": {
+      "includes": ["#include <kcomp_bmp280.h>"],
+      "defines": [],
+      "globals": [],
+      "setup": [
+        "if (!initBMP280(BMP280_ADDR_DEFAULT)) {",
+        "  Serial.println(\"BMP280 not found on I2C bus\");",
+        "}"
+      ],
+      "loop": [
+        "float tempC = getBMP280Temperature();",
+        "float pressureHpa = getBMP280Pressure() / 100.0f;",
+        "float altitudeM = getBMP280Altitude(1013.25f);"
+      ]
+    }
+  },
+  "i18n": {
+    "en": {
+      "title": "BMP280 Barometric Pressure & Temperature Sensor",
+      "summary": "Zero-heap I2C driver for compensated temperature (°C), barometric pressure (Pa), and barometric altitude estimation (m).",
+      "cardinalityNote": "Stores active I2C address and factory calibration registers in module-private static globals; supports one active BMP280 instance per sketch.",
+      "loopHint": "No periodic update call is required; read temperature, pressure, or altitude on demand.",
+      "apiDocs": {
+        "initBMP280": {
+          "desc": "Initializes the I2C bus, verifies chip ID 0x58, loads factory calibration coefficients, and configures normal measurement mode.",
+          "params": {
+            "address": "7-bit I2C address (BMP280_ADDR_DEFAULT = 0x76 or BMP280_ADDR_ALT = 0x77)."
+          },
+          "returns": "true if the BMP280 responded with chip ID 0x58 and accepted configuration; false otherwise."
+        },
+        "getBMP280Temperature": {
+          "desc": "Reads the 20-bit raw temperature register and applies Bosch integer compensation.",
+          "returns": "Compensated temperature in degrees Celsius (°C), or NAN on I2C read failure."
+        },
+        "getBMP280Pressure": {
+          "desc": "Refreshes internal temperature compensation (tFine), reads the 20-bit raw pressure register, and computes 64-bit compensated pressure.",
+          "returns": "Absolute barometric pressure in Pascals (Pa; divide by 100.0f for hPa), or NAN on I2C failure."
+        },
+        "getBMP280Altitude": {
+          "desc": "Estimates elevation above sea level from the current pressure reading using the barometric formula.",
+          "params": {
+            "seaLevelhPa": "Reference sea-level pressure in hectopascals (hPa, standard atmosphere 1013.25f)."
+          },
+          "returns": "Estimated altitude in meters (m), or NAN if pressure or reference value is invalid."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmp280-address-0x76-vs-0x77",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "The driver defaults to I2C address 0x76 (BMP280_ADDR_DEFAULT). Breakout boards with SDO pulled HIGH use 0x77 — pass BMP280_ADDR_ALT to initBMP280() if initialization fails."
+        },
+        {
+          "id": "bmp280-weather-altitude-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Barometric altitude shifts by roughly 8.5 m per 1 hPa of weather change. Pass the local QNH sea-level pressure to getBMP280Altitude() for accurate elevation."
+        },
+        {
+          "id": "bmp280-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Calling initBMP280() a second time overwrites the stored I2C address and calibration table. Only one BMP280 instance can be active at a time with this driver."
+        },
+        {
+          "id": "bmp280-bme280-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "initBMP280() strictly checks chip ID 0x58. A BME280 module reports 0x60 and will cause initBMP280() to return false."
+        }
+      ]
+    },
+    "de": {
+      "title": "BMP280 Luftdruck- & Temperatursensor",
+      "summary": "Heap-freier I2C-Treiber für kompensierte Temperatur (°C), absoluten Luftdruck (Pa) und barometrische Höhenschätzung (m).",
+      "cardinalityNote": "Speichert aktive I2C-Adresse und Werkskalibrierdaten in modulprivaten statischen Variablen; unterstützt eine aktive BMP280-Instanz pro Programm.",
+      "loopHint": "Kein periodischer Update-Aufruf erforderlich; Temperatur, Druck oder Höhe einfach bei Bedarf auslesen.",
+      "apiDocs": {
+        "initBMP280": {
+          "desc": "Startet den I2C-Bus, prüft die Chip-ID 0x58, lädt die Werkskalibrierwerte und aktiviert den normalen Messmodus.",
+          "params": {
+            "address": "7-Bit-I2C-Adresse (BMP280_ADDR_DEFAULT = 0x76 oder BMP280_ADDR_ALT = 0x77)."
+          },
+          "returns": "true, wenn ein BMP280 mit Chip-ID 0x58 antwortet und konfiguriert wurde; sonst false."
+        },
+        "getBMP280Temperature": {
+          "desc": "Liest den 20-Bit-Rohwert der Temperatur und wendet die Integer-Kompensationsformel an.",
+          "returns": "Kompensierte Temperatur in Grad Celsius (°C) oder NAN bei einem I2C-Lesefehler."
+        },
+        "getBMP280Pressure": {
+          "desc": "Aktualisiert zuerst die interne Temperaturkompensation (tFine), liest den 20-Bit-Druckwert und berechnet den 64-Bit-kompensierten Luftdruck.",
+          "returns": "Absoluter Luftdruck in Pascal (Pa; durch 100.0f teilen für hPa) oder NAN bei I2C-Fehler."
+        },
+        "getBMP280Altitude": {
+          "desc": "Schätzt die Höhe über Meeresspiegel aus dem aktuellen Luftdruck anhand der barometrischen Höhenformel.",
+          "params": {
+            "seaLevelhPa": "Referenzdruck auf Meereshöhe in Hektopascal (hPa, Standardatmosphäre 1013.25f)."
+          },
+          "returns": "Geschätzte Höhe in Metern (m) oder NAN bei ungültigem Druck- oder Referenzwert."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmp280-address-0x76-vs-0x77",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Der Treiber verwendet standardmäßig die I2C-Adresse 0x76 (BMP280_ADDR_DEFAULT). Module mit SDO auf HIGH nutzen 0x77 — bei fehlgeschlagener Initialisierung BMP280_ADDR_ALT an initBMP280() übergeben."
+        },
+        {
+          "id": "bmp280-weather-altitude-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Wetterbedingte Luftdruckänderungen verschieben die berechnete Höhe um ca. 8,5 m pro 1 hPa. Für genaue Höhen den lokalen QNH-Meereshöhendruck an getBMP280Altitude() übergeben."
+        },
+        {
+          "id": "bmp280-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Ein zweiter Aufruf von initBMP280() überschreibt gespeicherte I2C-Adresse und Kalibrierdaten. Mit diesem Treiber ist nur ein BMP280 gleichzeitig betreibbar."
+        },
+        {
+          "id": "bmp280-bme280-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "initBMP280() prüft strikt auf Chip-ID 0x58. Ein BME280-Modul meldet 0x60 und lässt initBMP280() mit false fehlschlagen."
+        }
+      ]
+    },
+    "sq": {
+      "title": "Sensori i Presionit Barometrik dhe Temperaturës BMP280",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për temperaturë të kompensuar (°C), presion barometrik (Pa) dhe vlerësim të lartësisë (m).",
+      "cardinalityNote": "Ruan adresën aktive I2C dhe koeficientët e kalibrimit në variabla statike private të modulit; mbështet një instancë aktive BMP280 për program.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi; lexoni temperaturën, presionin ose lartësinë sipas nevojës.",
+      "apiDocs": {
+        "initBMP280": {
+          "desc": "Inicializon linjën I2C, verifikon ID-në e çipit 0x58, ngarkon koeficientët e kalibrimit nga fabrika dhe aktivizon modalitetin normal të matjes.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (BMP280_ADDR_DEFAULT = 0x76 ose BMP280_ADDR_ALT = 0x77)."
+          },
+          "returns": "true nëse BMP280 përgjigjet me ID 0x58 dhe pranon konfigurimin; përndryshe false."
+        },
+        "getBMP280Temperature": {
+          "desc": "Lexon regjistrin 20-bitësh të temperaturës së papërpunuar dhe zbaton formulën e kompensimit me numra të plotë.",
+          "returns": "Temperatura e kompensuar në gradë Celsius (°C), ose NAN në rast gabimi në leximin I2C."
+        },
+        "getBMP280Pressure": {
+          "desc": "Rifreskon kompensimin e brendshëm të temperaturës (tFine), lexon vlerën 20-bitëshe të presionit dhe llogarit presionin e kompensuar 64-bitësh.",
+          "returns": "Presioni absolut barometrik në Paskal (Pa; pjesëtoni me 100.0f për hPa), ose NAN në rast gabimi I2C."
+        },
+        "getBMP280Altitude": {
+          "desc": "Vlerëson lartësinë mbi nivelin e detit nga presioni aktual duke përdorur formulën barometrike.",
+          "params": {
+            "seaLevelhPa": "Presioni referues në nivelin e detit në hektopaskal (hPa, atmosfera standarde 1013.25f)."
+          },
+          "returns": "Lartësia e vlerësuar në metra (m), ose NAN nëse presioni ose referenca është e pavlefshme."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmp280-address-0x76-vs-0x77",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Drejtuesi përdor si parazgjedhje adresën I2C 0x76 (BMP280_ADDR_DEFAULT). Modulet me SDO në HIGH përdorin 0x77 — kaloni BMP280_ADDR_ALT te initBMP280() nëse inicializimi dështon."
+        },
+        {
+          "id": "bmp280-weather-altitude-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Ndryshimet e motit zhvendosin lartësinë e llogaritur me rreth 8.5 m për çdo 1 hPa. Kaloni presionin lokal QNH në nivelin e detit te getBMP280Altitude() për matje të saktë."
+        },
+        {
+          "id": "bmp280-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Një thirrje e dytë e initBMP280() mbishkruan adresën I2C dhe tabelën e kalibrimit. Me këtë drejtues mund të jetë aktiv vetëm një BMP280 në të njëjtën kohë."
+        },
+        {
+          "id": "bmp280-bme280-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "initBMP280() kontrollon rreptësisht ID-në 0x58. Një modul BME280 raporton 0x60 dhe bën që initBMP280() të kthejë false."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "schema": "kcomp-driver-pack-l10n/3",
+  "packId": "kcomp-avr-v2",
+  "locale": "sq",
+  "physics": {
+    "bmp280": {
+      "electrical": "3.3 V / 5 V (modul me rregullator), linja I2C (SDA/SCL), adresa 7-bitëshe 0x76 (SDO LOW) ose 0x77 (SDO HIGH)",
+      "flowDir": "in",
+      "flow": [
+        "Ajri i ambientit",
+        "Diafragma piezorezistive",
+        "ADC 20-bitësh",
+        "Linja I2C",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Ndërfaqja elektrike:</strong> 3.3 V / 5 V (modul me rregullator), linja I2C (SDA/SCL), adresa 7-bitëshe 0x76 (SDO LOW) ose 0x77 (SDO HIGH)</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Ajri i ambientit</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Diafragma</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">piezorezistive</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">ADC 20-bitësh</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Linja I2C</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Koeficientët e kalibrimit nga fabrika kompensojnë në mënyrë dixhitale temperaturën dhe presionin.</p></div><p><strong>BMP280</strong> është një sensor dixhital i saktë për presionin barometrik dhe temperaturën, i ndërtuar rreth një <strong>diafragme mikroskopike piezorezistive prej silici</strong>. Kur presioni atmosferik ndryshon, diafragma përkulet lehtë dhe ndryshon rezistencën e një ure matëse të integruar. Një konvertues i brendshëm ADC 20-bitësh dixhitalizon presionin dhe temperaturën, duke dërguar sinjal pa zhurmë përmes linjës I2C drejt <strong>MCU</strong>.</p>\n<p>Meqë dendësia e ajrit dhe karakteristika e silicit varen nga temperatura, çdo matje presioni kompensohet me koeficientët e ruajtur në memorien e brendshme të çipit.</p>\n<h3>Specifikimet Kryesore Elektrike</h3>\n<table><thead><tr><th>Parametri</th><th>Vlera Tipike</th><th>Shënim</th></tr></thead><tbody><tr><td>Tensioni i punës</td><td>3.3 V (çip) / 5 V (modul me rregullator)</td><td>Kontrolloni përshtatjen e nivelit në linjë 5 V</td></tr><tr><td>Ndërfaqja</td><td>I2C (<code>SDA</code>, <code>SCL</code>)</td><td>Standard 100 kHz ose Fast 400 kHz</td></tr><tr><td>Adresat I2C</td><td><code>0x76</code> (SDO = GND) / <code>0x77</code> (SDO = VCC)</td><td>Verifikoni lidhjen e SDO në modul</td></tr><tr><td>Gama e matjes</td><td>300–1100 hPa, -40 °C deri +85 °C</td><td>Saktësi relative ±0.12 hPa (~±1 m)</td></tr><tr><td>Ndjeshmëria e lartësisë</td><td>~8.5 m për 1 hPa</td><td>Llogaritet me formulën barometrike</td></tr></tbody></table></div>",
+      "flowNote": "Koeficientët e kalibrimit nga fabrika kompensojnë në mënyrë dixhitale temperaturën dhe presionin.",
+      "hardwarePitfalls": [
+        {
+          "id": "bmp280-hw-address-sdo",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Pini SDO zgjedh adresën I2C: LOW vendos 0x76, HIGH vendos 0x77. Mos e lini SDO të palidhur."
+        },
+        {
+          "id": "bmp280-hw-weather-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Ndryshimet e motit zhvendosin lartësinë e llogaritur me rreth 8.5 m për çdo 1 hPa."
+        },
+        {
+          "id": "bmp280-hw-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "BMP280 raporton ID-në 0x58, ndërsa BME280 i ngjashëm raporton 0x60."
+        }
+      ]
+    },
+    "ds18b20": {
+      "electrical": "Furnizim 3.0 V–5.5 V, një pin dixhital open-drain 1-Wire (DQ) me rezistor të detyrueshëm të jashtëm pull-up 4.7 kΩ drejt VCC",
+      "flowDir": "in",
+      "flow": [
+        "Mjedisi matës",
+        "Maja metalike inoks",
+        "Sensor silici & ADC 12-bitësh",
+        "Linja 1-Wire (pull-up 4.7 kΩ)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Ndërfaqja elektrike:</strong> Furnizim 3.0 V–5.5 V, një pin dixhital open-drain 1-Wire (DQ) me rezistor të detyrueshëm të jashtëm pull-up 4.7 kΩ drejt VCC</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Mjedisi matës</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Maja metalike</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">inoks</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Sensor silici &amp;</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">ADC 12-bitësh</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Linja 1-Wire</text><text x=\"558.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">(pull-up 4.7 kΩ)</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Sinjalizimi dydrejtimësh open-drain me një tel kërkon rezistor të jashtëm pull-up 4.7 kΩ.</p></div><p><strong>DS18B20</strong> është një termometër dixhital i mbyllur në një sondë çeliku inoks për matjen e lëngjeve, tokës ose ajrit nga <strong>-55 °C deri +125 °C</strong> (saktësi ±0.5 °C nga -10 °C deri +85 °C). Një konvertues i brendshëm ADC 12-bitësh e kthen temperaturën direkt në vlerë dixhitale (0.0625 °C për hap), duke shmangur humbjet analoge në kabllo.</p>\n<p>Komunikimi përdor protokollin <strong>1-Wire</strong> përmes një teli të vetëm open-drain (<code>DQ</code>). Si <strong>MCU</strong> ashtu edhe sensori e tërheqin linjën në LOW për transmetim, ndërsa një <strong>rezistor i jashtëm pull-up 4.7 kΩ</strong> e rikthen sinjalin në HIGH.</p>\n<h3>Lidhja &amp; Të Dhënat Elektrike</h3>\n<table><thead><tr><th>Ngjyra e Telit</th><th>Sinjali</th><th>Lidhja</th></tr></thead><tbody><tr><td>E zezë</td><td><code>GND</code></td><td>Tokëzim (0 V)</td></tr><tr><td>E kuqe</td><td><code>VCC</code></td><td>5 V (ose 3.3 V për MCU 3.3 V)</td></tr><tr><td>E verdhë</td><td><code>DQ</code> (Të dhëna)</td><td>Çdo pin dixhital GPIO (p.sh. <code>D12</code>) + <strong>rezistor 4.7 kΩ drejt VCC</strong></td></tr></tbody></table>\n<ul><li><strong>Koha e konvertimit (12-bit):</strong> ~750 ms për matje.</li><li><strong>Integriteti:</strong> Çdo lexim 9-bajtësh përfshin një bajt kontrolli <strong>CRC-8</strong>.</li></ul></div>",
+      "flowNote": "Sinjalizimi dydrejtimësh open-drain me një tel kërkon rezistor të jashtëm pull-up 4.7 kΩ.",
+      "hardwarePitfalls": [
+        {
+          "id": "ds18b20-hw-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Rezistori pull-up 4.7 kΩ midis DQ dhe VCC është i detyrueshëm; pa të, linja mbetet e papërcaktuar dhe komunikimi dështon."
+        },
+        {
+          "id": "ds18b20-hw-heat-shrink",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Vetëm koka metalike inoks mund të zhytet në lëngje të nxehta; tubi i zi tkurrës shkrin ngjitësin dhe lejon hyrjen e ujit."
+        }
+      ]
+    },
+    "onboard_start": {
+      "electrical": "Buton taktil 5 V aktiv-HIGH me rezistor të jashtëm pull-down 10 kΩ dhe rezistor mbrojtës në seri 220 Ω",
+      "flowDir": "in",
+      "flow": [
+        "Furnizimi 5 V",
+        "Çelësi taktil",
+        "220 Ω seri & 10 kΩ pull-down",
+        "Hyrja dixhitale",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Ndërfaqja elektrike:</strong> Buton taktil 5 V aktiv-HIGH me rezistor të jashtëm pull-down 10 kΩ dhe rezistor mbrojtës në seri 220 Ω</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Furnizimi 5 V</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Çelësi taktil</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">220 Ω seri &amp; 10</text><text x=\"398.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">kΩ pull-down</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Hyrja dixhitale</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text></svg><p class=\"kcomp-signal-note\">Rezistori i jashtëm pull-down 10 kΩ mban hyrjen në 0 V (LOW) në qetësi; shtypja lidh +5 V (HIGH).</p></div><p>Një <strong>buton taktil</strong> është një çelës i çastit që mbyll kontaktin elektrik vetëm ndërsa mbahet i shtypur. Që hyrja dixhitale të mos kapë zhurmë elektromagnetike në gjendje të hapur, qarku përdor <strong>topologji aktiv-HIGH me rezistor të jashtëm pull-down 10 kΩ</strong> drejt GND dhe një <strong>rezistor mbrojtës 220 Ω në seri</strong> drejt <strong>MCU</strong>.</p>\n<ul><li><strong>I lëshuar (qetësi):</strong> Kontakti i hapur — pull-down 10 kΩ e mban sinjalin në <strong>0 V (<code>LOW</code>)</strong>.</li><li><strong>I shtypur:</strong> Kontakti i mbyllur — sinjali ngrihet në <strong>5 V (<code>HIGH</code>)</strong>.</li></ul>\n<h3>Dridhja Mekanike e Kontaktit (Bounce)</h3>\n<p>Kur kontaktet metalike takohen, ato kërcejnë fizikisht disa herë brenda <strong>5–20 ms</strong>. Një hyrje e shpejtë mund ta lexojë një shtypje të vetme si 5–15 klikime pa filtrim.</p>\n<table><thead><tr><th>Gjendja</th><th>Niveli Elektrik</th><th>Vlera Logjike</th></tr></thead><tbody><tr><td>Qetësi (i hapur)</td><td>0 V përmes pull-down 10 kΩ</td><td><code>LOW</code> (<code>false</code>)</td></tr><tr><td>I shtypur</td><td>5 V përmes rezistorit 220 Ω</td><td><code>HIGH</code> (<code>true</code>)</td></tr></tbody></table></div>",
+      "flowNote": "Rezistori i jashtëm pull-down 10 kΩ mban hyrjen në 0 V (LOW) në qetësi; shtypja lidh +5 V (HIGH).",
+      "hardwarePitfalls": [
+        {
+          "id": "button-hw-bounce",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Kontaktet mekanike dridhen për 5–20 ms gjatë shtypjes dhe lëshimit, duke krijuar sinjale të rreme pa filtrim debounce."
+        },
+        {
+          "id": "button-hw-pulldown",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Një buton aktiv-HIGH kërkon rezistor pull-down drejt GND që hyrja të mos mbetet e lëkundur kur lëshohet."
+        }
+      ]
+    },
+    "sg90-180": {
+      "electrical": "Furnizim 4.8 V–6.0 V (100–250 mA punë, deri 500–700 mA në bllokim), puls kontrolli 50 Hz (gjerësi 544–2400 µs, kornizë 20 ms)",
+      "flowDir": "out",
+      "flow": [
+        "MCU",
+        "Puls kontrolli 50 Hz (544–2400 µs)",
+        "Kontrolluesi i brendshëm i servos",
+        "Motori DC & reduktori",
+        "Këndi i boshtit (0°–180°)"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><div class=\"kcomp-electrical-summary\"><strong>Ndërfaqja elektrike:</strong> Furnizim 4.8 V–6.0 V (100–250 mA punë, deri 500–700 mA në bllokim), puls kontrolli 50 Hz (gjerësi 544–2400 µs, kornizë 20 ms)</div><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 796 78\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"12\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#0f766e\" stroke=\"#0f766e\" stroke-width=\"1.6\" /><text x=\"78.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"10.5\" font-weight=\"700\" font-family=\"Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"147\" y1=\"39.0\" x2=\"168\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"168,39.0 162,35.0 162,43.0\" fill=\"#0f766e\" /><rect x=\"172\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"238.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Puls kontrolli 50</text><text x=\"238.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Hz (544–2400 µs)</text><line x1=\"307\" y1=\"39.0\" x2=\"328\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"328,39.0 322,35.0 322,43.0\" fill=\"#0f766e\" /><rect x=\"332\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"398.0\" y=\"30.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Kontrolluesi i</text><text x=\"398.0\" y=\"43.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">brendshëm i</text><text x=\"398.0\" y=\"56.0\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">servos</text><line x1=\"467\" y1=\"39.0\" x2=\"488\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"488,39.0 482,35.0 482,43.0\" fill=\"#0f766e\" /><rect x=\"492\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"558.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Motori DC &amp;</text><text x=\"558.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">reduktori</text><line x1=\"627\" y1=\"39.0\" x2=\"648\" y2=\"39.0\" stroke=\"#0f766e\" stroke-width=\"2\" /><polygon points=\"648,39.0 642,35.0 642,43.0\" fill=\"#0f766e\" /><rect x=\"652\" y=\"12\" width=\"132\" height=\"54\" rx=\"7\" ry=\"7\" fill=\"#ffffff\" stroke=\"#64748b\" stroke-width=\"1.6\" /><text x=\"718.0\" y=\"36.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">Këndi i boshtit</text><text x=\"718.0\" y=\"49.5\" text-anchor=\"middle\" fill=\"#0f172a\" font-size=\"10.5\" font-weight=\"600\" font-family=\"Segoe UI, Arial, sans-serif\">(0°–180°)</text></svg><p class=\"kcomp-signal-note\">Potenciometri i brendshëm e mban boshtin në këndin e komanduar nga gjerësia e pulsit.</p></div><p><strong>Mikro-Servo SG90</strong> është një aktuator kompakt me rregullim të mbyllur që kombinon motor DC, reduktor me dhëmbëzorë, potenciometër pozicioni dhe qark krahasues. Ndryshe nga zbehja e LED-ve me 0–100% cikël pune, servot standarde dekodojnë <strong>gjerësinë e saktë të pulsit HIGH</strong> që dërgohet çdo <strong>20 ms (50 Hz)</strong>:</p>\n<ul><li><strong>~544 µs puls:</strong> pozicioni 0°</li><li><strong>1500 µs puls:</strong> qendra neutrale 90° (ose ndalim në variantet 360°)</li><li><strong>~2400 µs puls:</strong> pozicioni 180°</li></ul>\n<h3>Lidhja &amp; Buxheti i Rrymës</h3>\n<table><thead><tr><th>Ngjyra e Telit</th><th>Sinjali</th><th>Lidhja</th></tr></thead><tbody><tr><td>Kafe</td><td><code>GND</code></td><td>Tokëzim i përbashkët (0 V) — lidhni gjithmonë GND e furnizimit me GND të MCU</td></tr><tr><td>E kuqe</td><td><code>VCC</code></td><td>Linja 5 V (përdorni furnizim të jashtëm 5 V për ≥ 2 servo ose ngarkesë)</td></tr><tr><td>Portokalli</td><td><code>SIG</code></td><td>Dalja e pulsit të kontrollit nga <strong>MCU</strong></td></tr></tbody></table></div>",
+      "flowNote": "Potenciometri i brendshëm e mban boshtin në këndin e komanduar nga gjerësia e pulsit.",
+      "hardwarePitfalls": [
+        {
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Rryma e bllokimit e SG90 arrin 500–700 mA; disa servo në portën USB 5 V shkaktojnë rinisje (brown-out) të MCU. Përdorni furnizim të veçantë 5 V me GND të përbashkët."
+        },
+        {
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Shtyrja e krahut përtej kufijve mekanikë 0°/180° dëmton dhëmbëzorët plastikë dhe rrit vazhdimisht rrymën."
+        }
+      ]
+    }
+  },
+  "drivers": {
+    "bmp280": {
+      "title": "Sensori i Presionit Barometrik dhe Temperaturës BMP280",
+      "summary": "Drejtues I2C pa alokim dinamik memorieje për temperaturë të kompensuar (°C), presion barometrik (Pa) dhe vlerësim të lartësisë (m).",
+      "apiDocs": {
+        "initBMP280": {
+          "desc": "Inicializon linjën I2C, verifikon ID-në e çipit 0x58, ngarkon koeficientët e kalibrimit nga fabrika dhe aktivizon modalitetin normal të matjes.",
+          "params": {
+            "address": "Adresa 7-bitëshe I2C (BMP280_ADDR_DEFAULT = 0x76 ose BMP280_ADDR_ALT = 0x77)."
+          },
+          "returns": "true nëse BMP280 përgjigjet me ID 0x58 dhe pranon konfigurimin; përndryshe false."
+        },
+        "getBMP280Temperature": {
+          "desc": "Lexon regjistrin 20-bitësh të temperaturës së papërpunuar dhe zbaton formulën e kompensimit me numra të plotë.",
+          "returns": "Temperatura e kompensuar në gradë Celsius (°C), ose NAN në rast gabimi në leximin I2C."
+        },
+        "getBMP280Pressure": {
+          "desc": "Rifreskon kompensimin e brendshëm të temperaturës (tFine), lexon vlerën 20-bitëshe të presionit dhe llogarit presionin e kompensuar 64-bitësh.",
+          "returns": "Presioni absolut barometrik në Paskal (Pa; pjesëtoni me 100.0f për hPa), ose NAN në rast gabimi I2C."
+        },
+        "getBMP280Altitude": {
+          "desc": "Vlerëson lartësinë mbi nivelin e detit nga presioni aktual duke përdorur formulën barometrike.",
+          "params": {
+            "seaLevelhPa": "Presioni referues në nivelin e detit në hektopaskal (hPa, atmosfera standarde 1013.25f)."
+          },
+          "returns": "Lartësia e vlerësuar në metra (m), ose NAN nëse presioni ose referenca është e pavlefshme."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "bmp280-address-0x76-vs-0x77",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Drejtuesi përdor si parazgjedhje adresën I2C 0x76 (BMP280_ADDR_DEFAULT). Modulet me SDO në HIGH përdorin 0x77 — kaloni BMP280_ADDR_ALT te initBMP280() nëse inicializimi dështon."
+        },
+        {
+          "id": "bmp280-weather-altitude-drift",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Ndryshimet e motit zhvendosin lartësinë e llogaritur me rreth 8.5 m për çdo 1 hPa. Kaloni presionin lokal QNH në nivelin e detit te getBMP280Altitude() për matje të saktë."
+        },
+        {
+          "id": "bmp280-singleton-state",
+          "severity": "warning",
+          "category": "api",
+          "text": "Një thirrje e dytë e initBMP280() mbishkruan adresën I2C dhe tabelën e kalibrimit. Me këtë drejtues mund të jetë aktiv vetëm një BMP280 në të njëjtën kohë."
+        },
+        {
+          "id": "bmp280-bme280-chip-id",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "initBMP280() kontrollon rreptësisht ID-në 0x58. Një modul BME280 raporton 0x60 dhe bën që initBMP280() të kthejë false."
+        }
+      ],
+      "cardinalityNote": "Ruan adresën aktive I2C dhe koeficientët e kalibrimit në variabla statike private të modulit; mbështet një instancë aktive BMP280 për program.",
+      "loopHint": "Nuk kërkohet thirrje periodike përditësimi; lexoni temperaturën, presionin ose lartësinë sipas nevojës.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Përfshini <code>#include &lt;kcomp_bmp280.h&gt;</code> për drejtuesin C pa alokim dinamik memorieje. Gjatë inicializimit ngarkohet tabela e kalibrimit dhe ekspozohen katër funksione të thjeshta C.</p>\n<h3>Konstantet dhe Funksionet Publike</h3>\n<table><thead><tr><th>Simboli</th><th>Faza</th><th>Përshkrimi</th></tr></thead><tbody><tr><td><code>BMP280_ADDR_DEFAULT</code> / <code>BMP280_ADDR_ALT</code></td><td>Makro</td><td><code>0x76</code> (parazgjedhur) dhe <code>0x77</code> (adresë alternative I2C)</td></tr><tr><td><code>bool initBMP280(uint8_t address = BMP280_ADDR_DEFAULT)</code></td><td><code>init</code></td><td>Nis I2C, verifikon ID <code>0x58</code>, ngarkon kalibrimin dhe aktivizon modalitetin normal (~5 ms)</td></tr><tr><td><code>float getBMP280Temperature()</code></td><td><code>read</code></td><td>Kthen temperaturën e kompensuar në <code>°C</code> (ose <code>NAN</code> në rast gabimi I2C)</td></tr><tr><td><code>float getBMP280Pressure()</code></td><td><code>read</code></td><td>Rifreskon <code>tFine</code> dhe kthen presionin absolut në <code>Pa</code> (pjesëtoni me <code>100.0f</code> për <code>hPa</code>)</td></tr><tr><td><code>float getBMP280Altitude(float seaLevelhPa = 1013.25f)</code></td><td><code>read</code></td><td>Llogarit lartësinë në metra nga presioni aktual dhe referenca <code>seaLevelhPa</code></td></tr></tbody></table>\n<h3>Shembull Minimal</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_bmp280.h&gt;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!initBMP280(BMP280_ADDR_DEFAULT)) {\n    Serial.println(&quot;BMP280 nuk u gjet (provoni BMP280_ADDR_ALT)&quot;);\n    while (1) { delay(100); }\n  }\n}\n\nvoid loop() {\n  float tempC = getBMP280Temperature();\n  float pressureHpa = getBMP280Pressure() / 100.0f;\n  float altitudeM = getBMP280Altitude(1013.25f);\n\n  Serial.print(&quot;T=&quot;); Serial.print(tempC);\n  Serial.print(&quot; C  P=&quot;); Serial.print(pressureHpa);\n  Serial.print(&quot; hPa  Alt=&quot;); Serial.print(altitudeM); Serial.println(&quot; m&quot;);\n  delay(1000);\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Detyra 1 — Monitor Klimatik (Bazë):</strong> Inicializoni BMP280, printoni temperaturën (<code>°C</code>) dhe presionin (<code>hPa</code>) çdo sekondë në Serial dhe trajtoni shkëputjen e kabllit me <code>isnan()</code>.</li><li><strong>Detyra 2 — Lartësimatës Relativ (Ndërmjetëm):</strong> Ruani presionin fillestar në <code>setup()</code> (<code>Pa / 100.0f</code>) si <code>seaLevelhPa</code> për <code>getBMP280Altitude()</code> që matja të nisë nga <code>0.0 m</code> dhe të tregojë ngritjen prej 1–2 metrash.</li><li><strong>Detyra 3 — Diagnostikim i Adresës I2C (Gjetje Gabimesh):</strong> Zbatoni provën automatike fillimisht me <code>BMP280_ADDR_DEFAULT</code> e pastaj me <code>BMP280_ADDR_ALT</code>, shfaqni adresën aktive dhe shpjegoni rolin e verifikimit të ID-së së çipit.</li></ol></div>"
+    },
+    "button_start": {
+      "title": "Butoni i Integruar START",
+      "summary": "Filtrim jobllokues kundër kërcimit (debounce) dhe makinë gjendjesh për gjeste (klik, klik i dyfishtë, shtypje e gjatë/lëshim) plus lexim i drejtpërdrejtë për butonin START në D3.",
+      "apiDocs": {
+        "initButtonStart": {
+          "desc": "Konfiguron pinin D3 si INPUT (pull-down i jashtëm 10 kΩ, aktiv HIGH) dhe rivendos filtrin e debounce dhe makinën e gjesteve.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "isButtonStartPressed": {
+          "desc": "Lexon gjendjen e menjëhershme të papërpunuar të butonit START pa filtrim softuerik.",
+          "returns": "true ndërsa butoni është i shtypur (HIGH); false kur është i lëshuar (LOW)."
+        },
+        "updateButtonStart": {
+          "desc": "Lexon hyrjen, zbaton filtrin debounce 25 ms, avancon makinën e gjesteve dhe thërret funksionet callback të regjistruara.",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartClick": {
+          "desc": "Regjistron një funksion callback që thirret pas një kliki të vetëm të konfirmuar (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për klik të vetëm, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartDoubleClick": {
+          "desc": "Regjistron një funksion callback që thirret kur ndodhin dy klikime brenda dritares 200 ms (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për klik të dyfishtë, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartLongPressed": {
+          "desc": "Regjistron një funksion callback që thirret pasi butoni mbahet shtypur vazhdimisht për të paktën 600 ms (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për shtypje të gjatë, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "attachButtonStartLongReleased": {
+          "desc": "Regjistron një funksion callback që thirret kur butoni lëshohet pas një shtypjeje të gjatë (kaloni NULL për ta hequr).",
+          "params": {
+            "callback": "Tregues funksioni i tipit void (*)(void) për lëshimin pas shtypjes së gjatë, ose NULL."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "button-start-dip-s1-4",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Çelësi DIP S1-4 duhet të jetë në pozicionin ON për të lidhur butonin e integruar START me D3. Nëse S1-4 është OFF, butoni nuk reagon."
+        },
+        {
+          "id": "button-start-blocking-delay",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Thirrjet bllokuese delay() mbi 20 ms pengojnë updateButtonStart(), duke humbur klikimet e shkurtra dhe klikimet e dyfishta (25 ms debounce, 200 ms dritare kliki)."
+        },
+        {
+          "id": "button-start-callback-parens",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kaloni emrin e funksionit callback pa kllapa (attachButtonStartClick(onClick), jo onClick()). Shtimi i () e ekzekuton funksionin menjëherë në vend që ta regjistrojë."
+        },
+        {
+          "id": "button-start-raw-bounce",
+          "severity": "tip",
+          "category": "physics",
+          "text": "isButtonStartPressed() lexon nivelin e papërpunuar duke përfshirë dridhjen mekanike të kontaktit. Përdorni updateButtonStart() me callbacks për ngjarje të pastra."
+        }
+      ],
+      "cardinalityNote": "I lidhur fiks me butonin e vetëm të integruar START në K-Comp V2 (D3, DIP S1-4).",
+      "loopHint": "Thirrni updateButtonStart() të paktën çdo 20 ms (>= 50 Hz) pa thirrje bllokuese delay() kur përdorni callbacks.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Përfshini <code>#include &lt;kcomp_button_start.h&gt;</code> (që përfshin edhe konstantet kohore dhe <code>ButtonCallback</code> nga <code>kcomp_button.h</code>). Në K-Comp V2 butoni START lidhet me <strong><code>D3</code></strong> (<code>BUTTON_START_PIN</code>) kur <strong>çelësi DIP S1-4 është ON</strong>.</p>\n<p>Drejtuesi ofron dy mënyra përdorimi:</p>\n<ol><li><strong>Lexim i drejtpërdrejtë (<code>isButtonStartPressed()</code>):</strong> Gjendja e papërpunuar në çast.</li><li><strong>Callbacks jobllokuese për gjeste (<code>updateButtonStart()</code>):</strong> Debounce 25 ms (<code>BUTTON_DEBOUNCE_MS</code>), dritare kliki të dyfishtë 200 ms (<code>BUTTON_CLICK_MS</code>) dhe prag shtypjeje të gjatë 600 ms (<code>BUTTON_LONG_PRESS_MS</code>). <strong>Thirrni <code>updateButtonStart()</code> të paktën çdo 20 ms (≥ 50 Hz) në <code>loop()</code>.</strong></li></ol>\n<h3>Simbolet dhe Funksionet Publike</h3>\n<table><thead><tr><th>Simboli</th><th>Faza</th><th>Përshkrimi</th></tr></thead><tbody><tr><td><code>BUTTON_START_PIN</code></td><td>Makro</td><td>Pini fiks <code>3</code> (<code>D3</code>, DIP S1-4 ON)</td></tr><tr><td><code>typedef void (*ButtonCallback)(void)</code></td><td>Tip</td><td>Nënshkrimi i treguesit të funksionit callback (nga <code>kcomp_button.h</code>)</td></tr><tr><td><code>void initButtonStart()</code></td><td><code>init</code></td><td>Konfiguron <code>D3</code> si <code>INPUT</code> dhe rivendos debounce &amp; FSM</td></tr><tr><td><code>bool isButtonStartPressed()</code></td><td><code>read</code></td><td>Kthen gjendjen e papërpunuar (<code>true</code> kur <code>HIGH</code>, pa debounce)</td></tr><tr><td><code>void updateButtonStart()</code></td><td><code>update</code></td><td>Avancon filtrin 25 ms dhe makinën e gjesteve; thirrni çdo ≤ 20 ms</td></tr><tr><td><code>void attachButtonStartClick(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Regjistron trajtuesin e klikut të vetëm (<code>NULL</code> për heqje)</td></tr><tr><td><code>void attachButtonStartDoubleClick(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Regjistron trajtuesin e klikut të dyfishtë (brenda 200 ms)</td></tr><tr><td><code>void attachButtonStartLongPressed(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Regjistron trajtuesin pas mbajtjes ≥ 600 ms</td></tr><tr><td><code>void attachButtonStartLongReleased(ButtonCallback callback)</code></td><td><code>callback</code></td><td>Regjistron trajtuesin pas lëshimit të shtypjes së gjatë</td></tr></tbody></table>\n<h3>Shembull Minimal me Ngjarje</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_button_start.h&gt;\n\nvoid onStartClick()       { Serial.println(&quot;Klik i vetem&quot;); }\nvoid onStartDoubleClick() { Serial.println(&quot;Klik i dyfishte&quot;); }\nvoid onStartLongPress()   { Serial.println(&quot;Shtypje e gjate&quot;); }\n\nvoid setup() {\n  Serial.begin(115200);\n  initButtonStart();\n  attachButtonStartClick(onStartClick);\n  attachButtonStartDoubleClick(onStartDoubleClick);\n  attachButtonStartLongPressed(onStartLongPress);\n}\n\nvoid loop() {\n  updateButtonStart(); // Mbani perioden e loop &lt;= 20 ms\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Detyra 1 — Konsola e Gjesteve (Bazë):</strong> Verifikoni DIP S1-4 = ON, lidhni të katër callbacks (<code>Click</code>, <code>DoubleClick</code>, <code>LongPressed</code>, <code>LongReleased</code>) dhe kontrolloni daljen në Serial.</li><li><strong>Detyra 2 — Ndërrues Modalitetesh me Numërues (Ndërmjetëm):</strong> Krijoni një numërues ku kliki i vetëm rrit modalitetin (<code>0..3</code>), kliki i dyfishtë e kthen në <code>0</code> dhe shtypja e gjatë ndryshon gjendjen aktiv/pauzë pa <code>delay()</code>.</li><li><strong>Detyra 3 — Analizë e Bounce &amp; Kohëzgjatjes (Gjetje Gabimesh):</strong> Shtoni përkohësisht <code>delay(250)</code> në <code>loop()</code> dhe vëzhgoni humbjen e klikimeve; pastaj krahasoni numërimin e papërpunuar me <code>isButtonStartPressed()</code> kundrejt <code>attachButtonStartClick()</code>.</li></ol></div>"
+    },
+    "ds18b20": {
+      "title": "Sensori i Temperaturës Rezistent ndaj Ujit DS18B20 (1-Wire)",
+      "summary": "Drejtues 1-Wire pa varësi të jashtme, me konvertim jobllokues 750 ms dhe verifikim të shumës së kontrollit CRC-8.",
+      "apiDocs": {
+        "initDS18B20": {
+          "desc": "Konfiguron pinin e të dhënave 1-Wire, rivendos gjendjen e brendshme dhe kryen kontrollin e pranisë 1-Wire.",
+          "params": {
+            "pin": "Pini dixhital GPIO i lidhur me linjën DQ të DS18B20 (me rezistor të jashtëm pull-up 4.7 kΩ drejt VCC)."
+          },
+          "returns": "true nëse zbulohet pulsi i pranisë së DS18B20; false nëse mungon sensori ose rezistori pull-up."
+        },
+        "requestDS18B20": {
+          "desc": "Dërgon SKIP_ROM (0xCC) dhe CONVERT_T (0x44) për të nisur një konvertim jobllokues 12-bitësh (~750 ms).",
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "getDS18B20Data": {
+          "desc": "Kontrollon nëse kanë kaluar 750 ms nga requestDS18B20(); kur është gati, lexon bllokun 9-bajtësh dhe verifikon CRC-8.",
+          "returns": "Strukturë DS18B20Data me isValid=true dhe temperatureC (°C) kur CRC-8 është e saktë; përndryshe isValid=false."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "ds18b20-missing-pullup",
+          "severity": "critical",
+          "category": "wiring",
+          "text": "Një rezistor i jashtëm pull-up 4.7 kΩ midis DQ dhe 5V/VCC është i detyrueshëm. Pa të, linja 1-Wire nuk kthehet në HIGH dhe initDS18B20() dështon gjithmonë."
+        },
+        {
+          "id": "ds18b20-singleton-skip-rom",
+          "severity": "warning",
+          "category": "api",
+          "text": "Ky drejtues përdor SKIP_ROM (0xCC) dhe një pin të vetëm statik. Lidhja e më shumë se një DS18B20 në të njëjtën linjë shkakton përplasje të dhënash."
+        },
+        {
+          "id": "ds18b20-submerge-sleeve",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Vetëm maja metalike është e papërshkueshme nga uji për lëngje të nxehta. Zhytja e tubit të zi tkurrës në ujë të valë shkrin ngjitësin dhe dëmton sensorin."
+        },
+        {
+          "id": "ds18b20-isr-jitter",
+          "severity": "tip",
+          "category": "timing",
+          "text": "Çdo slot biti 1-Wire çaktivizon ndërprerjet deri në 70 µs (~7 ms gjithsej gjatë leximit). Mund të shfaqet dridhje e lehtë kur kombinohet me servo Timer1."
+        }
+      ],
+      "cardinalityNote": "Përdor një variabël të vetme statike për pinin dhe dërgon SKIP_ROM (0xCC); mbështetet vetëm një sensor DS18B20 për projekt.",
+      "loopHint": "Thirrni requestDS18B20() për të nisur matjen, pastaj kontrolloni getDS18B20Data() në loop(); pas 750 ms kthen isValid=true një herë dhe kërkon një thirrje të re requestDS18B20().",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Përfshini <code>#include &lt;kcomp_ds18b20.h&gt;</code>. Drejtuesi zbaton brenda vetes reset-in 1-Wire, slotet me mikrosekonda dhe CRC-8 pa asnjë bibliotekë të jashtme. Matja 750 ms kryhet në mënyrë <strong>jobllokuese</strong>.</p>\n<h3>Struktura dhe Funksionet Publike</h3>\n<table><thead><tr><th>Simboli</th><th>Faza</th><th>Përshkrimi</th></tr></thead><tbody><tr><td><code>struct DS18B20Data</code></td><td>Tip</td><td>Fushat: <code>bool isValid</code> (<code>true</code> pas 750 ms me CRC-8 të saktë) dhe <code>float temperatureC</code> (<code>°C</code>)</td></tr><tr><td><code>bool initDS18B20(uint8_t pin)</code></td><td><code>init</code></td><td>Konfiguron <code>pin</code> dhe kontrollon pulsin e pranisë 1-Wire (~1 ms); kthen <code>false</code> nëse mungon</td></tr><tr><td><code>void requestDS18B20()</code></td><td><code>act</code></td><td>Dërgon <code>SKIP_ROM (0xCC)</code> + <code>CONVERT_T (0x44)</code> për të nisur konvertimin 750 ms (~2.1 ms në linjë)</td></tr><tr><td><code>DS18B20Data getDS18B20Data()</code></td><td><code>read</code></td><td>Kthen menjëherë <code>isValid = false</code> para 750 ms; kur është gati lexon 9 bajtë + CRC-8 (~6.9 ms)</td></tr></tbody></table>\n<h3>Shembull Minimal Jobllokues</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_ds18b20.h&gt;\n\n#define DS18B20_PIN 12\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!initDS18B20(DS18B20_PIN)) {\n    Serial.println(&quot;DS18B20 nuk u gjet! Kontrolloni rezistorin 4.7k.&quot;);\n    while (1) { delay(100); }\n  }\n  requestDS18B20();\n}\n\nvoid loop() {\n  DS18B20Data reading = getDS18B20Data();\n  if (reading.isValid) {\n    Serial.print(&quot;Temperatura: &quot;);\n    Serial.print(reading.temperatureC);\n    Serial.println(&quot; C&quot;);\n    requestDS18B20();\n  }\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Detyra 1 — Termometër Jobllokues (Bazë):</strong> Lidhni DS18B20 në <code>D12</code> me rezistor 4.7 kΩ, lexoni temperaturën pa <code>delay()</code> dhe pulsoni një LED çdo 100 ms me <code>millis()</code> në të njëjtin <code>loop()</code>.</li><li><strong>Detyra 2 — Regjistrues Min/Max (Ndërmjetëm):</strong> Ruani temperaturën minimale dhe maksimale që nga nisja dhe shfaqni <code>aktuale / min / max</code> sa herë <code>reading.isValid</code> bëhet <code>true</code>.</li><li><strong>Detyra 3 — Diagnostikim i Pull-up dhe Shkëputjes (Gjetje Gabimesh):</strong> Hiqni përkohësisht rezistorin 4.7 kΩ dhe verifikoni <code>initDS18B20() == false</code>. Shtoni kontroll kohor që sinjalizon gabim nëse brenda 1500 ms nuk merret vlerë me CRC-8 të vlefshme.</li></ol></div>"
+    },
+    "servo_sg90": {
+      "title": "Mikro-Servo SG90 (180° Pozicional dhe 360° i Vazhdueshëm)",
+      "summary": "Drejtues servo me shumë kanale pa varësi të jashtme (deri në 4 kanale) duke përdorur AVR Timer1 ISR në ATmega328P ose LEDC PWM në ESP32-S3.",
+      "apiDocs": {
+        "initServo": {
+          "desc": "Lidh kanalin e servos id (0..3) me çdo pin dixhital dalës, nis gjeneratorin 50 Hz dhe vendos pulsin neutral 1500 µs.",
+          "params": {
+            "id": "Indeksi i kanalit nga 0 në 3 (SERVO_MAX_COUNT - 1).",
+            "pin": "Çdo pin i vlefshëm dixhital dalës GPIO (nuk kërkohet pin harduerik PWM).",
+            "type": "Konstantja e tipit: SERVO_TYPE_180 (pozicional) ose SERVO_TYPE_360 (rrotullim i vazhdueshëm)."
+          },
+          "returns": "true nëse id dhe pin janë të vlefshëm dhe kanali u aktivizua; përndryshe false."
+        },
+        "setServoAngle": {
+          "desc": "Vendos këndin e synuar për një kanal SERVO_TYPE_180 (harton 0..180° në 544..2400 µs; injorohet për kanalet 360°).",
+          "params": {
+            "id": "Indeksi i kanalit (0..3) i inicializuar si SERVO_TYPE_180.",
+            "angle": "Këndi i synuar në gradë (i kufizuar në 0..180)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "setServoSpeed": {
+          "desc": "Vendos drejtimin dhe shpejtësinë e rrotullimit për një servo 360° (injorohet për kanalet 180°).",
+          "params": {
+            "id": "Indeksi i kanalit (0..3) i inicializuar si SERVO_TYPE_360.",
+            "speed": "Përqindja e shpejtësisë e kufizuar në -100 (prapa) .. 0 (ndal) .. +100 (përpara)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        },
+        "stopServo": {
+          "desc": "Kthen një kanal SERVO_TYPE_360 në pulsin neutral 1500 µs për ta ndalur; kanalet SERVO_TYPE_180 vazhdojnë të mbajnë këndin aktual.",
+          "params": {
+            "id": "Indeksi i kanalit (0..3)."
+          },
+          "returns": "Asnjë vlerë kthimi."
+        }
+      },
+      "pitfalls": [
+        {
+          "id": "servo-timer1-disables-d9-d10-pwm",
+          "severity": "critical",
+          "category": "timing",
+          "text": "Në ATmega328P ky drejtues merr ekskluzivisht Timer1 (ISR TIMER1_COMPA), gjë që çaktivizon analogWrite() PWM në D9 dhe D10 dhe bie ndesh me drejtues të tjerë Timer1 (p.sh. RF433)."
+        },
+        {
+          "id": "servo-any-digital-pin",
+          "severity": "tip",
+          "category": "wiring",
+          "text": "NUK kërkohet pin harduerik PWM: AVR Timer1 ISR drejton çdo pin dixhital dalës direkt përmes regjistrave të portit."
+        },
+        {
+          "id": "servo-power-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Servot SG90 nën ngarkesë ose të bllokuara tërheqin rrymë kulmore 500–700 mA dhe mund të shkaktojnë rinisje (brown-out) të MCU në USB. Përdorni furnizim të veçantë 5 V me GND të përbashkët për 2+ servo."
+        },
+        {
+          "id": "servo-type-mismatch",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kontrolli i tipit injoron thirrjet e papërshtatshme: setServoAngle() nuk vepron në kanale SERVO_TYPE_360, ndërsa setServoSpeed()/stopServo() nuk veprojnë në kanale SERVO_TYPE_180."
+        }
+      ],
+      "cardinalityNote": "Mbështet deri në 4 kanale servo njëkohësisht (ID 0..3) në çdo pin dixhital dalës.",
+      "loopHint": "Pulset 50 Hz gjenerohen në sfond nga Timer1 ISR (ATmega328P) ose hardueri LEDC (ESP32-S3); nuk kërkohet funksion përditësimi në loop().",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-driver-guide\"><p>Përfshini <code>#include &lt;kcomp_servo_sg90.h&gt;</code>. Drejtuesi pa varësi kontrollon deri në <strong>4 kanale servo (<code>id = 0..3</code>)</strong> njëkohësisht pa <code>Servo.h</code>:</p>\n<ul><li><strong>ATmega328P:</strong> Përdor një <strong>Timer1 compare ISR (<code>TIMER1_COMPA</code>)</strong> me shkrim të drejtpërdrejtë në regjistrat e portit, ndaj <strong>funksionon çdo pin dixhital dalës</strong> (NUK kërkohet pin harduerik PWM). Meqë Timer1 merret ekskluzivisht, <code>analogWrite()</code> PWM në <strong><code>D9</code> dhe <code>D10</code> çaktivizohet</strong> dhe ka konflikt me drejtues të tjerë Timer1 (p.sh. RF433).</li><li><strong>ESP32-S3:</strong> Gjeneron sinjal harduerik LEDC 14-bit 50 Hz në çdo GPIO dalës.</li></ul>\n<h3>Makrot dhe Funksionet Publike</h3>\n<table><thead><tr><th>Simboli</th><th>Faza</th><th>Përshkrimi</th></tr></thead><tbody><tr><td><code>SERVO_TYPE_180</code> / <code>SERVO_TYPE_360</code> / <code>SERVO_MAX_COUNT</code></td><td>Makro</td><td>Konstantet e tipit (<code>0</code>, <code>1</code>) dhe numri maks. i kanaleve (<code>4</code>)</td></tr><tr><td><code>bool initServo(uint8_t id, uint8_t pin, uint8_t type)</code></td><td><code>init</code></td><td>Lidh kanalin <code>0..3</code> me çdo pin dixhital dalës dhe vendos 1500 µs neutral</td></tr><tr><td><code>void setServoAngle(uint8_t id, uint8_t angle)</code></td><td><code>act</code></td><td>Lëviz kanalin <code>SERVO_TYPE_180</code> në <code>0..180°</code> (544–2400 µs); injorohet në 360°</td></tr><tr><td><code>void setServoSpeed(uint8_t id, int8_t speed)</code></td><td><code>act</code></td><td>Vendos shpejtësinë <code>-100..+100 %</code> në <code>SERVO_TYPE_360</code>; injorohet në 180°</td></tr><tr><td><code>void stopServo(uint8_t id)</code></td><td><code>act</code></td><td>Ndal servon <code>SERVO_TYPE_360</code> (1500 µs); <code>SERVO_TYPE_180</code> ruan këndin aktual</td></tr></tbody></table>\n<h3>Shembull Minimal Pozicional</h3>\n<pre><code class=\"language-c\">#include &lt;kcomp_servo_sg90.h&gt;\n\n#define SERVO0_ID  0\n#define SERVO0_PIN 6\n\nvoid setup() {\n  initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);\n  setServoAngle(SERVO0_ID, 90);\n}\n\nvoid loop() {\n  setServoAngle(SERVO0_ID, 0);\n  delay(1000);\n  setServoAngle(SERVO0_ID, 90);\n  delay(1000);\n  setServoAngle(SERVO0_ID, 180);\n  delay(1000);\n}</code></pre></div>",
+      "labTasksHtml": "<div class=\"kcomp-doc-fragment kcomp-lab-tasks\"><ol><li><strong>Detyra 1 — Lëvizje e Kalibruar (Bazë):</strong> Lidhni SG90 në <code>D6</code>, lëvizeni butësisht nga <code>10°</code> në <code>170°</code> me hapa <code>5°</code> duke përdorur <code>millis()</code> (pa <code>delay()</code>) dhe verifikoni që nuk dridhet në skaje.</li><li><strong>Detyra 2 — Sinkronizim me Dy Kanale (Ndërmjetëm):</strong> Lidhni dy servo (<code>id = 0</code> në <code>D6</code>, <code>id = 1</code> në <code>D7</code>) me lëvizje pasqyrë (<code>angle</code> kundrejt <code>180 - angle</code>) duke mbajtur <code>D9</code>/<code>D10</code> të lira nga <code>analogWrite()</code>.</li><li><strong>Detyra 3 — Audit i Timer1 dhe Sigurisë së Tipit (Gjetje Gabimesh):</strong> Provoni qëllimisht <code>setServoSpeed()</code> në një kanal <code>SERVO_TYPE_180</code> dhe shpjegoni pse <code>analogWrite()</code> në <code>D9</code> ndalon sapo <code>initServo()</code> aktivizon Timer1.</li></ol></div>"
+    }
+  }
+}
