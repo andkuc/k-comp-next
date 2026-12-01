@@ -181,7 +181,7 @@
           "id": "pn532-dip-switches-i2c",
           "severity": "critical",
           "category": "wiring",
-          "text": "The tiny mode DIP switches on the PN532 breakout MUST be set to I2C mode (Switch 1 = ON, Switch 2 = OFF). In HSU or SPI mode, initPN532() always returns false."
+          "text": "The tiny mode DIP switches on the PN532 breakout MUST be set to I2C mode (Switch 1 = ON, Switch 2 = OFF). In any other bus mode, initPN532() always returns false."
         },
         {
           "id": "pn532-mifare-trailer-brick",
@@ -265,7 +265,7 @@
           "id": "pn532-dip-switches-i2c",
           "severity": "critical",
           "category": "wiring",
-          "text": "Die kleinen DIP-Schalter auf dem PN532-Modul MÜSSEN auf I2C stehen (Schalter 1 = ON, Schalter 2 = OFF). Im HSU- oder SPI-Modus liefert initPN532() immer false."
+          "text": "Die kleinen DIP-Schalter auf dem PN532-Modul MÜSSEN auf I2C stehen (Schalter 1 = ON, Schalter 2 = OFF). In jedem anderen Bus-Modus liefert initPN532() immer false."
         },
         {
           "id": "pn532-mifare-trailer-brick",
@@ -349,7 +349,7 @@
           "id": "pn532-dip-switches-i2c",
           "severity": "critical",
           "category": "wiring",
-          "text": "Çelësat e vegjël DIP në modulin PN532 DUHET të vendosen në modalitetin I2C (Çelësi 1 = ON, Çelësi 2 = OFF). Në HSU ose SPI, initPN532() kthen gjithmonë false."
+          "text": "Çelësat e vegjël DIP në modulin PN532 DUHET të vendosen në modalitetin I2C (Çelësi 1 = ON, Çelësi 2 = OFF). Në çdo modalitet tjetër të linjës, initPN532() kthen gjithmonë false."
         },
         {
           "id": "pn532-mifare-trailer-brick",

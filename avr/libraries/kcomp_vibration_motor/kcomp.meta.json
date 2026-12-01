@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "vibration_motor",
-  "componentIds": ["vibration-motor"],
+  "componentIds": ["vib-motor"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

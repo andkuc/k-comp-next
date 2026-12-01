@@ -1,7 +1,7 @@
 ---
 slug: neo6m_gps
 driverId: neo6m_gps
-componentId: neo6m-gps
+componentId: gy-neo6m
 icon: "🛰️"
 locale: de
 title: "NEO-6M GPS-Modul"

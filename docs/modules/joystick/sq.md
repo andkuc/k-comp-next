@@ -1,7 +1,7 @@
 ---
 slug: joystick
 driverId: joystick
-componentId: ky023-joystick
+componentId: onboard_joystick
 icon: "🕹️"
 locale: sq
 title: "Joystick Analog 2-Boshtor (KY-023)"

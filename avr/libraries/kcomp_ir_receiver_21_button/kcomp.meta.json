@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ir_receiver_21_button",
-  "componentIds": ["ir-rx-21"],
+  "componentIds": ["ir-rx"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

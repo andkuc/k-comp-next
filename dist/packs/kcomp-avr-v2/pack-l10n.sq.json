@@ -184,7 +184,7 @@
         }
       ]
     },
-    "ch9329-hid": {
+    "ch9329": {
       "electrical": "Furnizim 5V, UART serial (9600 baud, Modaliteti 0), dalje USB HID te kompjuteri",
       "flowDir": "out",
       "flow": [
@@ -299,6 +299,33 @@
         }
       ]
     },
+    "gy-neo6m": {
+      "electrical": "Furnizim 3.3V deri 5V, UART serial (9600 baud, NMEA 0183), antenë qeramike",
+      "flowDir": "in",
+      "flow": [
+        "Satelitët",
+        "Antena Qeramike",
+        "Çipi GPS (NEO-6M)",
+        "Të dhëna Seriale (NMEA)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🛰️ Çfarë është?</h3>\n<p><strong>Moduli GPS NEO-6M</strong> është një marrës GPS që kap sinjale radio nga satelitët në orbitën e Tokës. Ai ju jep <span class=\"u\">Pozicionin</span> e saktë (Gjerësi/Gjatësi gjeografike), <span class=\"u\">Lartësinë</span>, <span class=\"u\">Shpejtësinë</span> dhe <span class=\"u\">Orën</span>.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Moduli përmban një antenë të vogël qeramike dhe një marrës radio me ndjeshmëri të lartë.</p>\n<ul><li><span class=\"u\">Triangulimi:</span> Dëgjon vulat kohore të dërguara nga satelitët. Duke llogaritur sa kohë u desh sinjalit të mbërrijë te antena (time of flight) nga të paktën 3 satelitë, ai llogarit pozicionin tuaj.</li><li><span class=\"u\">Komunikimi:</span> Dërgon të dhëna te mikrokontrolluesi përmes <strong>Komunikimit Serial</strong>. Ai „flet“ një gjuhë të quajtur <strong>NMEA</strong>, të cilën biblioteka e përkthen në numra.</li></ul>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Pini RX:</strong> MCU merr të dhëna p.sh. në Pinin Dixhital <code>D6</code> (lidhur me GPS <code>TX</code>).</li><li><strong>Pini TX:</strong> MCU dërgon komanda p.sh. në Pinin Dixhital <code>D7</code> (lidhur me GPS <code>RX</code>).</li><li><strong>Baud-Rate:</strong> <code>9600</code> (parazgjedhur).</li><li><strong>Tensioni:</strong> Funksionon nga <code>3.3V</code> deri <code>5V</code>.</li><li><strong>Rrjedha e Sinjalit:</strong> Satelitët ➔ Antena ➔ Çipi GPS ➔ Të dhëna Seriale ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Satelitët</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Antena Qeramike</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Çipi GPS (NEO-6M)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Të dhëna Seriale</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(NMEA)</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Vulat kohore të satelitëve llogariten nga NEO-6M dhe transmetohen pandërprerë si fjali NMEA në 9600 baud.",
+      "hardwarePitfalls": [
+        {
+          "id": "gps-hw-cold-start",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Nisja e ftohtë zgjat 1 deri në 5 minuta dhe kërkon pamje të lirë të qiellit (vendosni antenën qeramike pranë dritares ose jashtë)."
+        },
+        {
+          "id": "gps-hw-uart-crossover",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Lidhni UART kryq: GPS TX me MCU RX (p.sh. D6) dhe GPS RX me MCU TX (p.sh. D7)."
+        }
+      ]
+    },
     "gy302": {
       "electrical": "3.3V ose 5V, Linja I2C (SDA/SCL), Adresa parazgjedhur 0x23 (Alt 0x5C)",
       "flowDir": "in",
@@ -325,29 +352,30 @@
         }
       ]
     },
-    "hcsr04": {
-      "electrical": "Transmetues-marrës ultrasonik 5V Time-of-Flight (TRIG D11, ECHO D10, timeout 25 ms, rrezja 2–400 cm)",
-      "flowDir": "bi",
+    "hcsr04-sg90": {
+      "electrical": "Furnizim 5V (furnizim i veçantë 5V për 2+ servo / ngarkesë), puls 50 Hz (544–2400 µs) në çdo pin dixhital dalës",
+      "flowDir": "out",
       "flow": [
-        "Objekti i Synuar",
-        "Vala Ultrasonike (40 kHz)",
-        "HC-SR04 (Trig / Echo)",
-        "MCU"
+        "MCU",
+        "Teli Portokalli i Sinjalit",
+        "Kontrolluesi i Servos",
+        "Motori DC & Reduktori",
+        "Rrotullimi Fizik"
       ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>📏 Çfarë është?</h3>\n<p><strong>Sensori Ultrasonik</strong> (modeli <strong>HC-SR04</strong>) lëshon një puls tingulli tepër të lartë për veshin e njeriut (ultratingull) dhe dëgjon jehonën që kthehet.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Sensori ka dy pjesë kryesore që duken si sy:</p>\n<ul><li><strong>Transmetuesi (<code>Trig</code>):</strong> Vepron si altoparlant dhe dërgon një shpërthim të shkurtër ultratingulli.</li><li><strong>Marrësi (<code>Echo</code>):</strong> Regjistron tingullin që kthehet mbrapsht.</li><li><strong>Si matet distanca:</strong> K-Comp mat <strong>Kohën e Fluturimit (Time of Flight)</strong> — sa kohë i duhet tingullit të shkojë te objekti dhe të kthehet. Meqë shpejtësia e zërit në ajër është rreth <code>343 m/s</code>, llogarisim: <strong>Distanca = (Koha × Shpejtësia e Zërit) / 2</strong>.</li></ul>\n<h3>Fakte Kryesore Harduerike:</h3>\n<ul><li><strong>Pini Trigger:</strong> Lidhur me <strong>Pinin Dixhital <code>D11</code></strong>.</li><li><strong>Pini Echo:</strong> Lidhur me <strong>Pinin Dixhital <code>D10</code></strong>.</li><li><strong>Rrezja:</strong> Punon më së miri midis <strong><code>2 cm</code></strong> dhe <strong><code>400 cm</code></strong> (<code>20 mm</code> deri në <code>4000 mm</code>).</li><li><strong>Rrjedha e Sinjalit:</strong> <strong>MCU ➔ Sensori dërgon tingull ➔ Tingulli godet objektin ➔ Jehona kthehet ➔ Sensori sinjalizon MCU</strong></li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Objekti i Synuar</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><polygon points=\"141,31.0 147,27.5 147,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Vala Ultrasonike</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(40 kHz)</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><polygon points=\"295,31.0 301,27.5 301,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">HC-SR04 (Trig /</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Echo)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><polygon points=\"449,31.0 455,27.5 455,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "MCU dërgon një puls trigger 10 µs në D11 dhe mat kohëzgjatjen HIGH të jehonës në D10 (343 m/s vajtje-ardhje).",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>⚙️ Çfarë është?</h3>\n<p><strong>Mikro-Servo SG90</strong> është një motor i vogël dhe i lehtë për lëvizje të sakta. Ndryshe nga një motor standard DC që rrotullohet lirisht, një servoje mund t'i thuhet saktësisht ku të drejtohet ose sa shpejt të rrotullohet. Përdoren nga krahët robotikë deri te rrotat.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Servot kontrollohen duke dërguar një puls elektrik çdo <code>20ms</code> (<code>50 Hz</code>), i ngjashëm me një <strong>sinjal PWM</strong>.</p>\n<ul><li><span class=\"u\">Telat:</span> Servoja zakonisht ka tre tela: <span class=\"wire-brown\">Kafe (GND/0V)</span>, <span class=\"wire-red\">E kuqe (Furnizim/5V)</span>, dhe <span class=\"wire-orange\">Portokalli (Sinjali)</span>.</li><li><span class=\"u\">Sinjali:</span> <strong>MCU</strong> dërgon pulse në telin portokalli (<code>544–2400 µs</code>). Kohëzgjatja (gjerësia) e pulsit i tregon servos çfarë këndi të mbajë ose me çfarë shpejtësie të rrotullohet.</li></ul>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Lidhur me <strong>çdo Pin Dixhital Dalës</strong> (p.sh. <code>D6</code> — pin harduerik PWM <em>nuk</em> kërkohet).</li><li><strong>ID-të e Servos:</strong> Mbështet deri në 4 servo (<code>ID 0</code> deri <code>3</code>) njëkohësisht.</li><li><strong>Tensioni:</strong> <code>5V</code> <em>(për 2+ servo ose ngarkesë përdorni furnizim të veçantë 5V me GND të përbashkët)</em>.</li><li><strong>Rrjedha e Sinjalit:</strong> <strong>MCU</strong> ➔ Teli Portokalli i Sinjalit ➔ Kontrolluesi i Servos ➔ Logjika PWM ➔ Motori DC &amp; Reduktori ➔ Rrotullimi Fizik.</li></ul>\n<h3>🔄 Dy Lloje Servosh</h3>\n<p>Biblioteka mbështet dy sjellje të dallueshme:</p>\n<ol><li><span class=\"u\">Pozicionale Standarde (<code>180°</code>):</span> Lëviz në një kënd midis <code>0°</code> dhe <code>180°</code> dhe e mban pozicionin. Përdoret për nyje, mekanizma ose timon.</li><li><span class=\"u\">Rrotullim i Vazhdueshëm (<code>360°</code>):</span> Rrotullohet vazhdimisht si rrotë. Kontrolloni <span class=\"u\">shpejtësinë</span> dhe <span class=\"u\">drejtimin</span>, jo pozicionin.</li></ol><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Teli Portokalli i</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Sinjalit</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Kontrolluesi i</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Servos</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Motori DC &amp;</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Reduktori</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rrotullimi Fizik</text></svg></div></div>",
+      "flowNote": "Gjerësia e pulsit (544–2400 µs çdo 20 ms) i tregon servos këndin ose shpejtësinë e rrotullimit.",
       "hardwarePitfalls": [
         {
-          "id": "distance-hw-ghost-echo",
-          "severity": "warning",
-          "category": "physics",
-          "text": "Tingulli mbetet në dhomë — prisni gjithmonë të paktën 50–60 ms midis matjeve që jehonat e vjetra të shuhen."
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Servot e bllokuara ose disa servo tërheqin 500–700 mA dhe mund të rinisin MCU në USB; përdorni furnizim 5V me GND të përbashkët."
         },
         {
-          "id": "distance-hw-soft-angled",
-          "severity": "tip",
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
           "category": "physics",
-          "text": "Materialet e buta thithin ultratingullin dhe sipërfaqet e pjerrëta e pasqyrojnë jehonën larg marrësit."
+          "text": "Shtyrja e krahut përtej kufijve mekanikë 0°/180° dëmton dhëmbëzorët plastikë."
         }
       ]
     },
@@ -405,7 +433,7 @@
         }
       ]
     },
-    "ir-rx-21": {
+    "ir-rx": {
       "electrical": "Logjikë 3.3V ose 5V, demodulator IR NEC 32-bit 38 kHz në pin harduerik ndërprerjeje (D2 ose D3 në ATmega328P)",
       "flowDir": "in",
       "flow": [
@@ -457,33 +485,6 @@
         }
       ]
     },
-    "ky023-joystick": {
-      "electrical": "Dy potenciometra analogë në kënd 90° (X në A2, Y në A1, 0–5V, ADC 10-bit me qendër 512)",
-      "flowDir": "in",
-      "flow": [
-        "Lëvizja e Levës",
-        "2x Potenciometra",
-        "Tension (0-5V)",
-        "ADC",
-        "MCU"
-      ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🕹️ Çfarë është?</h3>\n<p><strong>Joystick-u</strong> (Modeli <strong>KY-023</strong>) është pajisja juaj kryesore hyrëse për lëvizje. Në K-Comp mund ta përdorni për të kontrolluar një karakter në lojë, për të drejtuar një robot ose për të naviguar në menu.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Brenda joystick-ut ndodhen <strong>dy potenciometra</strong> (rezistorë të ndryshueshëm) në kënd <code>90°</code> me njëri-tjetrin.</p>\n<ul><li>Njëri mat lëvizjen <strong>Majtas/Djathtas</strong> (boshti X).</li><li>Tjetri mat lëvizjen <strong>Lart/Poshtë</strong> (boshti Y).</li><li>Ndërsa lëvizni levën, rrëshqitësit e brendshëm ndryshojnë rezistencën dhe tensionin dalës midis <code>0V</code> dhe <code>5V</code>. <strong>MCU</strong> lexon këtë tension dhe e shndërron në numër.</li></ul>\n<h3>Fakte Kryesore Harduerike:</h3>\n<ul><li><strong>Lidhja (Boshti Y):</strong> Lidhur me <strong>Pinin Analog <code>A1</code></strong>.</li><li><strong>Lidhja (Boshti X):</strong> Lidhur me <strong>Pinin Analog <code>A2</code></strong>.</li><li><strong>Rrjedha e Sinjalit:</strong> <strong>Lëvizje ➔ Ndryshim Rezistence ➔ Ndryshim Tensioni (<code>0-5V</code>) ➔ ADC ➔ Numër Dixhital (MCU)</strong></li></ul>\n<h3>📉 Si Punojnë Koordinatat: Sistemi i „Qendërzuar“</h3>\n<p>Hyrjet standarde analoge lexojnë nga <code>0</code> në <code>1023</code>. Megjithatë, <strong>biblioteka K-Comp</strong> bën automatikisht llogaritjen që <strong>pozicioni qendror të jetë <code>0</code></strong>.</p>\n<table><thead><tr><th>Pozicioni i Levës</th><th>Vlera e Papërpunuar</th><th>Vlera e Bibliotekës K-Comp</th></tr></thead><tbody><tr><td>Majtas / Poshtë</td><td><code>0</code></td><td><code>-512</code></td></tr><tr><td>Qendër</td><td><code>~512</code></td><td><code>0</code></td></tr><tr><td>Djathtas / Lart</td><td><code>1023</code></td><td><code>+511</code></td></tr></tbody></table>\n<ul><li><strong>Numrat Negativë:</strong> majtas ose poshtë.</li><li><strong>Numrat Pozitivë:</strong> djathtas ose lart.</li><li><strong>Zero:</strong> qendra (pozicioni i qetësisë).</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Lëvizja e Levës</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">2x Potenciometra</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Tension (0-5V)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Dy potenciometra në kënd 90° e shndërrojnë lëvizjen e levës në tension analog 0–5 V që lexohet nga ADC 10-bitësh i MCU.",
-      "hardwarePitfalls": [
-        {
-          "id": "joystick-hw-deadzone",
-          "severity": "tip",
-          "category": "physics",
-          "text": "Sustat mekanike rrallë ndalen saktësisht në 512; zona e vdekur ±50 shmang lëvizjet e padëshiruara."
-        },
-        {
-          "id": "joystick-hw-axes-only",
-          "severity": "warning",
-          "category": "wiring",
-          "text": "Në K-Comp V2 janë lidhur vetëm boshtet analoge X (A2) dhe Y (A1); përdorni START (D3) ose SELECT (D4) për klikime."
-        }
-      ]
-    },
     "ky039": {
       "electrical": "Furnizim 5V, 1 Pin Analog ADC (S, p.sh. A0 ose A3), LED IR + Fototranzistor (PPG)",
       "flowDir": "in",
@@ -511,7 +512,7 @@
         }
       ]
     },
-    "ld2410": {
+    "ld2410c": {
       "electrical": "Furnizim 5V (~80 mA), UART Serial RX/TX (p.sh. D6 & D7, të kryqëzuara), 9600 baud në AVR SoftwareSerial",
       "flowDir": "in",
       "flow": [
@@ -565,6 +566,39 @@
         }
       ]
     },
+    "mq135": {
+      "electrical": "5V (~800 mW ngrohës për sensor), Pin Analog (p.sh. A3), deri në 4 kanale",
+      "flowDir": "in",
+      "flow": [
+        "Ajri i Ndotur",
+        "Shtresa Kimike",
+        "Rënia e Rezistencës",
+        "ADC",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>💨 Çfarë janë?</h3>\n<p><strong>Seria MQ</strong> janë sensorë kimikë të krijuar për të zbuluar <span class=\"u\">lloje specifike gazrash</span> dhe ndotjen e ajrit. Të gjithë ndajnë të njëjtin dizajn harduerik dhe janë grupuar në një bibliotekë të unifikuar (që mbështet deri në 4 sensorë njëkohësisht, duke përfshirë MQ-2, MQ-3, MQ-7 dhe MQ-135).</p>\n<ul><li><span class=\"u\">MQ-2 (Tym &amp; Gazra të Djegshëm):</span> Zbulon tym, butan dhe propan. Ndërtoni një alarm.</li><li><span class=\"u\">MQ-3 (Avull Alkooli):</span> Zbulon etanolin dhe avujt e alkoolit. Ndërtoni një „alkooltestues“.</li><li><span class=\"u\">MQ-135 (Cilësia e Ajrit):</span> Zbulon përbërje organike avulluese (VOC) dhe ajër të ndenjur. I përgjigjet pyetjes së thjeshtë: <em>„A është ajri i pastër, apo duhet të hapim një dritare?“</em></li></ul>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Brenda kapakut metalik të një sensori MQ ndodhet një element i vogël ngrohës dhe një shtresë kimike. Kur gazrat e synuar godasin shtresën e nxehtë, rezistenca elektrike e sensorit bie.</p>\n<p><span class=\"u\">Këta sensorë duhet të NGROHEN mirë për të punuar siç duhet.</span> Kur i lidhni për herë të parë, leximet do të luhaten derisa ngrohësi të arrijë temperaturën e punës (deri në <code>200°C</code>).</p>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Pin Analog (p.sh. <code>A3</code>; deri në 4 kanale analoge të pavarura).</li><li><strong>Tensioni:</strong> <code>5V</code> (konsumon fuqi të konsiderueshme <code>~800mW</code> për ngrohje)</li><li><strong>Rrjedha e Sinjalit:</strong> Ajri i Ndotur ➔ Shtresa Kimike ➔ Rënia e Rezistencës ➔ ADC ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Ajri i Ndotur</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Shtresa Kimike</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rënia e</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rezistencës</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Shtresa e ngrohur e dioksidit të kallajit ul rezistencën kur janë të pranishme gazrat e synuar.",
+      "hardwarePitfalls": [
+        {
+          "id": "mq-hw-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Ngrohësi i brendshëm 5V arrin deri në 200 °C dhe kërkon të paktën 20 minuta për t'u stabilizuar."
+        },
+        {
+          "id": "mq-hw-power-draw",
+          "severity": "warning",
+          "category": "power",
+          "text": "Çdo sensor MQ tërheq ~800 mW (~160 mA në 5V) për ngrohje; furnizoni mjaftueshëm kur përdorni disa sensorë."
+        },
+        {
+          "id": "mq-hw-fresh-air-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kalibrimi në ajër të ndotur e vendos 'ajrin e keq' si 0% — kalibroni gjithmonë në ajër të pastër jashtë."
+        }
+      ]
+    },
     "mq2": {
       "electrical": "5V (~800 mW ngrohës për sensor), Pin Analog (p.sh. A3), deri në 4 kanale",
       "flowDir": "in",
@@ -598,30 +632,69 @@
         }
       ]
     },
-    "neo6m-gps": {
-      "electrical": "Furnizim 3.3V deri 5V, UART serial (9600 baud, NMEA 0183), antenë qeramike",
+    "mq3": {
+      "electrical": "5V (~800 mW ngrohës për sensor), Pin Analog (p.sh. A3), deri në 4 kanale",
       "flowDir": "in",
       "flow": [
-        "Satelitët",
-        "Antena Qeramike",
-        "Çipi GPS (NEO-6M)",
-        "Të dhëna Seriale (NMEA)",
+        "Ajri i Ndotur",
+        "Shtresa Kimike",
+        "Rënia e Rezistencës",
+        "ADC",
         "MCU"
       ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🛰️ Çfarë është?</h3>\n<p><strong>Moduli GPS NEO-6M</strong> është një marrës GPS që kap sinjale radio nga satelitët në orbitën e Tokës. Ai ju jep <span class=\"u\">Pozicionin</span> e saktë (Gjerësi/Gjatësi gjeografike), <span class=\"u\">Lartësinë</span>, <span class=\"u\">Shpejtësinë</span> dhe <span class=\"u\">Orën</span>.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Moduli përmban një antenë të vogël qeramike dhe një marrës radio me ndjeshmëri të lartë.</p>\n<ul><li><span class=\"u\">Triangulimi:</span> Dëgjon vulat kohore të dërguara nga satelitët. Duke llogaritur sa kohë u desh sinjalit të mbërrijë te antena (time of flight) nga të paktën 3 satelitë, ai llogarit pozicionin tuaj.</li><li><span class=\"u\">Komunikimi:</span> Dërgon të dhëna te mikrokontrolluesi përmes <strong>Komunikimit Serial</strong>. Ai „flet“ një gjuhë të quajtur <strong>NMEA</strong>, të cilën biblioteka e përkthen në numra.</li></ul>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Pini RX:</strong> MCU merr të dhëna p.sh. në Pinin Dixhital <code>D6</code> (lidhur me GPS <code>TX</code>).</li><li><strong>Pini TX:</strong> MCU dërgon komanda p.sh. në Pinin Dixhital <code>D7</code> (lidhur me GPS <code>RX</code>).</li><li><strong>Baud-Rate:</strong> <code>9600</code> (parazgjedhur).</li><li><strong>Tensioni:</strong> Funksionon nga <code>3.3V</code> deri <code>5V</code>.</li><li><strong>Rrjedha e Sinjalit:</strong> Satelitët ➔ Antena ➔ Çipi GPS ➔ Të dhëna Seriale ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Satelitët</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Antena Qeramike</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Çipi GPS (NEO-6M)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Të dhëna Seriale</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(NMEA)</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Vulat kohore të satelitëve llogariten nga NEO-6M dhe transmetohen pandërprerë si fjali NMEA në 9600 baud.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>💨 Çfarë janë?</h3>\n<p><strong>Seria MQ</strong> janë sensorë kimikë të krijuar për të zbuluar <span class=\"u\">lloje specifike gazrash</span> dhe ndotjen e ajrit. Të gjithë ndajnë të njëjtin dizajn harduerik dhe janë grupuar në një bibliotekë të unifikuar (që mbështet deri në 4 sensorë njëkohësisht, duke përfshirë MQ-2, MQ-3, MQ-7 dhe MQ-135).</p>\n<ul><li><span class=\"u\">MQ-2 (Tym &amp; Gazra të Djegshëm):</span> Zbulon tym, butan dhe propan. Ndërtoni një alarm.</li><li><span class=\"u\">MQ-3 (Avull Alkooli):</span> Zbulon etanolin dhe avujt e alkoolit. Ndërtoni një „alkooltestues“.</li><li><span class=\"u\">MQ-135 (Cilësia e Ajrit):</span> Zbulon përbërje organike avulluese (VOC) dhe ajër të ndenjur. I përgjigjet pyetjes së thjeshtë: <em>„A është ajri i pastër, apo duhet të hapim një dritare?“</em></li></ul>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Brenda kapakut metalik të një sensori MQ ndodhet një element i vogël ngrohës dhe një shtresë kimike. Kur gazrat e synuar godasin shtresën e nxehtë, rezistenca elektrike e sensorit bie.</p>\n<p><span class=\"u\">Këta sensorë duhet të NGROHEN mirë për të punuar siç duhet.</span> Kur i lidhni për herë të parë, leximet do të luhaten derisa ngrohësi të arrijë temperaturën e punës (deri në <code>200°C</code>).</p>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Pin Analog (p.sh. <code>A3</code>; deri në 4 kanale analoge të pavarura).</li><li><strong>Tensioni:</strong> <code>5V</code> (konsumon fuqi të konsiderueshme <code>~800mW</code> për ngrohje)</li><li><strong>Rrjedha e Sinjalit:</strong> Ajri i Ndotur ➔ Shtresa Kimike ➔ Rënia e Rezistencës ➔ ADC ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Ajri i Ndotur</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Shtresa Kimike</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rënia e</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rezistencës</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Shtresa e ngrohur e dioksidit të kallajit ul rezistencën kur janë të pranishme gazrat e synuar.",
       "hardwarePitfalls": [
         {
-          "id": "gps-hw-cold-start",
-          "severity": "warning",
+          "id": "mq-hw-heater-warmup",
+          "severity": "critical",
           "category": "physics",
-          "text": "Nisja e ftohtë zgjat 1 deri në 5 minuta dhe kërkon pamje të lirë të qiellit (vendosni antenën qeramike pranë dritares ose jashtë)."
+          "text": "Ngrohësi i brendshëm 5V arrin deri në 200 °C dhe kërkon të paktën 20 minuta për t'u stabilizuar."
         },
         {
-          "id": "gps-hw-uart-crossover",
+          "id": "mq-hw-power-draw",
           "severity": "warning",
-          "category": "wiring",
-          "text": "Lidhni UART kryq: GPS TX me MCU RX (p.sh. D6) dhe GPS RX me MCU TX (p.sh. D7)."
+          "category": "power",
+          "text": "Çdo sensor MQ tërheq ~800 mW (~160 mA në 5V) për ngrohje; furnizoni mjaftueshëm kur përdorni disa sensorë."
+        },
+        {
+          "id": "mq-hw-fresh-air-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kalibrimi në ajër të ndotur e vendos 'ajrin e keq' si 0% — kalibroni gjithmonë në ajër të pastër jashtë."
+        }
+      ]
+    },
+    "mq7": {
+      "electrical": "5V (~800 mW ngrohës për sensor), Pin Analog (p.sh. A3), deri në 4 kanale",
+      "flowDir": "in",
+      "flow": [
+        "Ajri i Ndotur",
+        "Shtresa Kimike",
+        "Rënia e Rezistencës",
+        "ADC",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>💨 Çfarë janë?</h3>\n<p><strong>Seria MQ</strong> janë sensorë kimikë të krijuar për të zbuluar <span class=\"u\">lloje specifike gazrash</span> dhe ndotjen e ajrit. Të gjithë ndajnë të njëjtin dizajn harduerik dhe janë grupuar në një bibliotekë të unifikuar (që mbështet deri në 4 sensorë njëkohësisht, duke përfshirë MQ-2, MQ-3, MQ-7 dhe MQ-135).</p>\n<ul><li><span class=\"u\">MQ-2 (Tym &amp; Gazra të Djegshëm):</span> Zbulon tym, butan dhe propan. Ndërtoni një alarm.</li><li><span class=\"u\">MQ-3 (Avull Alkooli):</span> Zbulon etanolin dhe avujt e alkoolit. Ndërtoni një „alkooltestues“.</li><li><span class=\"u\">MQ-135 (Cilësia e Ajrit):</span> Zbulon përbërje organike avulluese (VOC) dhe ajër të ndenjur. I përgjigjet pyetjes së thjeshtë: <em>„A është ajri i pastër, apo duhet të hapim një dritare?“</em></li></ul>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Brenda kapakut metalik të një sensori MQ ndodhet një element i vogël ngrohës dhe një shtresë kimike. Kur gazrat e synuar godasin shtresën e nxehtë, rezistenca elektrike e sensorit bie.</p>\n<p><span class=\"u\">Këta sensorë duhet të NGROHEN mirë për të punuar siç duhet.</span> Kur i lidhni për herë të parë, leximet do të luhaten derisa ngrohësi të arrijë temperaturën e punës (deri në <code>200°C</code>).</p>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Pin Analog (p.sh. <code>A3</code>; deri në 4 kanale analoge të pavarura).</li><li><strong>Tensioni:</strong> <code>5V</code> (konsumon fuqi të konsiderueshme <code>~800mW</code> për ngrohje)</li><li><strong>Rrjedha e Sinjalit:</strong> Ajri i Ndotur ➔ Shtresa Kimike ➔ Rënia e Rezistencës ➔ ADC ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Ajri i Ndotur</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Shtresa Kimike</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rënia e</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rezistencës</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Shtresa e ngrohur e dioksidit të kallajit ul rezistencën kur janë të pranishme gazrat e synuar.",
+      "hardwarePitfalls": [
+        {
+          "id": "mq-hw-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Ngrohësi i brendshëm 5V arrin deri në 200 °C dhe kërkon të paktën 20 minuta për t'u stabilizuar."
+        },
+        {
+          "id": "mq-hw-power-draw",
+          "severity": "warning",
+          "category": "power",
+          "text": "Çdo sensor MQ tërheq ~800 mW (~160 mA në 5V) për ngrohje; furnizoni mjaftueshëm kur përdorni disa sensorë."
+        },
+        {
+          "id": "mq-hw-fresh-air-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kalibrimi në ajër të ndotur e vendos 'ajrin e keq' si 0% — kalibroni gjithmonë në ajër të pastër jashtë."
         }
       ]
     },
@@ -674,6 +747,59 @@
           "severity": "critical",
           "category": "timing",
           "text": "AVR tone() përdor Timer2, gjë që çaktivizon analogWrite() PWM në pinet D3 dhe D11."
+        }
+      ]
+    },
+    "onboard_distance": {
+      "electrical": "Transmetues-marrës ultrasonik 5V Time-of-Flight (TRIG D11, ECHO D10, timeout 25 ms, rrezja 2–400 cm)",
+      "flowDir": "bi",
+      "flow": [
+        "Objekti i Synuar",
+        "Vala Ultrasonike (40 kHz)",
+        "HC-SR04 (Trig / Echo)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>📏 Çfarë është?</h3>\n<p><strong>Sensori Ultrasonik</strong> (modeli <strong>HC-SR04</strong>) lëshon një puls tingulli tepër të lartë për veshin e njeriut (ultratingull) dhe dëgjon jehonën që kthehet.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Sensori ka dy pjesë kryesore që duken si sy:</p>\n<ul><li><strong>Transmetuesi (<code>Trig</code>):</strong> Vepron si altoparlant dhe dërgon një shpërthim të shkurtër ultratingulli.</li><li><strong>Marrësi (<code>Echo</code>):</strong> Regjistron tingullin që kthehet mbrapsht.</li><li><strong>Si matet distanca:</strong> K-Comp mat <strong>Kohën e Fluturimit (Time of Flight)</strong> — sa kohë i duhet tingullit të shkojë te objekti dhe të kthehet. Meqë shpejtësia e zërit në ajër është rreth <code>343 m/s</code>, llogarisim: <strong>Distanca = (Koha × Shpejtësia e Zërit) / 2</strong>.</li></ul>\n<h3>Fakte Kryesore Harduerike:</h3>\n<ul><li><strong>Pini Trigger:</strong> Lidhur me <strong>Pinin Dixhital <code>D11</code></strong>.</li><li><strong>Pini Echo:</strong> Lidhur me <strong>Pinin Dixhital <code>D10</code></strong>.</li><li><strong>Rrezja:</strong> Punon më së miri midis <strong><code>2 cm</code></strong> dhe <strong><code>400 cm</code></strong> (<code>20 mm</code> deri në <code>4000 mm</code>).</li><li><strong>Rrjedha e Sinjalit:</strong> <strong>MCU ➔ Sensori dërgon tingull ➔ Tingulli godet objektin ➔ Jehona kthehet ➔ Sensori sinjalizon MCU</strong></li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Objekti i Synuar</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><polygon points=\"141,31.0 147,27.5 147,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Vala Ultrasonike</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(40 kHz)</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><polygon points=\"295,31.0 301,27.5 301,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">HC-SR04 (Trig /</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Echo)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><polygon points=\"449,31.0 455,27.5 455,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "MCU dërgon një puls trigger 10 µs në D11 dhe mat kohëzgjatjen HIGH të jehonës në D10 (343 m/s vajtje-ardhje).",
+      "hardwarePitfalls": [
+        {
+          "id": "distance-hw-ghost-echo",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Tingulli mbetet në dhomë — prisni gjithmonë të paktën 50–60 ms midis matjeve që jehonat e vjetra të shuhen."
+        },
+        {
+          "id": "distance-hw-soft-angled",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Materialet e buta thithin ultratingullin dhe sipërfaqet e pjerrëta e pasqyrojnë jehonën larg marrësit."
+        }
+      ]
+    },
+    "onboard_joystick": {
+      "electrical": "Dy potenciometra analogë në kënd 90° (X në A2, Y në A1, 0–5V, ADC 10-bit me qendër 512)",
+      "flowDir": "in",
+      "flow": [
+        "Lëvizja e Levës",
+        "2x Potenciometra",
+        "Tension (0-5V)",
+        "ADC",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🕹️ Çfarë është?</h3>\n<p><strong>Joystick-u</strong> (Modeli <strong>KY-023</strong>) është pajisja juaj kryesore hyrëse për lëvizje. Në K-Comp mund ta përdorni për të kontrolluar një karakter në lojë, për të drejtuar një robot ose për të naviguar në menu.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Brenda joystick-ut ndodhen <strong>dy potenciometra</strong> (rezistorë të ndryshueshëm) në kënd <code>90°</code> me njëri-tjetrin.</p>\n<ul><li>Njëri mat lëvizjen <strong>Majtas/Djathtas</strong> (boshti X).</li><li>Tjetri mat lëvizjen <strong>Lart/Poshtë</strong> (boshti Y).</li><li>Ndërsa lëvizni levën, rrëshqitësit e brendshëm ndryshojnë rezistencën dhe tensionin dalës midis <code>0V</code> dhe <code>5V</code>. <strong>MCU</strong> lexon këtë tension dhe e shndërron në numër.</li></ul>\n<h3>Fakte Kryesore Harduerike:</h3>\n<ul><li><strong>Lidhja (Boshti Y):</strong> Lidhur me <strong>Pinin Analog <code>A1</code></strong>.</li><li><strong>Lidhja (Boshti X):</strong> Lidhur me <strong>Pinin Analog <code>A2</code></strong>.</li><li><strong>Rrjedha e Sinjalit:</strong> <strong>Lëvizje ➔ Ndryshim Rezistence ➔ Ndryshim Tensioni (<code>0-5V</code>) ➔ ADC ➔ Numër Dixhital (MCU)</strong></li></ul>\n<h3>📉 Si Punojnë Koordinatat: Sistemi i „Qendërzuar“</h3>\n<p>Hyrjet standarde analoge lexojnë nga <code>0</code> në <code>1023</code>. Megjithatë, <strong>biblioteka K-Comp</strong> bën automatikisht llogaritjen që <strong>pozicioni qendror të jetë <code>0</code></strong>.</p>\n<table><thead><tr><th>Pozicioni i Levës</th><th>Vlera e Papërpunuar</th><th>Vlera e Bibliotekës K-Comp</th></tr></thead><tbody><tr><td>Majtas / Poshtë</td><td><code>0</code></td><td><code>-512</code></td></tr><tr><td>Qendër</td><td><code>~512</code></td><td><code>0</code></td></tr><tr><td>Djathtas / Lart</td><td><code>1023</code></td><td><code>+511</code></td></tr></tbody></table>\n<ul><li><strong>Numrat Negativë:</strong> majtas ose poshtë.</li><li><strong>Numrat Pozitivë:</strong> djathtas ose lart.</li><li><strong>Zero:</strong> qendra (pozicioni i qetësisë).</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Lëvizja e Levës</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">2x Potenciometra</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Tension (0-5V)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Dy potenciometra në kënd 90° e shndërrojnë lëvizjen e levës në tension analog 0–5 V që lexohet nga ADC 10-bitësh i MCU.",
+      "hardwarePitfalls": [
+        {
+          "id": "joystick-hw-deadzone",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Sustat mekanike rrallë ndalen saktësisht në 512; zona e vdekur ±50 shmang lëvizjet e padëshiruara."
+        },
+        {
+          "id": "joystick-hw-axes-only",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Në K-Comp V2 janë lidhur vetëm boshtet analoge X (A2) dhe Y (A1); përdorni START (D3) ose SELECT (D4) për klikime."
         }
       ]
     },
@@ -808,7 +934,7 @@
         }
       ]
     },
-    "paj7620": {
+    "paj7620u2": {
       "electrical": "Furnizim 5V, Linja I2C (SDA/SCL), Adresa fikse 0x73",
       "flowDir": "in",
       "flow": [
@@ -863,6 +989,33 @@
       ]
     },
     "sg90-180": {
+      "electrical": "Furnizim 5V (furnizim i veçantë 5V për 2+ servo / ngarkesë), puls 50 Hz (544–2400 µs) në çdo pin dixhital dalës",
+      "flowDir": "out",
+      "flow": [
+        "MCU",
+        "Teli Portokalli i Sinjalit",
+        "Kontrolluesi i Servos",
+        "Motori DC & Reduktori",
+        "Rrotullimi Fizik"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>⚙️ Çfarë është?</h3>\n<p><strong>Mikro-Servo SG90</strong> është një motor i vogël dhe i lehtë për lëvizje të sakta. Ndryshe nga një motor standard DC që rrotullohet lirisht, një servoje mund t'i thuhet saktësisht ku të drejtohet ose sa shpejt të rrotullohet. Përdoren nga krahët robotikë deri te rrotat.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Servot kontrollohen duke dërguar një puls elektrik çdo <code>20ms</code> (<code>50 Hz</code>), i ngjashëm me një <strong>sinjal PWM</strong>.</p>\n<ul><li><span class=\"u\">Telat:</span> Servoja zakonisht ka tre tela: <span class=\"wire-brown\">Kafe (GND/0V)</span>, <span class=\"wire-red\">E kuqe (Furnizim/5V)</span>, dhe <span class=\"wire-orange\">Portokalli (Sinjali)</span>.</li><li><span class=\"u\">Sinjali:</span> <strong>MCU</strong> dërgon pulse në telin portokalli (<code>544–2400 µs</code>). Kohëzgjatja (gjerësia) e pulsit i tregon servos çfarë këndi të mbajë ose me çfarë shpejtësie të rrotullohet.</li></ul>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Lidhur me <strong>çdo Pin Dixhital Dalës</strong> (p.sh. <code>D6</code> — pin harduerik PWM <em>nuk</em> kërkohet).</li><li><strong>ID-të e Servos:</strong> Mbështet deri në 4 servo (<code>ID 0</code> deri <code>3</code>) njëkohësisht.</li><li><strong>Tensioni:</strong> <code>5V</code> <em>(për 2+ servo ose ngarkesë përdorni furnizim të veçantë 5V me GND të përbashkët)</em>.</li><li><strong>Rrjedha e Sinjalit:</strong> <strong>MCU</strong> ➔ Teli Portokalli i Sinjalit ➔ Kontrolluesi i Servos ➔ Logjika PWM ➔ Motori DC &amp; Reduktori ➔ Rrotullimi Fizik.</li></ul>\n<h3>🔄 Dy Lloje Servosh</h3>\n<p>Biblioteka mbështet dy sjellje të dallueshme:</p>\n<ol><li><span class=\"u\">Pozicionale Standarde (<code>180°</code>):</span> Lëviz në një kënd midis <code>0°</code> dhe <code>180°</code> dhe e mban pozicionin. Përdoret për nyje, mekanizma ose timon.</li><li><span class=\"u\">Rrotullim i Vazhdueshëm (<code>360°</code>):</span> Rrotullohet vazhdimisht si rrotë. Kontrolloni <span class=\"u\">shpejtësinë</span> dhe <span class=\"u\">drejtimin</span>, jo pozicionin.</li></ol><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Teli Portokalli i</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Sinjalit</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Kontrolluesi i</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Servos</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Motori DC &amp;</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Reduktori</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Rrotullimi Fizik</text></svg></div></div>",
+      "flowNote": "Gjerësia e pulsit (544–2400 µs çdo 20 ms) i tregon servos këndin ose shpejtësinë e rrotullimit.",
+      "hardwarePitfalls": [
+        {
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Servot e bllokuara ose disa servo tërheqin 500–700 mA dhe mund të rinisin MCU në USB; përdorni furnizim 5V me GND të përbashkët."
+        },
+        {
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Shtyrja e krahut përtej kufijve mekanikë 0°/180° dëmton dhëmbëzorët plastikë."
+        }
+      ]
+    },
+    "sg90-360": {
       "electrical": "Furnizim 5V (furnizim i veçantë 5V për 2+ servo / ngarkesë), puls 50 Hz (544–2400 µs) në çdo pin dixhital dalës",
       "flowDir": "out",
       "flow": [
@@ -957,7 +1110,7 @@
         }
       ]
     },
-    "tb6612-i2c": {
+    "tb6612fng": {
       "electrical": "Logjikë 3.3V (+3V3), Linja I2C (0x30 parazgjedhur; 0x2F/0x2E/0x2D alt.), Furnizim i Jashtëm VM 5V–15V DC",
       "flowDir": "out",
       "flow": [
@@ -1019,34 +1172,7 @@
         }
       ]
     },
-    "tof400c": {
-      "electrical": "Furnizim 5V, Linja I2C (SDA/SCL), Adresa parazgjedhur 0x29, Lazer IR 940 nm Klasa 1",
-      "flowDir": "in",
-      "flow": [
-        "Lazer Infra i Kuq",
-        "Objekti i Synuar",
-        "Marrësi SPAD",
-        "Të dhëna I2C",
-        "MCU"
-      ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🎯 Çfarë është?</h3>\n<p><strong>TOF400C</strong> është një modul matjeje për distanca të gjata i ndërtuar rreth çipit <strong>VL53L1X</strong>. Ai funksionon si një sistem <em>LIDAR (Light Detection and Ranging)</em>, duke matur distanca deri në <code>400 cm</code> me rezolucion <code>mm</code>.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Ndryshe nga sensorët me ultratinguj (p.sh. <em>HC-SR04</em>) që përdorin zërin, ky është një sensor optik <em>Time-of-Flight (ToF)</em>.</p>\n<ul><li><strong>Lazeri:</strong> Lëshon pulse të shpejta drite lazer infra të kuqe <code>940 nm</code>, të padukshme dhe të sigurta për sytë (Klasa 1).</li><li><strong>Kronometri:</strong> Përdor një matricë shumë të ndjeshme <em>SPAD (Single Photon Avalanche Diode)</em> për të zbuluar dritën që kthehet nga objekti. Duke matur nanosekondat e kthimit të dritës, llogarit distancën!</li><li><span class=\"u\">Shembull:</span> Nëse vendosni dorën <code>1.5 m</code> larg sensorit, pulsi i lazerit udhëton <code>3.0 m</code> gjithsej. Koha e vajtje-ardhjes është rreth <code>10 ns</code>.</li></ul>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Linja I²C (<code>SDA</code>/<code>SCL</code>).</li><li><strong>Adresa Parazgjedhur:</strong> <code>0x29</code> (<code>TOF400C_I2C_ADDR</code>).</li><li><strong>Tensioni:</strong> Punon në <strong>5V</strong>.</li><li><strong>Rrjedha e Sinjalit:</strong> Lazer Infra i Kuq ➔ Objekti i Synuar ➔ Marrësi SPAD ➔ Të dhëna I²C ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Lazer Infra i Kuq</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Objekti i Synuar</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Marrësi SPAD</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Të dhëna I2C</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Koha e vajtje-ardhjes së lazerit 940 nm Klasa 1 (~10 ns në 1.5 m) kthehet në mm me Përzgjedhje Dinamike SPAD.",
-      "hardwarePitfalls": [
-        {
-          "id": "tof400c-hw-crosstalk-cap",
-          "severity": "critical",
-          "category": "physics",
-          "text": "Hiqni çdo film mbrojtës ose kapak të zi mbi optikë; nëse lazeri prek plastikën shfaqet interferenca optike („muri 20 cm“)."
-        },
-        {
-          "id": "tof400c-hw-sunlight-and-min",
-          "severity": "warning",
-          "category": "physics",
-          "text": "Drita direkte e diellit verbon marrësin SPAD 940 nm (jashtë përdorni TOF400C_MODE_SHORT), dhe objektet nën 40 mm janë në zonën e verbër."
-        }
-      ]
-    },
-    "vibration-motor": {
+    "vib-motor": {
       "electrical": "Furnizim 5V, Pllakë Breakout me Transistor, Pin Harduerik PWM (ATmega328P: D3, D5, D6, D9, D10, D11)",
       "flowDir": "out",
       "flow": [
@@ -1070,6 +1196,33 @@
           "severity": "critical",
           "category": "power",
           "text": "Kurrë mos lidhni një motor DC dridhjeje direkt në një pin MCU; përdorni gjithmonë pllakën breakout me transistor kundër mbirrymës dhe tensionit të kthimit."
+        }
+      ]
+    },
+    "vl53l1x": {
+      "electrical": "Furnizim 5V, Linja I2C (SDA/SCL), Adresa parazgjedhur 0x29, Lazer IR 940 nm Klasa 1",
+      "flowDir": "in",
+      "flow": [
+        "Lazer Infra i Kuq",
+        "Objekti i Synuar",
+        "Marrësi SPAD",
+        "Të dhëna I2C",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🎯 Çfarë është?</h3>\n<p><strong>TOF400C</strong> është një modul matjeje për distanca të gjata i ndërtuar rreth çipit <strong>VL53L1X</strong>. Ai funksionon si një sistem <em>LIDAR (Light Detection and Ranging)</em>, duke matur distanca deri në <code>400 cm</code> me rezolucion <code>mm</code>.</p>\n<h3>⚡ Shpjegimi Elektrik</h3>\n<p>Ndryshe nga sensorët me ultratinguj (p.sh. <em>HC-SR04</em>) që përdorin zërin, ky është një sensor optik <em>Time-of-Flight (ToF)</em>.</p>\n<ul><li><strong>Lazeri:</strong> Lëshon pulse të shpejta drite lazer infra të kuqe <code>940 nm</code>, të padukshme dhe të sigurta për sytë (Klasa 1).</li><li><strong>Kronometri:</strong> Përdor një matricë shumë të ndjeshme <em>SPAD (Single Photon Avalanche Diode)</em> për të zbuluar dritën që kthehet nga objekti. Duke matur nanosekondat e kthimit të dritës, llogarit distancën!</li><li><span class=\"u\">Shembull:</span> Nëse vendosni dorën <code>1.5 m</code> larg sensorit, pulsi i lazerit udhëton <code>3.0 m</code> gjithsej. Koha e vajtje-ardhjes është rreth <code>10 ns</code>.</li></ul>\n<h3>Fakte Kryesore Harduerike</h3>\n<ul><li><strong>Lidhja:</strong> Linja I²C (<code>SDA</code>/<code>SCL</code>).</li><li><strong>Adresa Parazgjedhur:</strong> <code>0x29</code> (<code>TOF400C_I2C_ADDR</code>).</li><li><strong>Tensioni:</strong> Punon në <strong>5V</strong>.</li><li><strong>Rrjedha e Sinjalit:</strong> Lazer Infra i Kuq ➔ Objekti i Synuar ➔ Marrësi SPAD ➔ Të dhëna I²C ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Lazer Infra i Kuq</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Objekti i Synuar</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Marrësi SPAD</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Të dhëna I2C</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Koha e vajtje-ardhjes së lazerit 940 nm Klasa 1 (~10 ns në 1.5 m) kthehet në mm me Përzgjedhje Dinamike SPAD.",
+      "hardwarePitfalls": [
+        {
+          "id": "tof400c-hw-crosstalk-cap",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Hiqni çdo film mbrojtës ose kapak të zi mbi optikë; nëse lazeri prek plastikën shfaqet interferenca optike („muri 20 cm“)."
+        },
+        {
+          "id": "tof400c-hw-sunlight-and-min",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Drita direkte e diellit verbon marrësin SPAD 940 nm (jashtë përdorni TOF400C_MODE_SHORT), dhe objektet nën 40 mm janë në zonën e verbër."
         }
       ]
     }
@@ -3886,7 +4039,7 @@
           "id": "pn532-dip-switches-i2c",
           "severity": "critical",
           "category": "wiring",
-          "text": "Çelësat e vegjël DIP në modulin PN532 DUHET të vendosen në modalitetin I2C (Çelësi 1 = ON, Çelësi 2 = OFF). Në HSU ose SPI, initPN532() kthen gjithmonë false."
+          "text": "Çelësat e vegjël DIP në modulin PN532 DUHET të vendosen në modalitetin I2C (Çelësi 1 = ON, Çelësi 2 = OFF). Në çdo modalitet tjetër të linjës, initPN532() kthen gjithmonë false."
         },
         {
           "id": "pn532-mifare-trailer-brick",

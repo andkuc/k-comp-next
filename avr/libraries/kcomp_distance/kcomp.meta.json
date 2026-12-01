@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "distance",
-  "componentIds": ["hcsr04"],
+  "componentIds": ["onboard_distance"],
   "targets": ["atmega328p"],
   "compatByMcu": {
     "atmega328p": "verified",

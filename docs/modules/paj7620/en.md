@@ -1,7 +1,7 @@
 ---
 slug: paj7620
 driverId: paj7620
-componentId: paj7620
+componentId: paj7620u2
 icon: "👋"
 locale: en
 title: "9-Gesture Recognition Sensor (PAJ7620U2)"

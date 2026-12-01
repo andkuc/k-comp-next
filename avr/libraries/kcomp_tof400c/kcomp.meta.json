@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "tof400c",
-  "componentIds": ["tof400c"],
+  "componentIds": ["vl53l1x"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

@@ -1,7 +1,7 @@
 ---
 slug: distance
 driverId: distance
-componentId: hcsr04
+componentId: onboard_distance
 icon: "📏"
 locale: de
 title: "Distanzsensor (HC-SR04)"

@@ -587,7 +587,15 @@ def build_driver_pack_v3(
                     for h_err in audit_html_fragment(driver_l10n["labTasksHtml"]):
                         errors.append(f"[HTML] {doc.path} driver.labTasksHtml: {h_err}")
 
-                    l10n_bundles[loc]["physics"][comp_id] = physics_entry
+                    physics_cids = meta["componentIds"]
+                    if "componentIds" in doc.meta and isinstance(doc.meta["componentIds"], list):
+                        if set(doc.meta["componentIds"]) != set(meta["componentIds"]):
+                            errors.append(
+                                f"[DOCS] {doc.path}: frontmatter componentIds {doc.meta['componentIds']} != {meta['componentIds']}"
+                            )
+                        physics_cids = doc.meta["componentIds"]
+                    for cid in physics_cids:
+                        l10n_bundles[loc]["physics"][cid] = dict(physics_entry)
 
             l10n_bundles[loc]["drivers"][driver_id] = driver_l10n
 

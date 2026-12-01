@@ -2,6 +2,10 @@
 slug: servo_sg90
 driverId: servo_sg90
 componentId: sg90-180
+componentIds:
+  - sg90-180
+  - sg90-360
+  - hcsr04-sg90
 icon: "⚙️"
 locale: sq
 title: "Mikro-Servo SG90"

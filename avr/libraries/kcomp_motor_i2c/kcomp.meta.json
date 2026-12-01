@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "motor_i2c",
-  "componentIds": ["tb6612-i2c"],
+  "componentIds": ["tb6612fng"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

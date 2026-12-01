@@ -24,6 +24,7 @@ FORBIDDEN_TERM_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("Raspberry Pi", re.compile(r"\bRaspberry\s+Pi\b", re.IGNORECASE)),
     ("Adafruit", re.compile(r"\bAdafruit\b", re.IGNORECASE)),
     ("SparkFun", re.compile(r"\bSparkFun\b", re.IGNORECASE)),
+    ("SPI", re.compile(r"\bSPI\b", re.IGNORECASE)),
 )
 
 ALLOWED_HTML_TAGS = frozenset({

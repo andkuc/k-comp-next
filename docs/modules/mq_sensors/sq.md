@@ -2,6 +2,11 @@
 slug: mq_sensors
 driverId: mq_sensors
 componentId: mq2
+componentIds:
+  - mq2
+  - mq3
+  - mq7
+  - mq135
 icon: "💨"
 locale: sq
 title: "Sensorët e Gazit & Cilësisë së Ajrit (MQ-2, MQ-3, MQ-135)"

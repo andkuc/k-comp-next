@@ -1,7 +1,7 @@
 ---
 slug: tof400c
 driverId: tof400c
-componentId: tof400c
+componentId: vl53l1x
 icon: "🎯"
 locale: en
 title: "Time-of-Flight Laser Distance Sensor (TOF400C/VL53L1X)"

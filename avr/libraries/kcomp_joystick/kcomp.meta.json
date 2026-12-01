@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "joystick",
-  "componentIds": ["ky023-joystick"],
+  "componentIds": ["onboard_joystick"],
   "targets": ["atmega328p"],
   "compatByMcu": {
     "atmega328p": "verified",

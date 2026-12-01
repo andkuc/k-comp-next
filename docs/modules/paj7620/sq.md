@@ -1,7 +1,7 @@
 ---
 slug: paj7620
 driverId: paj7620
-componentId: paj7620
+componentId: paj7620u2
 icon: "👋"
 locale: sq
 title: "Sensori i Njohjes së 9 Gjesteve (PAJ7620U2)"

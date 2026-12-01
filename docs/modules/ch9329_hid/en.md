@@ -1,7 +1,7 @@
 ---
 slug: ch9329_hid
 driverId: ch9329_hid
-componentId: ch9329-hid
+componentId: ch9329
 icon: "⌨️"
 locale: en
 title: "CH9329 HID (Mouse & Keyboard) Module"

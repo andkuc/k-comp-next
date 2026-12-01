@@ -1,7 +1,7 @@
 ---
 slug: vibration_motor
 driverId: vibration_motor
-componentId: vibration-motor
+componentId: vib-motor
 icon: "〰️"
 locale: en
 title: "Mini Vibration Motor Module"

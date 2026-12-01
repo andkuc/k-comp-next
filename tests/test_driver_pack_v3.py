@@ -79,16 +79,34 @@ class TestDriverPackV3(unittest.TestCase):
         self.assertEqual(self.pack_core["locales"], ["en", "de", "sq"])
         self.assertEqual(len(self.drivers_by_id), 39)
 
-        # Verify every non-example hardware library (excluding header-only kcomp_button) has a v3 driver
-        expected_pilot_components = {
+        # Verify canonical componentIds alignment with k-comp-configurator
+        expected_components = {
             "bmp280": ["bmp280"],
             "ds18b20": ["ds18b20"],
             "button_start": ["onboard_start"],
-            "servo_sg90": ["sg90-180"],
+            "distance": ["onboard_distance"],
+            "joystick": ["onboard_joystick"],
+            "paj7620": ["paj7620u2"],
+            "ld2410": ["ld2410c"],
+            "tof400c": ["vl53l1x"],
+            "motor_i2c": ["tb6612fng"],
+            "vibration_motor": ["vib-motor"],
+            "ch9329_hid": ["ch9329"],
+            "ir_receiver_21_button": ["ir-rx"],
+            "neo6m_gps": ["gy-neo6m"],
+            "servo_sg90": ["sg90-180", "sg90-360", "hcsr04-sg90"],
+            "mq_sensors": ["mq2", "mq3", "mq7", "mq135"],
         }
-        for drv_id, comp_ids in expected_pilot_components.items():
+        for drv_id, comp_ids in expected_components.items():
             self.assertIn(drv_id, self.drivers_by_id)
             self.assertEqual(self.drivers_by_id[drv_id]["componentIds"], comp_ids)
+            for loc in REQUIRED_LOCALES:
+                for cid in comp_ids:
+                    self.assertIn(
+                        cid,
+                        self.l10n_bundles[loc]["physics"],
+                        f"Missing physics entry '{cid}' in pack-l10n.{loc}.json",
+                    )
 
     def test_real_audit_cardinality_resources_and_loop_contracts(self) -> None:
         # Singleton static-state modules
@@ -248,6 +266,19 @@ class TestDriverPackV3(unittest.TestCase):
             self.assertTrue(
                 any("Arduino" in e or "HTL" in e for e in errs),
                 f"Expected hygiene error, got: {errs}",
+            )
+
+    def test_ci_fails_on_forbidden_bus_term_in_pitfalls(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            libs, docs = self._copy_pilot_fixture(Path(td))
+            meta_p = libs / "kcomp_bmp280" / "kcomp.meta.json"
+            meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            meta["i18n"]["en"]["pitfalls"][0]["text"] += " Do not wire in SPI mode."
+            meta_p.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            _, _, errs = build_driver_pack_v3(libs, self.schemas_dir, docs, source_ref="test")
+            self.assertTrue(
+                any("pitfalls[0].text" in e and "SPI" in e for e in errs),
+                f"Expected pitfalls hygiene error for SPI, got: {errs}",
             )
 
 

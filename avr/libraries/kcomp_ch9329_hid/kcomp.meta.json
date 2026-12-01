@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ch9329_hid",
-  "componentIds": ["ch9329-hid"],
+  "componentIds": ["ch9329"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

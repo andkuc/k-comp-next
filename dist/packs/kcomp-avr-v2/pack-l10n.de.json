@@ -184,7 +184,7 @@
         }
       ]
     },
-    "ch9329-hid": {
+    "ch9329": {
       "electrical": "5V Versorgung, UART seriell (9600 Baud, Modus 0), USB-HID-Ausgabe an Zielcomputer",
       "flowDir": "out",
       "flow": [
@@ -299,6 +299,33 @@
         }
       ]
     },
+    "gy-neo6m": {
+      "electrical": "3,3V bis 5V Versorgung, UART seriell (9600 Baud, NMEA 0183), Keramik-Patchantenne",
+      "flowDir": "in",
+      "flow": [
+        "Satelliten",
+        "Keramikantenne",
+        "GPS-Chip (NEO-6M)",
+        "Serielle Daten (NMEA)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🛰️ Was ist das?</h3>\n<p>Das <strong>NEO-6M GPS-Modul</strong> ist ein GPS-Empfänger, der Funksignale von Satelliten in der Erdumlaufbahn empfängt. Es liefert dir exakte <span class=\"u\">Position</span> (Breiten-/Längengrad), <span class=\"u\">Höhe</span>, <span class=\"u\">Geschwindigkeit</span> und <span class=\"u\">Uhrzeit</span>.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Das Modul enthält eine kleine Keramikantenne und einen hochempfindlichen Funkempfänger.</p>\n<ul><li><span class=\"u\">Triangulation:</span> Es empfängt Zeitstempel von Satelliten. Aus der Signallaufzeit (Time of Flight) von mindestens 3 Satelliten berechnet der Chip deine Position.</li><li><span class=\"u\">Kommunikation:</span> Die Daten werden per <strong>serieller Schnittstelle (UART)</strong> an den Mikrocontroller geschickt. Das Modul „spricht“ das Protokoll <strong>NMEA</strong>, das diese Bibliothek in Zahlen übersetzt.</li></ul>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>RX-Pin:</strong> Die MCU empfängt Daten z. B. an Digital-Pin <code>D6</code> (verbunden mit GPS <code>TX</code>).</li><li><strong>TX-Pin:</strong> Die MCU sendet Befehle z. B. an Digital-Pin <code>D7</code> (verbunden mit GPS <code>RX</code>).</li><li><strong>Baudrate:</strong> <code>9600</code> (Standard).</li><li><strong>Spannung:</strong> Betrieb an <code>3,3V</code> bis <code>5V</code>.</li><li><strong>Signalfluss:</strong> Satelliten ➔ Antenne ➔ GPS-Chip ➔ Serielle Daten ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Satelliten</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Keramikantenne</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">GPS-Chip (NEO-6M)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Serielle Daten</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(NMEA)</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Satelliten-Zeitstempel werden im NEO-6M ausgewertet und laufend als NMEA-Datensätze mit 9600 Baud übertragen.",
+      "hardwarePitfalls": [
+        {
+          "id": "gps-hw-cold-start",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Ein Kaltstart dauert 1 bis 5 Minuten und benötigt freie Sicht zum Himmel (Keramikantenne ans Fenster oder ins Freie legen)."
+        },
+        {
+          "id": "gps-hw-uart-crossover",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "UART-Leitungen über Kreuz verbinden: GPS TX an MCU RX (z. B. D6) und GPS RX an MCU TX (z. B. D7)."
+        }
+      ]
+    },
     "gy302": {
       "electrical": "3,3V oder 5V, I2C-Bus (SDA/SCL), Standardadresse 0x23 (Alt 0x5C)",
       "flowDir": "in",
@@ -325,29 +352,30 @@
         }
       ]
     },
-    "hcsr04": {
-      "electrical": "5V Ultraschall-Laufzeitsensor (TRIG D11, ECHO D10, 25 ms Timeout, Messbereich 2–400 cm)",
-      "flowDir": "bi",
+    "hcsr04-sg90": {
+      "electrical": "5V Versorgung (eigene 5V-Quelle ab 2 Servos / Last), 50-Hz-Puls (544–2400 µs) an beliebigem Digital-Ausgang",
+      "flowDir": "out",
       "flow": [
-        "Zielobjekt",
-        "Ultraschallwelle (40 kHz)",
-        "HC-SR04 (Trig / Echo)",
-        "MCU"
+        "MCU",
+        "Orange Signalleitung",
+        "Interne Servo-Regelung",
+        "DC-Motor & Getriebe",
+        "Mechanische Drehung"
       ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>📏 Was ist das?</h3>\n<p>Der <strong>Ultraschallsensor</strong> (Modell <strong>HC-SR04</strong>) sendet einen Schallimpuls aus, der für Menschen unhörbar hoch ist (Ultraschall), und lauscht auf das Echo.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Der Sensor hat zwei Hauptteile, die wie Augen aussehen:</p>\n<ul><li><strong>Sender (<code>Trig</code>):</strong> Arbeitet wie ein Lautsprecher und sendet einen kurzen Ultraschall-Impuls aus.</li><li><strong>Empfänger (<code>Echo</code>):</strong> Registriert den zurückprallenden Schall.</li><li><strong>Wie er Distanz misst:</strong> Der K-Comp misst die <strong>Laufzeit (Time of Flight)</strong> — wie lange der Schall zum Objekt und wieder zurück braucht. Da die Schallgeschwindigkeit in Luft bekannt ist (ca. <code>343 m/s</code>), gilt: <strong>Distanz = (Zeit × Schallgeschwindigkeit) / 2</strong>.</li></ul>\n<h3>Wichtige Hardware-Fakten:</h3>\n<ul><li><strong>Trigger-Pin:</strong> Verbunden mit <strong>Digital-Pin <code>D11</code></strong>.</li><li><strong>Echo-Pin:</strong> Verbunden mit <strong>Digital-Pin <code>D10</code></strong>.</li><li><strong>Messbereich:</strong> Arbeitet am zuverlässigsten zwischen <strong><code>2 cm</code></strong> und <strong><code>400 cm</code></strong> (<code>20 mm</code> bis <code>4000 mm</code>).</li><li><strong>Signalfluss:</strong> <strong>MCU ➔ Sensor sendet Schall ➔ Schall trifft Objekt ➔ Echo kehrt zurück ➔ Sensor meldet an MCU</strong></li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Zielobjekt</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><polygon points=\"141,31.0 147,27.5 147,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Ultraschallwelle</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(40 kHz)</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><polygon points=\"295,31.0 301,27.5 301,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">HC-SR04 (Trig /</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Echo)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><polygon points=\"449,31.0 455,27.5 455,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Die MCU sendet einen 10-µs-Triggerpuls an D11 und misst die Dauer des HIGH-Echos an D10 (343 m/s Hin- und Rückweg).",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>⚙️ Was ist das?</h3>\n<p>Der <strong>SG90 Mikro-Servo</strong> ist ein kleiner, leichter Motor für präzise Bewegungen. Anders als ein normaler Gleichstrommotor, der frei dreht, kann man einem Servo genau sagen, wohin er zeigen oder wie schnell er drehen soll. Sie werden von Roboterarmen bis zu Antriebsrädern eingesetzt.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Servos werden alle <code>20ms</code> (<code>50 Hz</code>) über einen bestimmten elektrischen Impuls gesteuert, ähnlich einem <strong>PWM-Signal</strong>.</p>\n<ul><li><span class=\"u\">Adern:</span> Der Servo hat üblicherweise drei Leitungen: <span class=\"wire-brown\">Braun (GND/0V)</span>, <span class=\"wire-red\">Rot (Strom/5V)</span> und <span class=\"wire-orange\">Orange (Steuersignal)</span>.</li><li><span class=\"u\">Signal:</span> Die <strong>MCU</strong> sendet Impulse über die orange Leitung (<code>544–2400 µs</code>). Die Dauer (Breite) dieses Impulses sagt dem Servo, welchen Winkel er halten oder wie schnell er drehen soll.</li></ul>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> Verbunden mit <strong>jedem beliebigen Digital-Ausgangspin</strong> (z. B. <code>D6</code> — ein Hardware-PWM-Pin ist <em>nicht</em> erforderlich).</li><li><strong>Servo-IDs:</strong> Unterstützt bis zu 4 Servos (<code>ID 0</code> bis <code>3</code>) gleichzeitig.</li><li><strong>Spannung:</strong> <code>5V</code> <em>(ab 2 Servos oder Last eine eigene 5V-Versorgung mit gemeinsamem GND verwenden)</em>.</li><li><strong>Signalfluss:</strong> <strong>MCU</strong> ➔ Orange Signalleitung ➔ Interne Servo-Regelung ➔ PWM-Logik ➔ DC-Motor &amp; Getriebe ➔ Mechanische Drehung.</li></ul>\n<h3>🔄 Zwei Arten von Servos</h3>\n<p>Die Bibliothek unterstützt zwei unterschiedliche Verhaltensweisen:</p>\n<ol><li><span class=\"u\">Standard-Positionier-Servo (<code>180°</code>):</span> Fährt auf einen bestimmten Winkel zwischen <code>0°</code> und <code>180°</code> und hält diese Position. Ideal für Gelenke, Riegel oder Lenkungen.</li><li><span class=\"u\">Endlos-Servo (<code>360°</code>):</span> Dreht sich dauerhaft wie ein Rad. Du steuerst <span class=\"u\">Geschwindigkeit</span> und <span class=\"u\">Richtung</span>, nicht die Position.</li></ol><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Orange</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Signalleitung</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Interne</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Servo-Regelung</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">DC-Motor &amp;</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Getriebe</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Mechanische</text><text x=\"689.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Drehung</text></svg></div></div>",
+      "flowNote": "Die Pulsdauer (544–2400 µs alle 20 ms) bestimmt Winkel oder Drehgeschwindigkeit.",
       "hardwarePitfalls": [
         {
-          "id": "distance-hw-ghost-echo",
-          "severity": "warning",
-          "category": "physics",
-          "text": "Schall hallt im Raum nach — zwischen zwei Messungen immer mindestens 50–60 ms warten, damit alte Echos abklingen."
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Blockierte oder mehrere SG90 ziehen Spitzen von 500–700 mA und können die MCU am USB-Port neu starten; ab 2 Servos eigene 5V-Quelle mit gemeinsamem GND nutzen."
         },
         {
-          "id": "distance-hw-soft-angled",
-          "severity": "tip",
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
           "category": "physics",
-          "text": "Weiche Stoffe schlucken Ultraschall und schräge Flächen lenken das Echo vom Empfänger weg."
+          "text": "Das Überdrücken der 0°/180°-Anschläge beschädigt das Kunststoffgetriebe."
         }
       ]
     },
@@ -405,7 +433,7 @@
         }
       ]
     },
-    "ir-rx-21": {
+    "ir-rx": {
       "electrical": "3,3V oder 5V Logik, 38-kHz-NEC-32-Bit-IR-Demodulator an externem Hardware-Interrupt-Pin (D2 oder D3 auf ATmega328P)",
       "flowDir": "in",
       "flow": [
@@ -457,33 +485,6 @@
         }
       ]
     },
-    "ky023-joystick": {
-      "electrical": "2-Achsen-Analogpotentiometer im 90°-Winkel (X an A2, Y an A1, 0–5V, 10-Bit-ADC zentriert auf 512)",
-      "flowDir": "in",
-      "flow": [
-        "Stick-Bewegung",
-        "2x Potentiometer",
-        "Spannung (0-5V)",
-        "ADC",
-        "MCU"
-      ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🕹️ Was ist das?</h3>\n<p>Der <strong>Joystick</strong> (Modell <strong>KY-023</strong>) ist dein wichtigstes Eingabegerät für Bewegungen. Auf dem K-Comp steuerst du damit Spielfiguren, lenkst Roboter oder navigierst durch Menüs.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Im Inneren des Joysticks sitzen <strong>zwei Potentiometer</strong> (veränderbare Widerstände) im <code>90°</code>-Winkel zueinander.</p>\n<ul><li>Eines misst die <strong>Links/Rechts</strong>-Bewegung (X-Achse).</li><li>Das andere misst die <strong>Oben/Unten</strong>-Bewegung (Y-Achse).</li><li>Wenn du den Stick bewegst, drehen sich die internen Schleifer und verändern den Widerstand. Dadurch ändert sich die Ausgangsspannung zwischen <code>0V</code> und <code>5V</code>. Die <strong>MCU</strong> liest diese Spannung und wandelt sie in eine Zahl um.</li></ul>\n<h3>Wichtige Hardware-Fakten:</h3>\n<ul><li><strong>Anschluss (Y-Achse):</strong> Verbunden mit <strong>Analog-Pin <code>A1</code></strong>.</li><li><strong>Anschluss (X-Achse):</strong> Verbunden mit <strong>Analog-Pin <code>A2</code></strong>.</li><li><strong>Signalfluss:</strong> <strong>Bewegung ➔ Widerstandsänderung ➔ Spannungsänderung (<code>0-5V</code>) ➔ ADC ➔ Digitale Zahl (MCU)</strong></li></ul>\n<h3>📉 Koordinatensystem: Das „zentrierte“ System</h3>\n<p>Normale Analogeingänge liefern Werte von <code>0</code> bis <code>1023</code>. Die <strong>K-Comp-Bibliothek</strong> rechnet das automatisch so um, dass die <strong>Mittelstellung <code>0</code></strong> ist.</p>\n<table><thead><tr><th>Stick-Position</th><th>Rohwert</th><th>K-Comp-Bibliothekswert</th></tr></thead><tbody><tr><td>Links / Unten</td><td><code>0</code></td><td><code>-512</code></td></tr><tr><td>Mitte</td><td><code>~512</code></td><td><code>0</code></td></tr><tr><td>Rechts / Oben</td><td><code>1023</code></td><td><code>+511</code></td></tr></tbody></table>\n<ul><li><strong>Negative Zahlen:</strong> links oder unten.</li><li><strong>Positive Zahlen:</strong> rechts oder oben.</li><li><strong>Null:</strong> Mitte (Ruhestellung).</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Stick-Bewegung</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">2x Potentiometer</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Spannung (0-5V)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Zwei um 90° versetzte Potentiometer wandeln die Auslenkung in 0–5 V um, die der 10-Bit-ADC der MCU digitalisiert.",
-      "hardwarePitfalls": [
-        {
-          "id": "joystick-hw-deadzone",
-          "severity": "tip",
-          "category": "physics",
-          "text": "Mechanische Rückstellfedern landen selten exakt bei 512; eine ±50-Totzone verhindert ungewolltes Driften."
-        },
-        {
-          "id": "joystick-hw-axes-only",
-          "severity": "warning",
-          "category": "wiring",
-          "text": "Auf dem K-Comp V2 sind nur die Analogachsen X (A2) und Y (A1) angeschlossen; für Klicks START (D3) oder SELECT (D4) nutzen."
-        }
-      ]
-    },
     "ky039": {
       "electrical": "5V-Versorgung, 1 analoger ADC-Pin (S, z. B. A0 oder A3), IR-LED + Fototransistor (PPG)",
       "flowDir": "in",
@@ -511,7 +512,7 @@
         }
       ]
     },
-    "ld2410": {
+    "ld2410c": {
       "electrical": "5V Versorgung (~80 mA), UART Serial RX/TX (z. B. D6 & D7, gekreuzt), 9600 Baud für AVR SoftwareSerial",
       "flowDir": "in",
       "flow": [
@@ -565,6 +566,39 @@
         }
       ]
     },
+    "mq135": {
+      "electrical": "5V (~800 mW Heizung pro Sensor), Analogpin (z. B. A3), bis zu 4 Kanäle",
+      "flowDir": "in",
+      "flow": [
+        "Belastete Luft",
+        "Chemische Schicht",
+        "Widerstandsabfall",
+        "ADC",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>💨 Was sind sie?</h3>\n<p>Die <strong>MQ-Serie</strong> umfasst chemische Sensoren zur Erkennung <span class=\"u\">bestimmter Gasarten</span> und Luftbelastungen. Alle nutzen denselben Hardware-Aufbau und sind in einer gemeinsamen Bibliothek zusammengefasst (bis zu 4 gleichzeitige Sensoren, darunter MQ-2, MQ-3, MQ-7 und MQ-135).</p>\n<ul><li><span class=\"u\">MQ-2 (Rauch &amp; Brenngase):</span> Erkennt Rauch, Butan und Propan. Ideal für einen Alarm.</li><li><span class=\"u\">MQ-3 (Alkoholdampf):</span> Erkennt Ethanol- und Alkoholdämpfe. Ideal für einen „Alkoholtester“.</li><li><span class=\"u\">MQ-135 (Luftqualität):</span> Erkennt flüchtige organische Verbindungen (VOCs) und verbrauchte Atemluft. Er beantwortet die einfache Frage: <em>„Ist die Luft frisch oder müssen wir ein Fenster öffnen?“</em></li></ul>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Unter der Metallkappe eines MQ-Sensors befinden sich ein kleines Heizelement und eine chemische Beschichtung. Treffen Zielgase auf die heiße Schicht, sinkt der elektrische Widerstand des Sensors.</p>\n<p><span class=\"u\">Diese Sensoren müssen HEISS werden, um richtig zu funktionieren.</span> Nach dem Einschalten driften die Werte, bis die Heizung ihre Betriebstemperatur erreicht hat (bis zu <code>200°C</code>).</p>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> Analogpin (z. B. <code>A3</code>; bis zu 4 unabhängige Analogkanäle).</li><li><strong>Spannung:</strong> <code>5V</code> (benötigt viel Leistung <code>~800mW</code> für die Heizung)</li><li><strong>Signalfluss:</strong> Belastete Luft ➔ Chemische Schicht ➔ Widerstandsabfall ➔ ADC ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Belastete Luft</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Chemische Schicht</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Widerstandsabfall</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Beheizte Zinndioxid-Schicht senkt ihren Widerstand bei Kontakt mit Zielgasen.",
+      "hardwarePitfalls": [
+        {
+          "id": "mq-hw-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Die interne 5-V-Heizung erreicht bis zu 200 °C und braucht mindestens 20 Minuten zum Stabilisieren."
+        },
+        {
+          "id": "mq-hw-power-draw",
+          "severity": "warning",
+          "category": "power",
+          "text": "Jeder MQ-Sensor zieht ~800 mW (~160 mA bei 5 V) zum Heizen; mehrere Sensoren ausreichend versorgen."
+        },
+        {
+          "id": "mq-hw-fresh-air-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kalibrierung in verbrauchter Luft macht schlechte Luft zum neuen 0%-Wert — immer an frischer Luft kalibrieren."
+        }
+      ]
+    },
     "mq2": {
       "electrical": "5V (~800 mW Heizung pro Sensor), Analogpin (z. B. A3), bis zu 4 Kanäle",
       "flowDir": "in",
@@ -598,30 +632,69 @@
         }
       ]
     },
-    "neo6m-gps": {
-      "electrical": "3,3V bis 5V Versorgung, UART seriell (9600 Baud, NMEA 0183), Keramik-Patchantenne",
+    "mq3": {
+      "electrical": "5V (~800 mW Heizung pro Sensor), Analogpin (z. B. A3), bis zu 4 Kanäle",
       "flowDir": "in",
       "flow": [
-        "Satelliten",
-        "Keramikantenne",
-        "GPS-Chip (NEO-6M)",
-        "Serielle Daten (NMEA)",
+        "Belastete Luft",
+        "Chemische Schicht",
+        "Widerstandsabfall",
+        "ADC",
         "MCU"
       ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🛰️ Was ist das?</h3>\n<p>Das <strong>NEO-6M GPS-Modul</strong> ist ein GPS-Empfänger, der Funksignale von Satelliten in der Erdumlaufbahn empfängt. Es liefert dir exakte <span class=\"u\">Position</span> (Breiten-/Längengrad), <span class=\"u\">Höhe</span>, <span class=\"u\">Geschwindigkeit</span> und <span class=\"u\">Uhrzeit</span>.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Das Modul enthält eine kleine Keramikantenne und einen hochempfindlichen Funkempfänger.</p>\n<ul><li><span class=\"u\">Triangulation:</span> Es empfängt Zeitstempel von Satelliten. Aus der Signallaufzeit (Time of Flight) von mindestens 3 Satelliten berechnet der Chip deine Position.</li><li><span class=\"u\">Kommunikation:</span> Die Daten werden per <strong>serieller Schnittstelle (UART)</strong> an den Mikrocontroller geschickt. Das Modul „spricht“ das Protokoll <strong>NMEA</strong>, das diese Bibliothek in Zahlen übersetzt.</li></ul>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>RX-Pin:</strong> Die MCU empfängt Daten z. B. an Digital-Pin <code>D6</code> (verbunden mit GPS <code>TX</code>).</li><li><strong>TX-Pin:</strong> Die MCU sendet Befehle z. B. an Digital-Pin <code>D7</code> (verbunden mit GPS <code>RX</code>).</li><li><strong>Baudrate:</strong> <code>9600</code> (Standard).</li><li><strong>Spannung:</strong> Betrieb an <code>3,3V</code> bis <code>5V</code>.</li><li><strong>Signalfluss:</strong> Satelliten ➔ Antenne ➔ GPS-Chip ➔ Serielle Daten ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Satelliten</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Keramikantenne</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">GPS-Chip (NEO-6M)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Serielle Daten</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(NMEA)</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Satelliten-Zeitstempel werden im NEO-6M ausgewertet und laufend als NMEA-Datensätze mit 9600 Baud übertragen.",
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>💨 Was sind sie?</h3>\n<p>Die <strong>MQ-Serie</strong> umfasst chemische Sensoren zur Erkennung <span class=\"u\">bestimmter Gasarten</span> und Luftbelastungen. Alle nutzen denselben Hardware-Aufbau und sind in einer gemeinsamen Bibliothek zusammengefasst (bis zu 4 gleichzeitige Sensoren, darunter MQ-2, MQ-3, MQ-7 und MQ-135).</p>\n<ul><li><span class=\"u\">MQ-2 (Rauch &amp; Brenngase):</span> Erkennt Rauch, Butan und Propan. Ideal für einen Alarm.</li><li><span class=\"u\">MQ-3 (Alkoholdampf):</span> Erkennt Ethanol- und Alkoholdämpfe. Ideal für einen „Alkoholtester“.</li><li><span class=\"u\">MQ-135 (Luftqualität):</span> Erkennt flüchtige organische Verbindungen (VOCs) und verbrauchte Atemluft. Er beantwortet die einfache Frage: <em>„Ist die Luft frisch oder müssen wir ein Fenster öffnen?“</em></li></ul>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Unter der Metallkappe eines MQ-Sensors befinden sich ein kleines Heizelement und eine chemische Beschichtung. Treffen Zielgase auf die heiße Schicht, sinkt der elektrische Widerstand des Sensors.</p>\n<p><span class=\"u\">Diese Sensoren müssen HEISS werden, um richtig zu funktionieren.</span> Nach dem Einschalten driften die Werte, bis die Heizung ihre Betriebstemperatur erreicht hat (bis zu <code>200°C</code>).</p>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> Analogpin (z. B. <code>A3</code>; bis zu 4 unabhängige Analogkanäle).</li><li><strong>Spannung:</strong> <code>5V</code> (benötigt viel Leistung <code>~800mW</code> für die Heizung)</li><li><strong>Signalfluss:</strong> Belastete Luft ➔ Chemische Schicht ➔ Widerstandsabfall ➔ ADC ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Belastete Luft</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Chemische Schicht</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Widerstandsabfall</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Beheizte Zinndioxid-Schicht senkt ihren Widerstand bei Kontakt mit Zielgasen.",
       "hardwarePitfalls": [
         {
-          "id": "gps-hw-cold-start",
-          "severity": "warning",
+          "id": "mq-hw-heater-warmup",
+          "severity": "critical",
           "category": "physics",
-          "text": "Ein Kaltstart dauert 1 bis 5 Minuten und benötigt freie Sicht zum Himmel (Keramikantenne ans Fenster oder ins Freie legen)."
+          "text": "Die interne 5-V-Heizung erreicht bis zu 200 °C und braucht mindestens 20 Minuten zum Stabilisieren."
         },
         {
-          "id": "gps-hw-uart-crossover",
+          "id": "mq-hw-power-draw",
           "severity": "warning",
-          "category": "wiring",
-          "text": "UART-Leitungen über Kreuz verbinden: GPS TX an MCU RX (z. B. D6) und GPS RX an MCU TX (z. B. D7)."
+          "category": "power",
+          "text": "Jeder MQ-Sensor zieht ~800 mW (~160 mA bei 5 V) zum Heizen; mehrere Sensoren ausreichend versorgen."
+        },
+        {
+          "id": "mq-hw-fresh-air-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kalibrierung in verbrauchter Luft macht schlechte Luft zum neuen 0%-Wert — immer an frischer Luft kalibrieren."
+        }
+      ]
+    },
+    "mq7": {
+      "electrical": "5V (~800 mW Heizung pro Sensor), Analogpin (z. B. A3), bis zu 4 Kanäle",
+      "flowDir": "in",
+      "flow": [
+        "Belastete Luft",
+        "Chemische Schicht",
+        "Widerstandsabfall",
+        "ADC",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>💨 Was sind sie?</h3>\n<p>Die <strong>MQ-Serie</strong> umfasst chemische Sensoren zur Erkennung <span class=\"u\">bestimmter Gasarten</span> und Luftbelastungen. Alle nutzen denselben Hardware-Aufbau und sind in einer gemeinsamen Bibliothek zusammengefasst (bis zu 4 gleichzeitige Sensoren, darunter MQ-2, MQ-3, MQ-7 und MQ-135).</p>\n<ul><li><span class=\"u\">MQ-2 (Rauch &amp; Brenngase):</span> Erkennt Rauch, Butan und Propan. Ideal für einen Alarm.</li><li><span class=\"u\">MQ-3 (Alkoholdampf):</span> Erkennt Ethanol- und Alkoholdämpfe. Ideal für einen „Alkoholtester“.</li><li><span class=\"u\">MQ-135 (Luftqualität):</span> Erkennt flüchtige organische Verbindungen (VOCs) und verbrauchte Atemluft. Er beantwortet die einfache Frage: <em>„Ist die Luft frisch oder müssen wir ein Fenster öffnen?“</em></li></ul>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Unter der Metallkappe eines MQ-Sensors befinden sich ein kleines Heizelement und eine chemische Beschichtung. Treffen Zielgase auf die heiße Schicht, sinkt der elektrische Widerstand des Sensors.</p>\n<p><span class=\"u\">Diese Sensoren müssen HEISS werden, um richtig zu funktionieren.</span> Nach dem Einschalten driften die Werte, bis die Heizung ihre Betriebstemperatur erreicht hat (bis zu <code>200°C</code>).</p>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> Analogpin (z. B. <code>A3</code>; bis zu 4 unabhängige Analogkanäle).</li><li><strong>Spannung:</strong> <code>5V</code> (benötigt viel Leistung <code>~800mW</code> für die Heizung)</li><li><strong>Signalfluss:</strong> Belastete Luft ➔ Chemische Schicht ➔ Widerstandsabfall ➔ ADC ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Belastete Luft</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Chemische Schicht</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Widerstandsabfall</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Beheizte Zinndioxid-Schicht senkt ihren Widerstand bei Kontakt mit Zielgasen.",
+      "hardwarePitfalls": [
+        {
+          "id": "mq-hw-heater-warmup",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Die interne 5-V-Heizung erreicht bis zu 200 °C und braucht mindestens 20 Minuten zum Stabilisieren."
+        },
+        {
+          "id": "mq-hw-power-draw",
+          "severity": "warning",
+          "category": "power",
+          "text": "Jeder MQ-Sensor zieht ~800 mW (~160 mA bei 5 V) zum Heizen; mehrere Sensoren ausreichend versorgen."
+        },
+        {
+          "id": "mq-hw-fresh-air-zero",
+          "severity": "warning",
+          "category": "api",
+          "text": "Kalibrierung in verbrauchter Luft macht schlechte Luft zum neuen 0%-Wert — immer an frischer Luft kalibrieren."
         }
       ]
     },
@@ -674,6 +747,59 @@
           "severity": "critical",
           "category": "timing",
           "text": "AVR tone() belegt Timer2, wodurch analogWrite()-PWM auf den Pins D3 und D11 deaktiviert wird."
+        }
+      ]
+    },
+    "onboard_distance": {
+      "electrical": "5V Ultraschall-Laufzeitsensor (TRIG D11, ECHO D10, 25 ms Timeout, Messbereich 2–400 cm)",
+      "flowDir": "bi",
+      "flow": [
+        "Zielobjekt",
+        "Ultraschallwelle (40 kHz)",
+        "HC-SR04 (Trig / Echo)",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>📏 Was ist das?</h3>\n<p>Der <strong>Ultraschallsensor</strong> (Modell <strong>HC-SR04</strong>) sendet einen Schallimpuls aus, der für Menschen unhörbar hoch ist (Ultraschall), und lauscht auf das Echo.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Der Sensor hat zwei Hauptteile, die wie Augen aussehen:</p>\n<ul><li><strong>Sender (<code>Trig</code>):</strong> Arbeitet wie ein Lautsprecher und sendet einen kurzen Ultraschall-Impuls aus.</li><li><strong>Empfänger (<code>Echo</code>):</strong> Registriert den zurückprallenden Schall.</li><li><strong>Wie er Distanz misst:</strong> Der K-Comp misst die <strong>Laufzeit (Time of Flight)</strong> — wie lange der Schall zum Objekt und wieder zurück braucht. Da die Schallgeschwindigkeit in Luft bekannt ist (ca. <code>343 m/s</code>), gilt: <strong>Distanz = (Zeit × Schallgeschwindigkeit) / 2</strong>.</li></ul>\n<h3>Wichtige Hardware-Fakten:</h3>\n<ul><li><strong>Trigger-Pin:</strong> Verbunden mit <strong>Digital-Pin <code>D11</code></strong>.</li><li><strong>Echo-Pin:</strong> Verbunden mit <strong>Digital-Pin <code>D10</code></strong>.</li><li><strong>Messbereich:</strong> Arbeitet am zuverlässigsten zwischen <strong><code>2 cm</code></strong> und <strong><code>400 cm</code></strong> (<code>20 mm</code> bis <code>4000 mm</code>).</li><li><strong>Signalfluss:</strong> <strong>MCU ➔ Sensor sendet Schall ➔ Schall trifft Objekt ➔ Echo kehrt zurück ➔ Sensor meldet an MCU</strong></li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Zielobjekt</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><polygon points=\"141,31.0 147,27.5 147,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Ultraschallwelle</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">(40 kHz)</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><polygon points=\"295,31.0 301,27.5 301,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">HC-SR04 (Trig /</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Echo)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><polygon points=\"449,31.0 455,27.5 455,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Die MCU sendet einen 10-µs-Triggerpuls an D11 und misst die Dauer des HIGH-Echos an D10 (343 m/s Hin- und Rückweg).",
+      "hardwarePitfalls": [
+        {
+          "id": "distance-hw-ghost-echo",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Schall hallt im Raum nach — zwischen zwei Messungen immer mindestens 50–60 ms warten, damit alte Echos abklingen."
+        },
+        {
+          "id": "distance-hw-soft-angled",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Weiche Stoffe schlucken Ultraschall und schräge Flächen lenken das Echo vom Empfänger weg."
+        }
+      ]
+    },
+    "onboard_joystick": {
+      "electrical": "2-Achsen-Analogpotentiometer im 90°-Winkel (X an A2, Y an A1, 0–5V, 10-Bit-ADC zentriert auf 512)",
+      "flowDir": "in",
+      "flow": [
+        "Stick-Bewegung",
+        "2x Potentiometer",
+        "Spannung (0-5V)",
+        "ADC",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🕹️ Was ist das?</h3>\n<p>Der <strong>Joystick</strong> (Modell <strong>KY-023</strong>) ist dein wichtigstes Eingabegerät für Bewegungen. Auf dem K-Comp steuerst du damit Spielfiguren, lenkst Roboter oder navigierst durch Menüs.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Im Inneren des Joysticks sitzen <strong>zwei Potentiometer</strong> (veränderbare Widerstände) im <code>90°</code>-Winkel zueinander.</p>\n<ul><li>Eines misst die <strong>Links/Rechts</strong>-Bewegung (X-Achse).</li><li>Das andere misst die <strong>Oben/Unten</strong>-Bewegung (Y-Achse).</li><li>Wenn du den Stick bewegst, drehen sich die internen Schleifer und verändern den Widerstand. Dadurch ändert sich die Ausgangsspannung zwischen <code>0V</code> und <code>5V</code>. Die <strong>MCU</strong> liest diese Spannung und wandelt sie in eine Zahl um.</li></ul>\n<h3>Wichtige Hardware-Fakten:</h3>\n<ul><li><strong>Anschluss (Y-Achse):</strong> Verbunden mit <strong>Analog-Pin <code>A1</code></strong>.</li><li><strong>Anschluss (X-Achse):</strong> Verbunden mit <strong>Analog-Pin <code>A2</code></strong>.</li><li><strong>Signalfluss:</strong> <strong>Bewegung ➔ Widerstandsänderung ➔ Spannungsänderung (<code>0-5V</code>) ➔ ADC ➔ Digitale Zahl (MCU)</strong></li></ul>\n<h3>📉 Koordinatensystem: Das „zentrierte“ System</h3>\n<p>Normale Analogeingänge liefern Werte von <code>0</code> bis <code>1023</code>. Die <strong>K-Comp-Bibliothek</strong> rechnet das automatisch so um, dass die <strong>Mittelstellung <code>0</code></strong> ist.</p>\n<table><thead><tr><th>Stick-Position</th><th>Rohwert</th><th>K-Comp-Bibliothekswert</th></tr></thead><tbody><tr><td>Links / Unten</td><td><code>0</code></td><td><code>-512</code></td></tr><tr><td>Mitte</td><td><code>~512</code></td><td><code>0</code></td></tr><tr><td>Rechts / Oben</td><td><code>1023</code></td><td><code>+511</code></td></tr></tbody></table>\n<ul><li><strong>Negative Zahlen:</strong> links oder unten.</li><li><strong>Positive Zahlen:</strong> rechts oder oben.</li><li><strong>Null:</strong> Mitte (Ruhestellung).</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Stick-Bewegung</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">2x Potentiometer</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Spannung (0-5V)</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">ADC</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Zwei um 90° versetzte Potentiometer wandeln die Auslenkung in 0–5 V um, die der 10-Bit-ADC der MCU digitalisiert.",
+      "hardwarePitfalls": [
+        {
+          "id": "joystick-hw-deadzone",
+          "severity": "tip",
+          "category": "physics",
+          "text": "Mechanische Rückstellfedern landen selten exakt bei 512; eine ±50-Totzone verhindert ungewolltes Driften."
+        },
+        {
+          "id": "joystick-hw-axes-only",
+          "severity": "warning",
+          "category": "wiring",
+          "text": "Auf dem K-Comp V2 sind nur die Analogachsen X (A2) und Y (A1) angeschlossen; für Klicks START (D3) oder SELECT (D4) nutzen."
         }
       ]
     },
@@ -808,7 +934,7 @@
         }
       ]
     },
-    "paj7620": {
+    "paj7620u2": {
       "electrical": "5V Versorgung, I2C-Bus (SDA/SCL), Feste Adresse 0x73",
       "flowDir": "in",
       "flow": [
@@ -863,6 +989,33 @@
       ]
     },
     "sg90-180": {
+      "electrical": "5V Versorgung (eigene 5V-Quelle ab 2 Servos / Last), 50-Hz-Puls (544–2400 µs) an beliebigem Digital-Ausgang",
+      "flowDir": "out",
+      "flow": [
+        "MCU",
+        "Orange Signalleitung",
+        "Interne Servo-Regelung",
+        "DC-Motor & Getriebe",
+        "Mechanische Drehung"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>⚙️ Was ist das?</h3>\n<p>Der <strong>SG90 Mikro-Servo</strong> ist ein kleiner, leichter Motor für präzise Bewegungen. Anders als ein normaler Gleichstrommotor, der frei dreht, kann man einem Servo genau sagen, wohin er zeigen oder wie schnell er drehen soll. Sie werden von Roboterarmen bis zu Antriebsrädern eingesetzt.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Servos werden alle <code>20ms</code> (<code>50 Hz</code>) über einen bestimmten elektrischen Impuls gesteuert, ähnlich einem <strong>PWM-Signal</strong>.</p>\n<ul><li><span class=\"u\">Adern:</span> Der Servo hat üblicherweise drei Leitungen: <span class=\"wire-brown\">Braun (GND/0V)</span>, <span class=\"wire-red\">Rot (Strom/5V)</span> und <span class=\"wire-orange\">Orange (Steuersignal)</span>.</li><li><span class=\"u\">Signal:</span> Die <strong>MCU</strong> sendet Impulse über die orange Leitung (<code>544–2400 µs</code>). Die Dauer (Breite) dieses Impulses sagt dem Servo, welchen Winkel er halten oder wie schnell er drehen soll.</li></ul>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> Verbunden mit <strong>jedem beliebigen Digital-Ausgangspin</strong> (z. B. <code>D6</code> — ein Hardware-PWM-Pin ist <em>nicht</em> erforderlich).</li><li><strong>Servo-IDs:</strong> Unterstützt bis zu 4 Servos (<code>ID 0</code> bis <code>3</code>) gleichzeitig.</li><li><strong>Spannung:</strong> <code>5V</code> <em>(ab 2 Servos oder Last eine eigene 5V-Versorgung mit gemeinsamem GND verwenden)</em>.</li><li><strong>Signalfluss:</strong> <strong>MCU</strong> ➔ Orange Signalleitung ➔ Interne Servo-Regelung ➔ PWM-Logik ➔ DC-Motor &amp; Getriebe ➔ Mechanische Drehung.</li></ul>\n<h3>🔄 Zwei Arten von Servos</h3>\n<p>Die Bibliothek unterstützt zwei unterschiedliche Verhaltensweisen:</p>\n<ol><li><span class=\"u\">Standard-Positionier-Servo (<code>180°</code>):</span> Fährt auf einen bestimmten Winkel zwischen <code>0°</code> und <code>180°</code> und hält diese Position. Ideal für Gelenke, Riegel oder Lenkungen.</li><li><span class=\"u\">Endlos-Servo (<code>360°</code>):</span> Dreht sich dauerhaft wie ein Rad. Du steuerst <span class=\"u\">Geschwindigkeit</span> und <span class=\"u\">Richtung</span>, nicht die Position.</li></ol><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Orange</text><text x=\"227.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Signalleitung</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Interne</text><text x=\"381.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Servo-Regelung</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">DC-Motor &amp;</text><text x=\"535.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Getriebe</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"28.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Mechanische</text><text x=\"689.0\" y=\"40.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Drehung</text></svg></div></div>",
+      "flowNote": "Die Pulsdauer (544–2400 µs alle 20 ms) bestimmt Winkel oder Drehgeschwindigkeit.",
+      "hardwarePitfalls": [
+        {
+          "id": "servo-hw-brownout",
+          "severity": "critical",
+          "category": "power",
+          "text": "Blockierte oder mehrere SG90 ziehen Spitzen von 500–700 mA und können die MCU am USB-Port neu starten; ab 2 Servos eigene 5V-Quelle mit gemeinsamem GND nutzen."
+        },
+        {
+          "id": "servo-hw-mechanical-stop",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Das Überdrücken der 0°/180°-Anschläge beschädigt das Kunststoffgetriebe."
+        }
+      ]
+    },
+    "sg90-360": {
       "electrical": "5V Versorgung (eigene 5V-Quelle ab 2 Servos / Last), 50-Hz-Puls (544–2400 µs) an beliebigem Digital-Ausgang",
       "flowDir": "out",
       "flow": [
@@ -957,7 +1110,7 @@
         }
       ]
     },
-    "tb6612-i2c": {
+    "tb6612fng": {
       "electrical": "3,3V Logik (+3V3), I2C-Bus (Standard 0x30; Alt. 0x2F/0x2E/0x2D), externe Motorspannung VM 5V–15V DC",
       "flowDir": "out",
       "flow": [
@@ -1019,34 +1172,7 @@
         }
       ]
     },
-    "tof400c": {
-      "electrical": "5V Versorgung, I2C-Bus (SDA/SCL), Standardadresse 0x29, 940-nm-Klasse-1-IR-Laser",
-      "flowDir": "in",
-      "flow": [
-        "Infrarot-Laser",
-        "Zielobjekt",
-        "SPAD-Empfänger",
-        "I2C-Daten",
-        "MCU"
-      ],
-      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🎯 Was ist das?</h3>\n<p>Der <strong>TOF400C</strong> ist ein Langstrecken-Abstandssensor auf Basis des <strong>VL53L1X</strong>-Chips. Er arbeitet wie ein <em>LIDAR (Light Detection and Ranging)</em>-System und misst Entfernungen bis <code>400 cm</code> mit <code>mm</code>-Auflösung.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Anders als Ultraschallsensoren (z. B. <em>HC-SR04</em>), die Schall verwenden, ist dies ein optischer <em>Time-of-Flight (ToF)</em>-Sensor.</p>\n<ul><li><strong>Der Laser:</strong> Er feuert extrem kurze Pulse unsichtbaren, augensicheren <code>940-nm</code>-Infrarot-Laserlichts ab (Laserklasse 1).</li><li><strong>Die Stoppuhr:</strong> Ein hochempfindliches <em>SPAD (Single Photon Avalanche Diode)</em>-Array erkennt das vom Objekt reflektierte Licht. Aus den Nanosekunden der Lichtlaufzeit berechnet der Chip die exakte Distanz!</li><li><span class=\"u\">Beispiel:</span> Hältst du deine Hand <code>1,5 m</code> vor den Sensor, legt der Laserpuls insgesamt <code>3,0 m</code> zurück. Die Laufzeit beträgt rund <code>10 ns</code>.</li></ul>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> I²C-Bus (<code>SDA</code>/<code>SCL</code>).</li><li><strong>Standardadresse:</strong> <code>0x29</code> (<code>TOF400C_I2C_ADDR</code>).</li><li><strong>Spannung:</strong> Betrieb mit <strong>5V</strong>.</li><li><strong>Signalfluss:</strong> Infrarot-Laser ➔ Zielobjekt ➔ SPAD-Empfänger ➔ I²C-Daten ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Infrarot-Laser</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Zielobjekt</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">SPAD-Empfänger</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">I2C-Daten</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
-      "flowNote": "Die Laufzeit des 940-nm-Klasse-1-Lasers (~10 ns bei 1,5 m) wird mit dynamischer SPAD-Auswahl in mm berechnet.",
-      "hardwarePitfalls": [
-        {
-          "id": "tof400c-hw-crosstalk-cap",
-          "severity": "critical",
-          "category": "physics",
-          "text": "Schutzfolie oder schlecht sitzende schwarze Kappe über der Optik entfernen; streift der Laser den Kunststoff, entsteht optisches Übersprechen („20-cm-Wand“)."
-        },
-        {
-          "id": "tof400c-hw-sunlight-and-min",
-          "severity": "warning",
-          "category": "physics",
-          "text": "Direktes Sonnenlicht blendet den 940-nm-SPAD-Empfänger (im Freien TOF400C_MODE_SHORT nutzen), und Ziele unter 40 mm liegen im Totbereich."
-        }
-      ]
-    },
-    "vibration-motor": {
+    "vib-motor": {
       "electrical": "5V Versorgung, Transistor-Breakout-Platine, Hardware-PWM-Pin (ATmega328P: D3, D5, D6, D9, D10, D11)",
       "flowDir": "out",
       "flow": [
@@ -1070,6 +1196,33 @@
           "severity": "critical",
           "category": "power",
           "text": "Einen nackten DC-Vibrationsmotor niemals direkt an einen MCU-Pin anschließen; immer das Transistor-Breakout zum Schutz vor Überstrom und Induktionsspitzen nutzen."
+        }
+      ]
+    },
+    "vl53l1x": {
+      "electrical": "5V Versorgung, I2C-Bus (SDA/SCL), Standardadresse 0x29, 940-nm-Klasse-1-IR-Laser",
+      "flowDir": "in",
+      "flow": [
+        "Infrarot-Laser",
+        "Zielobjekt",
+        "SPAD-Empfänger",
+        "I2C-Daten",
+        "MCU"
+      ],
+      "guideHtml": "<div class=\"kcomp-doc-fragment kcomp-physics-guide\"><h3>🎯 Was ist das?</h3>\n<p>Der <strong>TOF400C</strong> ist ein Langstrecken-Abstandssensor auf Basis des <strong>VL53L1X</strong>-Chips. Er arbeitet wie ein <em>LIDAR (Light Detection and Ranging)</em>-System und misst Entfernungen bis <code>400 cm</code> mit <code>mm</code>-Auflösung.</p>\n<h3>⚡ Elektrische Erklärung</h3>\n<p>Anders als Ultraschallsensoren (z. B. <em>HC-SR04</em>), die Schall verwenden, ist dies ein optischer <em>Time-of-Flight (ToF)</em>-Sensor.</p>\n<ul><li><strong>Der Laser:</strong> Er feuert extrem kurze Pulse unsichtbaren, augensicheren <code>940-nm</code>-Infrarot-Laserlichts ab (Laserklasse 1).</li><li><strong>Die Stoppuhr:</strong> Ein hochempfindliches <em>SPAD (Single Photon Avalanche Diode)</em>-Array erkennt das vom Objekt reflektierte Licht. Aus den Nanosekunden der Lichtlaufzeit berechnet der Chip die exakte Distanz!</li><li><span class=\"u\">Beispiel:</span> Hältst du deine Hand <code>1,5 m</code> vor den Sensor, legt der Laserpuls insgesamt <code>3,0 m</code> zurück. Die Laufzeit beträgt rund <code>10 ns</code>.</li></ul>\n<h3>Wichtige Hardware-Fakten</h3>\n<ul><li><strong>Anschluss:</strong> I²C-Bus (<code>SDA</code>/<code>SCL</code>).</li><li><strong>Standardadresse:</strong> <code>0x29</code> (<code>TOF400C_I2C_ADDR</code>).</li><li><strong>Spannung:</strong> Betrieb mit <strong>5V</strong>.</li><li><strong>Signalfluss:</strong> Infrarot-Laser ➔ Zielobjekt ➔ SPAD-Empfänger ➔ I²C-Daten ➔ <strong>MCU</strong>.</li></ul><div class=\"kcomp-signal-flow\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 762 62\" role=\"img\" aria-label=\"Signal flow diagram\"><rect x=\"8\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"73.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Infrarot-Laser</text><line x1=\"141\" y1=\"31.0\" x2=\"159\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"159,31.0 153,27.5 153,34.5\" fill=\"#333333\" /><rect x=\"162\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"227.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">Zielobjekt</text><line x1=\"295\" y1=\"31.0\" x2=\"313\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"313,31.0 307,27.5 307,34.5\" fill=\"#333333\" /><rect x=\"316\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"381.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">SPAD-Empfänger</text><line x1=\"449\" y1=\"31.0\" x2=\"467\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"467,31.0 461,27.5 461,34.5\" fill=\"#333333\" /><rect x=\"470\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#ffffff\" stroke=\"#808080\" stroke-width=\"1.3\" /><text x=\"535.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"600\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">I2C-Daten</text><line x1=\"603\" y1=\"31.0\" x2=\"621\" y2=\"31.0\" stroke=\"#333333\" stroke-width=\"1.6\" /><polygon points=\"621,31.0 615,27.5 615,34.5\" fill=\"#333333\" /><rect x=\"624\" y=\"8\" width=\"130\" height=\"46\" rx=\"4\" ry=\"4\" fill=\"#FFFFCC\" stroke=\"#000000\" stroke-width=\"1.3\" /><text x=\"689.0\" y=\"34.5\" text-anchor=\"middle\" fill=\"#000000\" font-size=\"10\" font-weight=\"700\" font-family=\"Calibri, Segoe UI, Arial, sans-serif\">MCU</text></svg></div></div>",
+      "flowNote": "Die Laufzeit des 940-nm-Klasse-1-Lasers (~10 ns bei 1,5 m) wird mit dynamischer SPAD-Auswahl in mm berechnet.",
+      "hardwarePitfalls": [
+        {
+          "id": "tof400c-hw-crosstalk-cap",
+          "severity": "critical",
+          "category": "physics",
+          "text": "Schutzfolie oder schlecht sitzende schwarze Kappe über der Optik entfernen; streift der Laser den Kunststoff, entsteht optisches Übersprechen („20-cm-Wand“)."
+        },
+        {
+          "id": "tof400c-hw-sunlight-and-min",
+          "severity": "warning",
+          "category": "physics",
+          "text": "Direktes Sonnenlicht blendet den 940-nm-SPAD-Empfänger (im Freien TOF400C_MODE_SHORT nutzen), und Ziele unter 40 mm liegen im Totbereich."
         }
       ]
     }
@@ -3886,7 +4039,7 @@
           "id": "pn532-dip-switches-i2c",
           "severity": "critical",
           "category": "wiring",
-          "text": "Die kleinen DIP-Schalter auf dem PN532-Modul MÜSSEN auf I2C stehen (Schalter 1 = ON, Schalter 2 = OFF). Im HSU- oder SPI-Modus liefert initPN532() immer false."
+          "text": "Die kleinen DIP-Schalter auf dem PN532-Modul MÜSSEN auf I2C stehen (Schalter 1 = ON, Schalter 2 = OFF). In jedem anderen Bus-Modus liefert initPN532() immer false."
         },
         {
           "id": "pn532-mifare-trailer-brick",

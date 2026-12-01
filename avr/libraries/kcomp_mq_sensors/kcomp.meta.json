@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "mq_sensors",
-  "componentIds": ["mq2", "mq3", "mq135"],
+  "componentIds": ["mq2", "mq3", "mq7", "mq135"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

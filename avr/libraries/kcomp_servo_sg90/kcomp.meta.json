@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "servo_sg90",
-  "componentIds": ["sg90-180"],
+  "componentIds": ["sg90-180", "sg90-360", "hcsr04-sg90"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

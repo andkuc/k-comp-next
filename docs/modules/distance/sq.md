@@ -1,7 +1,7 @@
 ---
 slug: distance
 driverId: distance
-componentId: hcsr04
+componentId: onboard_distance
 icon: "📏"
 locale: sq
 title: "Sensori i Distancës (HC-SR04)"

@@ -7,7 +7,7 @@
   "ecosystem": "K-Comp",
   "license": "MIT",
   "sourceRepo": "https://github.com/andkuc/k-comp-next",
-  "sourceRef": "8b371c7",
+  "sourceRef": "2d5bf9e",
   "locales": [
     "en",
     "de",
@@ -739,7 +739,7 @@
       "entrypoint": "kcomp_distance.h",
       "domainCode": "01",
       "componentIds": [
-        "hcsr04"
+        "onboard_distance"
       ],
       "targets": [
         "atmega328p"
@@ -852,7 +852,7 @@
       "entrypoint": "kcomp_joystick.h",
       "domainCode": "01",
       "componentIds": [
-        "ky023-joystick"
+        "onboard_joystick"
       ],
       "targets": [
         "atmega328p"
@@ -3304,6 +3304,7 @@
       "componentIds": [
         "mq2",
         "mq3",
+        "mq7",
         "mq135"
       ],
       "targets": [
@@ -4335,7 +4336,7 @@
       "entrypoint": "kcomp_paj7620.h",
       "domainCode": "03",
       "componentIds": [
-        "paj7620"
+        "paj7620u2"
       ],
       "targets": [
         "atmega328p",
@@ -5379,7 +5380,7 @@
       "entrypoint": "kcomp_ld2410.h",
       "domainCode": "04",
       "componentIds": [
-        "ld2410"
+        "ld2410c"
       ],
       "targets": [
         "atmega328p",
@@ -5588,7 +5589,7 @@
       "entrypoint": "kcomp_tof400c.h",
       "domainCode": "04",
       "componentIds": [
-        "tof400c"
+        "vl53l1x"
       ],
       "targets": [
         "atmega328p",
@@ -6531,7 +6532,7 @@
       "entrypoint": "kcomp_motor_i2c.h",
       "domainCode": "06",
       "componentIds": [
-        "tb6612-i2c"
+        "tb6612fng"
       ],
       "targets": [
         "atmega328p",
@@ -7081,7 +7082,9 @@
       "entrypoint": "kcomp_servo_sg90.h",
       "domainCode": "06",
       "componentIds": [
-        "sg90-180"
+        "sg90-180",
+        "sg90-360",
+        "hcsr04-sg90"
       ],
       "targets": [
         "atmega328p",
@@ -7252,7 +7255,7 @@
       "entrypoint": "kcomp_vibration_motor.h",
       "domainCode": "06",
       "componentIds": [
-        "vibration-motor"
+        "vib-motor"
       ],
       "targets": [
         "atmega328p",
@@ -7394,7 +7397,7 @@
       "entrypoint": "kcomp_ch9329_hid.h",
       "domainCode": "07",
       "componentIds": [
-        "ch9329-hid"
+        "ch9329"
       ],
       "targets": [
         "atmega328p",
@@ -7986,7 +7989,7 @@
       "entrypoint": "kcomp_ir_receiver_21_button.h",
       "domainCode": "07",
       "componentIds": [
-        "ir-rx-21"
+        "ir-rx"
       ],
       "targets": [
         "atmega328p",
@@ -8310,7 +8313,7 @@
       "entrypoint": "kcomp_neo6m_gps.h",
       "domainCode": "07",
       "componentIds": [
-        "neo6m-gps"
+        "gy-neo6m"
       ],
       "targets": [
         "atmega328p",

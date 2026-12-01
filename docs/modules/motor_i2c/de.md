@@ -1,7 +1,7 @@
 ---
 slug: motor_i2c
 driverId: motor_i2c
-componentId: tb6612-i2c
+componentId: tb6612fng
 icon: "🚗"
 locale: de
 title: "Dual-DC-Motortreiber-Shield (I²C / TB6612FNG — HW-648 V1.0.1)"

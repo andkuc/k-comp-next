@@ -1,7 +1,7 @@
 ---
 slug: ld2410
 driverId: ld2410
-componentId: ld2410
+componentId: ld2410c
 icon: "📡"
 locale: sq
 title: "Radari i Pranisë Njerëzore (LD2410C)"

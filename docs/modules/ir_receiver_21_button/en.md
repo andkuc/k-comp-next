@@ -1,7 +1,7 @@
 ---
 slug: ir_receiver_21_button
 driverId: ir_receiver_21_button
-componentId: ir-rx-21
+componentId: ir-rx
 icon: "📺"
 locale: en
 title: "21-Button IR Remote & Receiver"

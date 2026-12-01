@@ -1,7 +1,7 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "neo6m_gps",
-  "componentIds": ["neo6m-gps"],
+  "componentIds": ["gy-neo6m"],
   "targets": ["atmega328p", "esp32s3"],
   "compatByMcu": {
     "atmega328p": "verified",

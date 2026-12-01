@@ -1,7 +1,7 @@
 ---
 slug: ld2410
 driverId: ld2410
-componentId: ld2410
+componentId: ld2410c
 icon: "📡"
 locale: en
 title: "Human Presence Radar (LD2410C)"

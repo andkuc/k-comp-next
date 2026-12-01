@@ -1,7 +1,7 @@
 ---
 slug: joystick
 driverId: joystick
-componentId: ky023-joystick
+componentId: onboard_joystick
 icon: "🕹️"
 locale: de
 title: "2-Achsen-Analog-Joystick (KY-023)"
