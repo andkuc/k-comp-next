@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "External 10 kΩ pull-down keeps the Active-HIGH input firmly at 0 V (LOW) when released."
+ideas:
+  - "Mode selector"
+  - "Reaction game"
+  - "Emergency stop"
 ---
 
 ## Hardware & Physics

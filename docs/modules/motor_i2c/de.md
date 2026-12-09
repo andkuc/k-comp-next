@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Auf der Rückseite des Shields prüfen, dass der mittlere STBY-Pad mit I2C gebrückt und die RST-Lötbrücke geschlossen ist."
+ideas:
+  - "2WD- oder 4WD-Roboterauto"
+  - "Ferngesteuerter Rover"
+  - "Motorisiertes Mini-Förderband"
 ---
 
 ## Hardware & Physics

@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: tip
     category: api
     text: "In 16-bit integer mode, extreme particle density (e.g. candle smoke) saturates readings at 65535."
+ideas:
+  - "Classroom air-quality traffic light"
+  - "3D-printer / soldering fume detector"
+  - "Portable dust logger"
 ---
 
 ## Hardware & Physics

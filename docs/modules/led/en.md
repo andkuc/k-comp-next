@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "An LED is a one-way diode — current flows from Anode (+) through the current-limiting resistor to Cathode (GND)."
+ideas:
+  - "Traffic light"
+  - "Status indicator"
+  - "PWM breathing light"
 ---
 
 ## Hardware & Physics

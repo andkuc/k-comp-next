@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Only the X (A2) and Y (A1) analog axes are wired on K-Comp V2; use START (D3) or SELECT (D4) for button clicks."
+ideas:
+  - "Robot remote control"
+  - "Pan/tilt servo aim"
+  - "OLED menu navigation"
 ---
 
 ## Hardware & Physics

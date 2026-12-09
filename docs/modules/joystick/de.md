@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Auf dem K-Comp V2 sind nur die Analogachsen X (A2) und Y (A1) angeschlossen; für Klicks START (D3) oder SELECT (D4) nutzen."
+ideas:
+  - "Roboter-Fernsteuerung"
+  - "Schwenk-Neige-Servosteuerung"
+  - "OLED-Menünavigation"
 ---
 
 ## Hardware & Physics

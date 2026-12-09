@@ -34,6 +34,23 @@ hardwarePitfalls:
     severity: warning
     category: api
     text: "Calibrating in stale or smoky air sets 'bad air' as 0% — always calibrate in fresh outdoor air."
+ideasByComponent:
+  mq2:
+    - "Kitchen gas-leak alarm demo"
+    - "Smoke detector with buzzer & red LED"
+    - "Gas level bar graph on OLED"
+  mq3:
+    - "Hand-sanitizer vapor tester"
+    - "Mini breathalyzer demo on OLED"
+    - "Chemical-lab ventilation monitor"
+  mq7:
+    - "Air-safety warning dashboard"
+    - "Multi-sensor environmental monitor"
+    - "Threshold alarm with buzzer"
+  mq135:
+    - "Classroom \"open the window!\" alert"
+    - "Air-quality traffic light on OLED"
+    - "Perfume / deodorant detector"
 ---
 
 ## Hardware & Physics

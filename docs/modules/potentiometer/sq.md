@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Leximet analoge ADC lëkunden natyrshëm me ±1–2 hapa edhe kur rrotulla nuk preket."
+ideas:
+  - "Zbehës LED"
+  - "Rregullues këndi servoje"
+  - "Rregullues pragu"
 ---
 
 ## Hardware & Physics

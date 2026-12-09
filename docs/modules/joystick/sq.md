@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Në K-Comp V2 janë lidhur vetëm boshtet analoge X (A2) dhe Y (A1); përdorni START (D3) ose SELECT (D4) për klikime."
+ideas:
+  - "Telekomandë roboti"
+  - "Drejtim servoje majtas/lart"
+  - "Navigim në menunë OLED"
 ---
 
 ## Hardware & Physics

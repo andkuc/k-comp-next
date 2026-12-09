@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Die Schwerkraft erkennt kein flaches Drehen, daher driftet Yaw (angleZ) langsam und braucht schnelle Abfragen (<= 50 ms)."
+ideas:
+  - "Kipp-gesteuertes Kugellabyrinth am OLED"
+  - "Digitale Wasserwaage"
+  - "Schrittzähler / Schüttel-Würfel"
 ---
 
 ## Hardware & Physics

@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Në diell direkt, drita e fortë e dukshme rrjedh lehtë përmes filtrit të xhamit duke dhënë ~10 µW/cm² në UV-C."
+ideas:
+  - "Testues i kremit të diellit / syzeve UV"
+  - "Stema paralajmëruese e indeksit UV"
+  - "Detektor i elektrikut UV"
 ---
 
 ## Hardware & Physics

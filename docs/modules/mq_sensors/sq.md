@@ -34,6 +34,23 @@ hardwarePitfalls:
     severity: warning
     category: api
     text: "Kalibrimi në ajër të ndotur e vendos 'ajrin e keq' si 0% — kalibroni gjithmonë në ajër të pastër jashtë."
+ideasByComponent:
+  mq2:
+    - "Demo e alarmit të rrjedhjes së gazit"
+    - "Detektor tymi me sinjalizues & LED të kuq"
+    - "Grafik me shtylla i nivelit të gazit në OLED"
+  mq3:
+    - "Testues i avujve të dezinfektuesit"
+    - "Demo e mini-alkooltestit në OLED"
+    - "Monitor i ajrosjes së laboratorit"
+  mq7:
+    - "Panel paralajmërues i cilësisë së ajrit"
+    - "Monitor mjedisor me shumë sensorë"
+    - "Alarm pragu me sinjalizues"
+  mq135:
+    - "Sinjal „Hap dritaren!“ në klasë"
+    - "Semafor i cilësisë së ajrit në OLED"
+    - "Detektor parfumi / deodoranti"
 ---
 
 ## Hardware & Physics

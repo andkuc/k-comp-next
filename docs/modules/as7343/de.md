@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Der AS7343 hat die feste I2C-Adresse 0x39; ohne Multiplexer kann nur ein Modul direkt am selben I2C-Bus hängen."
+ideas:
+  - "Pflanzengesundheits- & Blattanalyse"
+  - "Getränke- oder Süßigkeiten-Farbsortierer"
+  - "LED-Lampen-Spektrumtester"
 ---
 
 ## Hardware & Physics

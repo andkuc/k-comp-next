@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: critical
     category: timing
     text: "AVR tone() belegt Timer2, wodurch analogWrite()-PWM auf den Pins D3 und D11 deaktiviert wird."
+ideas:
+  - "Alarmsirene"
+  - "Einparkhilfe-Piepton"
+  - "Retro-Spielmelodie"
 ---
 
 ## Hardware & Physics

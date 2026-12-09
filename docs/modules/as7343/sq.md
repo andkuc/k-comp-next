@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "AS7343 ka adresën fikse I2C 0x39; vetëm një modul mund të lidhet drejtpërdrejt në të njëjtën linjë I2C."
+ideas:
+  - "Analizues i shëndetit të bimëve / gjetheve"
+  - "Klasifikues ngjyrash për pije ose karamele"
+  - "Testues i spektrit të llambave LED"
 ---
 
 ## Hardware & Physics

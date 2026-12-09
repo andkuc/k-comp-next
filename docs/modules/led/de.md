@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Eine LED ist eine Einbahnstraße für Strom — er fließt von der Anode (+) über den Vorwiderstand zur Kathode (GND)."
+ideas:
+  - "Ampelsteuerung"
+  - "Statusanzeige"
+  - "PWM-Atemlicht"
 ---
 
 ## Hardware & Physics

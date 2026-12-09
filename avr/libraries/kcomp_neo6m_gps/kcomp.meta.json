@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "neo6m_gps",
-  "componentIds": ["gy-neo6m"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "gy-neo6m"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,23 +22,35 @@
   },
   "mcuResources": {
     "uarts": 1,
-    "interrupts": ["PCINT"]
+    "interrupts": [
+      "PCINT"
+    ]
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "rx",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_rx_to_gps_tx"
     },
     {
       "pinId": "tx",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_tx_to_gps_rx"
     }
@@ -101,26 +118,24 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_neo6m_gps.h>"],
+      "includes": [
+        "#include <kcomp_neo6m_gps.h>"
+      ],
       "defines": [
-        "#define GPS_RX_PIN 6",
-        "#define GPS_TX_PIN 7"
+        "#define GPS_RX_PIN {{PIN_RX}}",
+        "#define GPS_TX_PIN {{PIN_TX}}"
       ],
       "globals": [],
+      "helpers": [],
       "setup": [
         "if (!initGPS(GPS_RX_PIN, GPS_TX_PIN, 9600)) {",
-        "  Serial.println(\"GPS Error: Check wiring!\");",
-        "}",
-        "setGPSTimezoneOffset(1);",
-        "setGPSDST(false);"
+        "  Serial.println(F(\"CRITICAL ERROR: GY-NEO6M GPS init failed! Check wiring.\"));",
+        "  while (1);",
+        "}"
       ],
       "loop": [
-        "if (updateGPS()) {",
-        "  GPSData gps = getGPSData();",
-        "  Serial.print(gps.latitude, 6);",
-        "  Serial.print(\", \");",
-        "  Serial.println(gps.longitude, 6);",
-        "}"
+        "updateGPS();",
+        "// GPSData gps = getGPSData(); // if (gps.valid) gps.latitude, gps.longitude"
       ]
     }
   },

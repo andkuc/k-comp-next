@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "button_select",
-  "componentIds": ["onboard_select"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_select"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -16,16 +20,22 @@
     "default": 26
   },
   "mcuResources": {
-    "dips": [5],
+    "dips": [
+      5
+    ],
     "fixedPinsByMcu": {
-      "atmega328p": ["D4"]
+      "atmega328p": [
+        "D4"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "D4"
       },
@@ -40,7 +50,9 @@
     "blocking": false,
     "delaySensitive": true
   },
-  "depends": ["kcomp_button"],
+  "depends": [
+    "kcomp_button"
+  ],
   "docRef": {
     "slug": "button_select",
     "pdfPath": "dist/docs/button_select/button_select.{locale}.pdf"
@@ -84,31 +96,17 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_button_select.h>"],
+      "includes": [
+        "#include <kcomp_button_select.h>"
+      ],
       "defines": [],
       "globals": [],
-      "helpers": [
-        "void onSelectClick() {",
-        "  Serial.println(\"SELECT clicked\");",
-        "}"
-      ],
-      "setup": [
-        "initButtonSelect();",
-        "attachButtonSelectClick(onSelectClick);"
-      ],
-      "loop": [
-        "updateButtonSelect();"
-      ]
-    },
-    "polling": {
-      "includes": ["#include <kcomp_button_select.h>"],
+      "helpers": [],
       "setup": [
         "initButtonSelect();"
       ],
       "loop": [
-        "if (isButtonSelectPressed()) {",
-        "  Serial.println(\"SELECT held\");",
-        "}"
+        "updateButtonSelect();"
       ]
     }
   },

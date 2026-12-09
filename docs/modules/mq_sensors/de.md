@@ -34,6 +34,23 @@ hardwarePitfalls:
     severity: warning
     category: api
     text: "Kalibrierung in verbrauchter Luft macht schlechte Luft zum neuen 0%-Wert — immer an frischer Luft kalibrieren."
+ideasByComponent:
+  mq2:
+    - "Küchen-Gasleck-Demoalarm"
+    - "Rauchmelder mit Summer & roter LED"
+    - "Gaskonzentrations-Balken am OLED"
+  mq3:
+    - "Desinfektionsmittel-Dampftester"
+    - "Mini-Alkomat-Demo am OLED"
+    - "Chemielabor-Lüftungswächter"
+  mq7:
+    - "Luftgüte-Warndashboard"
+    - "Multi-Sensor-Umweltmonitor"
+    - "Schwellwert-Alarm mit Summer"
+  mq135:
+    - "Klassenraum-Lüftungsampel („Fenster auf!“)"
+    - "Luftgüte-Balkenanzeige am OLED"
+    - "Parfüm- / Deo-Detektor"
 ---
 
 ## Hardware & Physics

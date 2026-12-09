@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: power
     text: "Die interne Ladungspumpe des SSD1306 benötigt beim Einschalten ca. 100 ms zum Stabilisieren."
+ideas:
+  - "Sensor-Dashboard"
+  - "Live-Balkendiagramm"
+  - "Menü-Oberfläche"
 ---
 
 ## Hardware & Physics

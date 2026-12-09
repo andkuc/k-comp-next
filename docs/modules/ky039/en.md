@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "The exposed phototransistor picks up ambient room light and 50 Hz lamp flicker; shield the sensor from bright overhead lamps."
+ideas:
+  - "Live heartbeat waveform on Serial Plotter"
+  - "Simple pulse blinker with Red LED"
+  - "Calm-breathing biofeedback game"
 ---
 
 ## Hardware & Physics

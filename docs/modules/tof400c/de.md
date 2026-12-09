@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Direktes Sonnenlicht blendet den 940-nm-SPAD-Empfänger (im Freien TOF400C_MODE_SHORT nutzen), und Ziele unter 40 mm liegen im Totbereich."
+ideas:
+  - "Laser-Maßband am OLED"
+  - "Personenzähler am Türrahmen"
+  - "Roboter-Hinderniserkennung"
 ---
 
 ## Hardware & Physics

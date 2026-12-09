@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "UART-Leitungen zwischen MCU und Modul über Kreuz verbinden (MCU RX an CH9329 TX, MCU TX an CH9329 RX) mit gemeinsamem 5V/GND."
+ideas:
+  - "Kipp-gesteuerter PC-Gamecontroller (mit GY-BMI160)"
+  - "Eigenes Makro-Keypad für Shortcuts"
+  - "Joystick-Maus für Barrierefreiheit"
 ---
 
 ## Hardware & Physics

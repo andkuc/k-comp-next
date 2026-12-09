@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "GY302_MODE_HIGH improves resolution to 0.5 lx for dim environments but halves the maximum measurable Lux (~27,306 lx)."
+ideas:
+  - "Automatic night light"
+  - "Screen auto-brightness demo"
+  - "Laser tripwire alarm"
 ---
 
 ## Hardware & Physics

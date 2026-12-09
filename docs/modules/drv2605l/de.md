@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Der DRV2605L hat die feste I2C-Adresse 0x5A; ohne Multiplexer ist nur ein Modul pro I2C-Bus möglich."
+ideas:
+  - "Gamecontroller mit Rumble-Feedback"
+  - "Lautloser Vibrations-Timer / Morse-Geber"
+  - "Taktiler Navigator für Barrierefreiheit"
 ---
 
 ## Hardware & Physics

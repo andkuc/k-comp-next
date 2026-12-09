@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "24-GHz-Radar durchdringt Kunststoff und dünnes Holz, wird aber von Metall blockiert; stabile 5V-Versorgung (~80 mA) bereitstellen."
+ideas:
+  - "Schreibtischlampe, die beim stillen Sitzen an bleibt"
+  - "Raumbelegungs-Zähler"
+  - "Berührungsloses Display-Aufwecken"
 ---
 
 ## Hardware & Physics

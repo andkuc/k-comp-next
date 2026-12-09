@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Drita direkte e diellit verbon marrësin SPAD 940 nm (jashtë përdorni TOF400C_MODE_SHORT), dhe objektet nën 40 mm janë në zonën e verbër."
+ideas:
+  - "Metër lazer në OLED"
+  - "Numërues njerëzish në hyrje"
+  - "Shmangie pengesash për robot"
 ---
 
 ## Hardware & Physics

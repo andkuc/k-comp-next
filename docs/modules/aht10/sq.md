@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: tip
     category: wiring
     text: "Adresa parazgjedhur I2C është 0x38 (AHT10_ADDR_DEFAULT); adresa alternative 0x39 është e disponueshme me AHT10_ADDR_ALT."
+ideas:
+  - "Monitor inteligjent i komoditetit të ajrit"
+  - "Kontrollues lagështie për serrë"
+  - "Testues i lagështisë së frymëmarrjes"
 ---
 
 ## Hardware & Physics

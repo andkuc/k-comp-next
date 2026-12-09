@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Cross UART lines between the MCU and the module (MCU RX to CH9329 TX, MCU TX to CH9329 RX) with common 5V/GND."
+ideas:
+  - "Tilt-controlled PC game controller (with GY-BMI160)"
+  - "Custom macro keypad for shortcuts"
+  - "Joystick mouse for accessibility"
 ---
 
 ## Hardware & Physics

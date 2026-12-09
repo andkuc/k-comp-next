@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Analoge ADC-Messungen schwanken auch ohne Berührung um ±1–2 Schritte."
+ideas:
+  - "LED-Dimmer"
+  - "Servowinkel-Regler"
+  - "Schwellwert-Einsteller"
 ---
 
 ## Hardware & Physics

@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "On K-Comp V2, D3 is shared with the onboard Start button when DIP S1-4 is ON — use D2 or switch DIP S1-4 OFF."
+ideas:
+  - "Remote-controlled robot or servo"
+  - "Wireless menu navigation on OLED"
+  - "Classroom quiz buzzer remote"
 ---
 
 ## Hardware & Physics

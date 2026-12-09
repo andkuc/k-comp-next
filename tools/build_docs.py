@@ -2,18 +2,18 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2025-2026 Andreas Kucher
 """
-K-Comp Structured Module Documentation Builder (Ticket #23).
+K-Comp Structured Module Documentation Builder (Tickets #23, #45 Part B).
 
 Reads docs/modules/<slug>/{en,de,sq}.md (YAML frontmatter + 4 required sections:
   ## Hardware & Physics
   ## Driver & API
   ## Pitfalls
   ## Lab Tasks
-) and builds from one shared HTML/CSS template:
-  1. Sanitized HTML fragments for pack-l10n.<lang>.json:
-     - physics[componentId].guideHtml  (includes neutral 'MCU' inline SVG flow)
-     - drivers[driverId].guideHtml
-     - drivers[driverId].labTasksHtml
+) and builds from one shared Markdown SSOT:
+  1. Structured, sanitized documentation fields for pack-l10n.<lang>.json:
+     - physics[componentId]: summary, ideas, electrical, electricalSections[],
+       facts[], flowDir, flow, flowNote, hardwarePitfalls
+     - drivers[driverId]: intro, sections[], exampleTitle, exampleNote
   2. Print-ready 2-page A4 PDFs under dist/docs/<slug>/<slug>.<lang>.pdf
      faithful to the original K-Comp DOCX layout & section order
      (Hardware Overview -> Software & Programming -> Pitfalls -> Sample Program)
@@ -114,6 +114,14 @@ class ParsedModuleDoc:
     pitfalls_html: str
     lab_tasks_html: str
     standalone_html: str
+    physics_summary: str
+    physics_electrical_sections: List[dict]
+    physics_facts: List[dict]
+    driver_intro: Optional[str]
+    driver_sections: List[dict]
+    driver_example_title: Optional[str]
+    driver_example_note: Optional[str]
+    driver_example_code: Optional[str]
 
 
 def _unquote(val: str) -> str:
@@ -126,16 +134,8 @@ def _unquote(val: str) -> str:
     return val
 
 
-def parse_simple_yaml(raw: str) -> dict:
+def parse_simple_yaml_fallback(raw: str) -> dict:
     """Zero-dependency parser for the structured YAML frontmatter subset."""
-    try:
-        import yaml  # type: ignore
-        loaded = yaml.safe_load(raw)
-        if isinstance(loaded, dict):
-            return loaded
-    except ImportError:
-        pass
-
     data: dict = {}
     lines = raw.splitlines()
     idx = 0
@@ -154,6 +154,43 @@ def parse_simple_yaml(raw: str) -> dict:
             continue
 
         idx += 1
+        # Peek first non-blank indented line to distinguish sequence vs nested mapping
+        peek = idx
+        while peek < len(lines) and (not lines[peek].strip() or lines[peek].lstrip().startswith("#")):
+            peek += 1
+        if peek < len(lines) and re.match(r"^  ([A-Za-z0-9_-]+):\s*$", lines[peek]):
+            mapping: dict = {}
+            idx = peek
+            while idx < len(lines):
+                cur = lines[idx]
+                if not cur.strip() or cur.lstrip().startswith("#"):
+                    idx += 1
+                    continue
+                if not cur.startswith("  "):
+                    break
+                sub_key_m = re.match(r"^  ([A-Za-z0-9_-]+):\s*(.*)$", cur)
+                if not sub_key_m:
+                    raise ValueError(f"Unexpected indentation in frontmatter mapping '{key}': {cur!r}")
+                sub_key, sub_rest = sub_key_m.group(1), sub_key_m.group(2).strip()
+                idx += 1
+                if sub_rest:
+                    mapping[sub_key] = _unquote(sub_rest)
+                    continue
+                sub_items: list = []
+                while idx < len(lines):
+                    sub = lines[idx]
+                    if not sub.strip() or sub.lstrip().startswith("#"):
+                        idx += 1
+                        continue
+                    sub_item_m = re.match(r"^    -\s*(.*)$", sub)
+                    if not sub_item_m:
+                        break
+                    sub_items.append(_unquote(sub_item_m.group(1)))
+                    idx += 1
+                mapping[sub_key] = sub_items
+            data[key] = mapping
+            continue
+
         items: list = []
         while idx < len(lines):
             cur = lines[idx]
@@ -186,6 +223,18 @@ def parse_simple_yaml(raw: str) -> dict:
                 idx += 1
         data[key] = items
     return data
+
+
+def parse_simple_yaml(raw: str) -> dict:
+    """Parse structured YAML frontmatter via PyYAML if installed, else zero-dependency fallback."""
+    try:
+        import yaml  # type: ignore
+        loaded = yaml.safe_load(raw)
+        if isinstance(loaded, dict):
+            return loaded
+    except ImportError:
+        pass
+    return parse_simple_yaml_fallback(raw)
 
 
 def split_frontmatter_and_sections(md_text: str, path: Path) -> Tuple[dict, Dict[str, str]]:
@@ -241,6 +290,377 @@ def _split_driver_section_for_pdf(driver_md: str) -> Tuple[str, str]:
         if not in_code and (line.startswith("### 🚀") or line.startswith("### 📝")):
             return "\n".join(lines[:idx]).strip(), "\n".join(lines[idx:]).strip()
     return driver_md, ""
+
+
+PHYSICS_INTRO_RE = re.compile(
+    r"(?:what is it|what are they|was ist das|was sind sie|çfarë është|çfarë janë)",
+    re.IGNORECASE,
+)
+PHYSICS_FACTS_RE = re.compile(
+    r"(?:hardware facts|hardware-fakten|fakte kryesore harduerike)",
+    re.IGNORECASE,
+)
+SIGNAL_FLOW_FACT_LABELS = frozenset({
+    "signal flow",
+    "signalfluss",
+    "rrjedha e sinjalit",
+})
+DRIVER_FUNC_REF_RE = re.compile(
+    r"(?:function reference|funktionsreferenz|referenca e funksioneve)",
+    re.IGNORECASE,
+)
+DRIVER_SAMPLE_RE = re.compile(
+    r"(?:sample program|example program|beispielprogramm|program shembull|📝)",
+    re.IGNORECASE,
+)
+USAGE_LINE_RE = re.compile(
+    r"^\s*\*\*(?:Usage|How to use it|Verwendung|Përdorimi)\s*:?\*\*\s*.*$",
+    re.IGNORECASE,
+)
+USAGE_INLINE_RE = re.compile(
+    r"\s*\*\*(?:Usage|How to use it|Verwendung|Përdorimi)\s*:?\*\*.*$",
+    re.IGNORECASE,
+)
+
+PHYSICS_SECTION_IDS_BY_SLUG: Dict[str, Tuple[str, ...]] = {
+    "drv2605l": ("electrical", "rom_constraints"),
+    "servo_sg90": ("electrical", "servo_types"),
+    "joystick": ("electrical", "coordinates"),
+    "led": ("electrical", "pwm_dimming"),
+    "potentiometer": ("electrical", "adc"),
+    "oled_grid": ("memory_architecture", "coordinate_system"),
+}
+
+DRIVER_INTRO_SECTION_TITLES: Dict[str, Dict[str, str]] = {
+    "reading_methods": {
+        "en": "🔘 Polling vs. Event-Driven",
+        "de": "🔘 Polling vs. Event-gesteuert",
+        "sq": "🔘 Polling kundrejt Event-Driven",
+    },
+    "setup_steps": {
+        "en": "🧩 Setup Steps",
+        "de": "🧩 Einrichtungsschritte",
+        "sq": "🧩 Hapat e Konfigurimit",
+    },
+    "gesture_constants": {
+        "en": "👋 Gesture Constants",
+        "de": "👋 Gesten-Konstanten",
+        "sq": "👋 Konstantet e Gjesteve",
+    },
+    "color_constants": {
+        "en": "🎨 Color Constants",
+        "de": "🎨 Farb-Konstanten",
+        "sq": "🎨 Konstantet e Ngjyrave",
+    },
+    "motor_channels": {
+        "en": "⚙️ Motors A–D Channel Symmetry",
+        "de": "⚙️ Motoren A–D (Kanalsymmetrie)",
+        "sq": "⚙️ Motorët A–D (Simetria e Kanaleve)",
+    },
+}
+
+
+def _split_h3_subsections(md: str) -> Tuple[str, List[Tuple[str, str]]]:
+    """Split a Markdown H2 section into preamble + ordered (heading, body) H3 subsections."""
+    lines = md.replace("\r\n", "\n").splitlines()
+    in_code = False
+    preamble: List[str] = []
+    subs: List[Tuple[str, str]] = []
+    cur_heading: Optional[str] = None
+    cur_buf: List[str] = []
+    for line in lines:
+        if line.strip().startswith("```"):
+            in_code = not in_code
+        if not in_code and line.startswith("### "):
+            if cur_heading is None:
+                preamble = cur_buf
+            else:
+                subs.append((cur_heading, "\n".join(cur_buf).strip()))
+            cur_heading = line[4:].strip()
+            cur_buf = []
+        else:
+            cur_buf.append(line)
+    if cur_heading is None:
+        preamble = cur_buf
+    else:
+        subs.append((cur_heading, "\n".join(cur_buf).strip()))
+    return "\n".join(preamble).strip(), subs
+
+
+def _md_inline_to_plain(text: str) -> str:
+    """Convert inline Markdown formatting into clean plain text (no tags or syntax markers)."""
+    s = text.replace("\r\n", "\n").strip()
+    # Unwrap [inner]{.class} spans (repeat to handle nested spans if any)
+    prev = None
+    while prev != s:
+        prev = s
+        s = re.sub(r"\[([^\]]+)\]\{\.[a-z0-9_-]+\}", r"\1", s)
+    s = re.sub(r"`([^`]+)`", r"\1", s)
+    s = re.sub(r"<br\s*/?>", " ", s, flags=re.IGNORECASE)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
+    s = re.sub(r"__([^_]+)__", r"\1", s)
+    s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"\1", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _slugify_section_id(text: str, fallback: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    cleaned = cleaned[:64].strip("_")
+    if not cleaned or not re.match(r"^[a-z0-9]", cleaned):
+        return fallback
+    return cleaned
+
+
+def _classify_physics_section_id(slug: str, idx: int, heading: str) -> str:
+    mapped = PHYSICS_SECTION_IDS_BY_SLUG.get(slug)
+    if mapped and idx < len(mapped):
+        return mapped[idx]
+    if idx == 0:
+        return "electrical"
+    return _slugify_section_id(_md_inline_to_plain(heading), f"section_{idx + 1}")
+
+
+def _classify_driver_section_id(slug: str, heading: str, idx: int) -> str:
+    plain = _md_inline_to_plain(heading)
+    low = plain.lower()
+    if slug == "pn532" and "📦" in heading:
+        return "tag_types_slots"
+    if "📦" in heading:
+        return "data_structure"
+    if "🔠" in heading:
+        return "enums"
+    if "🚀" in heading:
+        return "using_events"
+    if "🎵" in heading:
+        return "musical_notes"
+    if "💡" in heading:
+        return "hidden_key_map"
+    if slug == "drv2605l" and ("effectid" in low or "macro" in low or "makro" in low):
+        return "predefined_macros"
+    if "🧭" in heading:
+        return "joystick_directions"
+    if "🧠" in heading:
+        return "framebuffer"
+    if "✨" in heading:
+        return "layout_macros"
+    if "📉" in heading:
+        return "paging_concept"
+    return _slugify_section_id(plain, f"ref_section_{idx + 1}")
+
+
+def _extract_physics_summary(intro_md: str) -> str:
+    """Convert the 'What is it?' subsection into a clean plain-text overview."""
+    blocks = re.split(r"\n\s*\n", intro_md.replace("\r\n", "\n").strip())
+    parts: List[str] = []
+    for block in blocks:
+        stripped = block.strip()
+        if not stripped:
+            continue
+        # Drop standalone PDF cross-reference notes like [(Note: ...)]{.note-accent}
+        if re.fullmatch(r"\[[^\]]+\]\{\.note-accent\}", stripped):
+            continue
+        lines = [ln.strip() for ln in stripped.splitlines() if ln.strip()]
+        if all(re.match(r"^[-*]\s+", ln) for ln in lines):
+            for ln in lines:
+                parts.append(_md_inline_to_plain(re.sub(r"^[-*]\s+", "", ln)))
+        else:
+            parts.append(_md_inline_to_plain(" ".join(lines)))
+    return re.sub(r"\s+", " ", " ".join(p for p in parts if p)).strip()
+
+
+def _extract_physics_facts_and_table(facts_md: str) -> Tuple[List[dict], str]:
+    """
+    Parse 'Key Hardware Facts' bullets into [{label, value}] (omitting redundant
+    primary Signal Flow bullets) and separate any embedded Markdown pipe table
+    (e.g. potentiometer ADC value table) so it can be merged into electricalSections[].
+    """
+    facts: List[dict] = []
+    table_lines: List[str] = []
+    for raw_line in facts_md.replace("\r\n", "\n").splitlines():
+        s = raw_line.strip()
+        if not s:
+            continue
+        if s.startswith("|"):
+            table_lines.append(s)
+            continue
+        # Standard bold key-value bullet: - **Label:** Value
+        m = re.match(r"^[-*]\s+\*\*([^*]+)\*\*\s*(.*)$", s)
+        if m:
+            label = _md_inline_to_plain(m.group(1)).rstrip(":").strip()
+            value = _md_inline_to_plain(m.group(2)).lstrip(":").strip()
+            if label.lower() in SIGNAL_FLOW_FACT_LABELS:
+                continue
+            if label and value:
+                facts.append({"label": label, "value": value})
+            continue
+        # Italicized parenthetical note bullet: - *(Note: ...)* / *(Hinweis: ...)* / *(Shënim: ...)*
+        note_m = re.match(r"^[-*]\s+\*\(\s*([^:]+?):\s*(.+?)\)\*$", s)
+        if note_m:
+            label = _md_inline_to_plain(note_m.group(1)).rstrip(":").strip()
+            value = _md_inline_to_plain(note_m.group(2)).strip()
+            if label and value:
+                facts.append({"label": label, "value": value})
+            continue
+        # Fallback bullet with plain colon separator
+        plain_m = re.match(r"^[-*]\s+([^:]+?):\s*(.+)$", s)
+        if plain_m:
+            label = _md_inline_to_plain(plain_m.group(1)).rstrip(":").strip()
+            value = _md_inline_to_plain(plain_m.group(2)).strip()
+            if label.lower() in SIGNAL_FLOW_FACT_LABELS:
+                continue
+            if label and value:
+                facts.append({"label": label, "value": value})
+    return facts, "\n".join(table_lines).strip()
+
+
+def extract_structured_physics(physics_md: str, slug: str, locale: str) -> Tuple[str, List[dict], List[dict]]:
+    """Extract (summary, electricalSections[], facts[]) from '## Hardware & Physics'."""
+    preamble, subs = _split_h3_subsections(physics_md)
+    summary = _extract_physics_summary(preamble) if preamble else ""
+    electrical_raw: List[Tuple[str, str]] = []
+    facts: List[dict] = []
+    embedded_table_md = ""
+
+    for idx, (heading, body) in enumerate(subs):
+        plain_heading = _md_inline_to_plain(heading)
+        if not summary and (PHYSICS_INTRO_RE.search(plain_heading) or (idx == 0 and "⚡" not in heading)):
+            summary = _extract_physics_summary(body)
+            continue
+        if PHYSICS_FACTS_RE.search(plain_heading):
+            facts, embedded_table_md = _extract_physics_facts_and_table(body)
+            continue
+        if body.strip():
+            electrical_raw.append((heading, body))
+
+    electrical_sections: List[dict] = []
+    for idx, (heading, body) in enumerate(electrical_raw):
+        sec_id = _classify_physics_section_id(slug, idx, heading)
+        body_md = body
+        if embedded_table_md and sec_id == "adc":
+            body_md = f"{body_md}\n\n{embedded_table_md}"
+            embedded_table_md = ""
+        body_html = sanitize_html_fragment(markdown_to_html(body_md))
+        electrical_sections.append({
+            "id": sec_id,
+            "title": _md_inline_to_plain(heading),
+            "bodyHtml": body_html,
+        })
+
+    if embedded_table_md and electrical_sections:
+        table_html = sanitize_html_fragment(markdown_to_html(embedded_table_md))
+        electrical_sections[-1]["bodyHtml"] = f"{electrical_sections[-1]['bodyHtml']}\n{table_html}".strip()
+
+    return summary, electrical_sections, facts
+
+
+def _extract_driver_intro_and_promoted_section(
+    intro_body_md: str,
+    slug: str,
+    locale: str,
+) -> Tuple[Optional[str], Optional[dict]]:
+    """
+    Extract a concise plain-text intro from the first '### 📚 kcomp_*.h' block
+    and promote rich multi-part blocks (Method A/B, 3-step setup list, constant
+    lists, Motor B/C/D note) into a structured docSection for drivers.*.sections[].
+    """
+    # Remove standalone Usage / Verwendung / Përdorimi paragraphs
+    raw_blocks = re.split(r"\n\s*\n", intro_body_md.replace("\r\n", "\n").strip())
+    kept_blocks: List[str] = []
+    for block in raw_blocks:
+        lines = [ln for ln in block.splitlines() if ln.strip() and not USAGE_LINE_RE.match(ln)]
+        if not lines:
+            continue
+        cleaned_block = "\n".join(lines).strip()
+        if not cleaned_block:
+            continue
+        kept_blocks.append(cleaned_block)
+
+    if not kept_blocks:
+        return None, None
+
+    full_md = "\n\n".join(kept_blocks)
+
+    # Case 1: Rich subheadings (button_start / button_select Method A & Method B)
+    if any(ln.lstrip().startswith("#### ") for ln in full_md.splitlines()):
+        body_html = sanitize_html_fragment(markdown_to_html(full_md))
+        sec_id = "reading_methods"
+        title = DRIVER_INTRO_SECTION_TITLES[sec_id].get(locale, DRIVER_INTRO_SECTION_TITLES[sec_id]["en"])
+        return None, {"id": sec_id, "title": title, "bodyHtml": body_html}
+
+    # Case 2: Ordered setup checklist (oled_grid 3-step list)
+    if any(re.match(r"^\d+\.\s+", ln) for ln in full_md.splitlines()):
+        body_html = sanitize_html_fragment(markdown_to_html(full_md))
+        sec_id = "setup_steps"
+        title = DRIVER_INTRO_SECTION_TITLES[sec_id].get(locale, DRIVER_INTRO_SECTION_TITLES[sec_id]["en"])
+        return None, {"id": sec_id, "title": title, "bodyHtml": body_html}
+
+    # Case 3: Concise overview paragraph + extra rich block (paj7620, tcs34725, motor_i2c)
+    first_para = USAGE_INLINE_RE.sub("", kept_blocks[0]).strip()
+    intro_text = _md_inline_to_plain(first_para) if first_para else None
+
+    if len(kept_blocks) > 1:
+        extra_md = "\n\n".join(kept_blocks[1:])
+        if slug == "paj7620":
+            sec_id = "gesture_constants"
+        elif slug == "tcs34725":
+            sec_id = "color_constants"
+        elif slug == "motor_i2c":
+            sec_id = "motor_channels"
+        else:
+            sec_id = "driver_notes"
+        title = DRIVER_INTRO_SECTION_TITLES.get(sec_id, {}).get(
+            locale,
+            DRIVER_INTRO_SECTION_TITLES.get(sec_id, {}).get("en", "Notes"),
+        )
+        body_html = sanitize_html_fragment(markdown_to_html(extra_md))
+        return intro_text, {"id": sec_id, "title": title, "bodyHtml": body_html}
+
+    return intro_text, None
+
+
+def extract_structured_driver(
+    driver_md: str,
+    slug: str,
+    locale: str,
+) -> Tuple[Optional[str], List[dict], Optional[str], Optional[str], Optional[str]]:
+    """Extract (intro, sections[], exampleTitle, exampleNote, exampleCode) from '## Driver & API'."""
+    _, subs = _split_h3_subsections(driver_md)
+    intro: Optional[str] = None
+    sections: List[dict] = []
+    example_title: Optional[str] = None
+    example_note: Optional[str] = None
+    example_code: Optional[str] = None
+
+    for idx, (heading, body) in enumerate(subs):
+        plain_heading = _md_inline_to_plain(heading)
+        if idx == 0 and ("kcomp_" in heading or heading.startswith(("📚", "🗂"))):
+            intro, promoted = _extract_driver_intro_and_promoted_section(body, slug, locale)
+            if promoted is not None:
+                sections.append(promoted)
+            continue
+        if DRIVER_FUNC_REF_RE.search(plain_heading):
+            continue
+        if DRIVER_SAMPLE_RE.search(heading):
+            example_title = plain_heading
+            pre_code = body.split("```", 1)[0].strip()
+            if pre_code:
+                example_note = _md_inline_to_plain(pre_code)
+            code_m = re.search(r"```[a-zA-Z0-9_-]*\n([\s\S]*?)```", body)
+            if code_m:
+                extracted_code = code_m.group(1).strip("\n")
+                if extracted_code.strip():
+                    example_code = extracted_code + "\n"
+            continue
+        if body.strip():
+            sec_id = _classify_driver_section_id(slug, heading, len(sections))
+            sections.append({
+                "id": sec_id,
+                "title": plain_heading,
+                "bodyHtml": sanitize_html_fragment(markdown_to_html(body)),
+            })
+
+    return intro, sections, example_title, example_note, example_code
 
 
 def _highlight_c_code(code: str) -> str:
@@ -608,12 +1028,33 @@ def build_module_doc(
         if issues:
             raise ValueError(f"{md_path} [{label}]: failed HTML hygiene audit: {'; '.join(issues)}")
 
+    slug = str(meta["slug"])
+    driver_id = str(meta["driverId"])
+
+    physics_summary, physics_electrical_sections, physics_facts = extract_structured_physics(
+        sections["Hardware & Physics"], slug=slug, locale=locale
+    )
+    driver_intro, driver_sections, driver_example_title, driver_example_note, driver_example_code = (
+        extract_structured_driver(sections["Driver & API"], slug=slug, locale=locale)
+    )
+
+    for sec in physics_electrical_sections:
+        issues = audit_html_fragment(sec["bodyHtml"], allow_svg=False)
+        if issues:
+            raise ValueError(
+                f"{md_path} [physics.electricalSections.{sec['id']}]: failed HTML hygiene audit: {'; '.join(issues)}"
+            )
+    for sec in driver_sections:
+        issues = audit_html_fragment(sec["bodyHtml"], allow_svg=False)
+        if issues:
+            raise ValueError(
+                f"{md_path} [drivers.{driver_id}.sections.{sec['id']}]: failed HTML hygiene audit: {'; '.join(issues)}"
+            )
+
     raw_hits = find_forbidden_terms(raw)
     if raw_hits:
         raise ValueError(f"{md_path}: forbidden term(s) in Markdown: {', '.join(raw_hits)}")
 
-    slug = str(meta["slug"])
-    driver_id = str(meta["driverId"])
     icon = str(meta.get("icon") or MODULE_ICONS.get(slug, "📘"))
     running_header = str(meta.get("runningHeader") or f"K-Comp V2 – {meta['title']} and kcomp_{driver_id}.h")
     running_header_css = running_header.replace("\\", "\\\\").replace('"', '\\"')
@@ -643,6 +1084,14 @@ def build_module_doc(
         pitfalls_html=pitfalls_html,
         lab_tasks_html=lab_tasks_html,
         standalone_html=standalone,
+        physics_summary=physics_summary,
+        physics_electrical_sections=physics_electrical_sections,
+        physics_facts=physics_facts,
+        driver_intro=driver_intro,
+        driver_sections=driver_sections,
+        driver_example_title=driver_example_title,
+        driver_example_note=driver_example_note,
+        driver_example_code=driver_example_code,
     )
 
 
@@ -804,14 +1253,20 @@ def main() -> int:
             fragments_dump[slug][loc] = {
                 "driverId": doc.meta["driverId"],
                 "componentId": doc.meta["componentId"],
+                "summary": doc.physics_summary,
+                "ideas": doc.meta.get("ideas"),
+                "ideasByComponent": doc.meta.get("ideasByComponent"),
                 "electrical": doc.meta["electrical"],
+                "electricalSections": doc.physics_electrical_sections,
+                "facts": doc.physics_facts,
                 "flowDir": doc.meta["flowDir"],
                 "flow": doc.meta["flow"],
                 "flowNote": doc.meta.get("flowNote", ""),
                 "hardwarePitfalls": doc.meta.get("hardwarePitfalls", []),
-                "physicsGuideHtml": doc.physics_html,
-                "driverGuideHtml": doc.driver_html,
-                "labTasksHtml": doc.lab_tasks_html,
+                "driverIntro": doc.driver_intro,
+                "driverSections": doc.driver_sections,
+                "exampleTitle": doc.driver_example_title,
+                "exampleNote": doc.driver_example_note,
             }
             if args.pdf_engine != "none":
                 pdf_path = pdf_out / slug / f"{slug}.{loc}.pdf"

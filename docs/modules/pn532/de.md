@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: api
     text: "Niemals MIFARE-Classic-Slot 0 (UID) oder Sektortrailer 3, 7, 11, 15, ... beschreiben — überschriebene Schlüssel sperren den Sektor dauerhaft."
+ideas:
+  - "Elektronisches Spind- oder Türschloss"
+  - "Anwesenheits-Scanner im Labor"
+  - "NFC-Jukebox oder Spielfiguren-Erkennung"
 ---
 
 ## Hardware & Physics

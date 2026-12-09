@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Vetëm maja metalike e argjendtë është e papërshkueshme nga uji; tubi i zi tkurrës shkrin në ujë të valë."
+ideas:
+  - "Alarm i temperaturës së çajit / çokollatës"
+  - "Termometër akuariumi me alarm"
+  - "Regjistrues me 2 sonda (brenda vs. jashtë)"
 ---
 
 ## Hardware & Physics

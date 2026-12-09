@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: tip
     category: api
     text: "Në modalitetin 16-bitësh, dendësia ekstreme e grimcave (p.sh. tym qiriu) ngop leximet në 65535."
+ideas:
+  - "Semafor i cilësisë së ajrit në klasë"
+  - "Detektor tymi nga printeri 3D / saldimi"
+  - "Regjistrues portativ i pluhurit"
 ---
 
 ## Hardware & Physics

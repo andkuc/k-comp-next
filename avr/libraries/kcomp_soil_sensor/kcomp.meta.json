@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "soil_sensor",
-  "componentIds": ["soil-moisture"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "soil-moisture"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -20,7 +25,9 @@
   "pinConstraints": [
     {
       "pinId": "ao",
-      "requiredCapabilities": ["analog_in"],
+      "requiredCapabilities": [
+        "analog_in"
+      ],
       "noteCode": "analog_input_pin"
     }
   ],
@@ -60,16 +67,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_soil_sensor.h>"],
-      "defines": ["#define SOIL_PIN A0"],
+      "includes": [
+        "#include <kcomp_soil_sensor.h>"
+      ],
+      "defines": [
+        "#define SOIL_PIN{{SUFFIX}} {{PIN_SIG}}"
+      ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "initSoilSensor(SOIL_PIN);",
+        "initSoilSensor(SOIL_PIN{{SUFFIX}});",
         "setSoilSensorCalibration(560, 220);"
       ],
       "loop": [
-        "uint16_t rawVal = getSoilSensorRaw();",
-        "uint8_t moisturePct = getSoilSensorMoisture();"
+        "// uint8_t moisture = getSoilSensorMoisture();"
       ]
     }
   },

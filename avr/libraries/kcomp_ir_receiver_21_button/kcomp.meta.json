@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ir_receiver_21_button",
-  "componentIds": ["ir-rx"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ir-rx"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -16,15 +21,23 @@
     "default": 14
   },
   "mcuResources": {
-    "interrupts": ["INT0_OR_INT1"]
+    "interrupts": [
+      "INT0_OR_INT1"
+    ]
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_in", "ext_interrupt"],
+      "requiredCapabilities": [
+        "digital_in",
+        "ext_interrupt"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "ext_interrupt_d2_or_d3_on_atmega328p"
     }
@@ -58,17 +71,19 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ir_receiver_21_button.h>"],
-      "defines": ["#define IR_RX_PIN 2"],
+      "includes": [
+        "#include <kcomp_ir_receiver_21_button.h>"
+      ],
+      "defines": [
+        "#define IR_RX_PIN {{PIN_OUT}}"
+      ],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initIRReceiver(IR_RX_PIN);"
       ],
       "loop": [
-        "if (isIRAvailable()) {",
-        "  uint32_t code = getIRCommand();",
-        "  Serial.println(code, HEX);",
-        "}"
+        "// if (isIRAvailable()) { uint32_t cmd = getIRCommand(); /* IR_BTN_POWER, ... */ }"
       ]
     }
   },

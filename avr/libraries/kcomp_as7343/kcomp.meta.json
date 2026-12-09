@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "as7343",
-  "componentIds": ["as7343"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "as7343"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -84,21 +96,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_as7343.h>"],
+      "includes": [
+        "#include <kcomp_as7343.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initAS7343(AS7343_I2C_ADDR)) {",
-        "  Serial.println(\"AS7343 not found on I2C bus\");",
-        "}",
-        "setAS7343Gain(6);",
-        "setAS7343LED(true, 10);"
+        "if (!initAS7343()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: AS7343 init failed! Check wiring.\"));",
+        "  while (1);",
+        "}"
       ],
       "loop": [
-        "if (updateAS7343()) {",
-        "  AS7343Data spec = getAS7343Data();",
-        "  Serial.println(spec.clear);",
-        "}"
+        "// if (updateAS7343()) { AS7343Data spec = getAS7343Data(); }"
       ]
     }
   },

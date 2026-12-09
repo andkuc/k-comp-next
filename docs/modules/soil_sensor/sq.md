@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Futni vetëm majat e poshtme të veshura deri te vija e bardhë — mos zhytni elektronikën e sipërme ose lidhësin."
+ideas:
+  - "Monitor inteligjent bime „Më ujit!“"
+  - "Krahasim lagështie për dy bimë (deri 2 sonda)"
+  - "Ujitje automatike me servo"
 ---
 
 ## Hardware & Physics

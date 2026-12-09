@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Only the silver metal tip is waterproof; submerging the black heat-shrink in boiling water melts the adhesive and destroys the sensor."
+ideas:
+  - "Smart tea / hot-chocolate temperature alert"
+  - "Aquarium thermometer with alarm"
+  - "Indoor vs. outdoor dual-probe logger"
 ---
 
 ## Hardware & Physics

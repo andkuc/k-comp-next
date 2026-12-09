@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Analog ADC readings naturally wiggle by ±1–2 counts even when the knob is untouched."
+ideas:
+  - "LED dimmer"
+  - "Servo angle dial"
+  - "Threshold adjuster"
 ---
 
 ## Hardware & Physics

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Direct sunlight blinds the 940 nm SPAD receiver (use TOF400C_MODE_SHORT outdoors), and targets closer than 40 mm sit in the blindspot."
+ideas:
+  - "Laser tape measure on OLED"
+  - "People counter at a doorway"
+  - "Robot obstacle avoidance"
 ---
 
 ## Hardware & Physics

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: power
     text: "Einen nackten DC-Vibrationsmotor niemals direkt an einen MCU-Pin anschließen; immer das Transistor-Breakout zum Schutz vor Überstrom und Induktionsspitzen nutzen."
+ideas:
+  - "Lautloser tragbarer Timer / Wecker"
+  - "Links/Rechts-Vibrations-Navigator (mit 2 Motoren!)"
+  - "Treffer- / Kollisions-Feedback für Spiele"
 ---
 
 ## Hardware & Physics

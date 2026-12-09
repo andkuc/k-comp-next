@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: warning
     category: power
     text: "Während LED-Beleuchtung und DSP-Abgleich zieht das Modul bis zu ~120 mA Spitzenstrom."
+ideas:
+  - "Biometrische Schatzkiste oder Spindschloss"
+  - "Geheimer PC-Login-Entsperrer (mit CH9329)"
+  - "Mehrbenutzer-Zutrittsalarm"
 ---
 
 ## Hardware & Physics

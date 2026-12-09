@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Materialet e buta thithin ultratingullin dhe sipërfaqet e pjerrëta e pasqyrojnë jehonën larg marrësit."
+ideas:
+  - "Ndihmëse parkimi"
+  - "Nivel uji në rezervuar"
+  - "Robot që shmang pengesat"
 ---
 
 ## Hardware & Physics

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: power
     text: "Kurrë mos lidhni një motor DC dridhjeje direkt në një pin MCU; përdorni gjithmonë pllakën breakout me transistor kundër mbirrymës dhe tensionit të kthimit."
+ideas:
+  - "Kohëmatës / alarm i heshtur"
+  - "Navigator haptik majtas/djathtas (përdor 2!)"
+  - "Reagim dridhjeje për goditje në lojë"
 ---
 
 ## Hardware & Physics

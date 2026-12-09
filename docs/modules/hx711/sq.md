@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Një qelizë 1 kg përkulet më shumë për gram sesa një 5 kg; përshtatni gjithmonë faktorin e shkallëzimit ose kalibroni me peshë të njohur."
+ideas:
+  - "Peshore dixhitale me gramë në OLED"
+  - "Gjurmues i peshës së shishes së ujit"
+  - "Matës i peshës së çantës / pakos"
 ---
 
 ## Hardware & Physics

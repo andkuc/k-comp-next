@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "pn532",
-  "componentIds": ["pn532"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "pn532"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -98,23 +110,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_pn532.h>"],
-      "defines": ["#define PN532_TARGET_SLOT 4"],
-      "globals": [
-        "uint8_t dataBuffer[16];"
+      "includes": [
+        "#include <kcomp_pn532.h>"
       ],
+      "defines": [],
+      "globals": [],
+      "helpers": [],
       "setup": [
         "if (!initPN532()) {",
-        "  Serial.println(\"PN532 not found! Check I2C wiring & DIP switches.\");",
+        "  Serial.println(F(\"CRITICAL ERROR: PN532 NFC init failed! Check I2C mode DIP.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "if (scanPN532Tag() == PN532_OK) {",
-        "  if (readPN532TagMemory(PN532_TARGET_SLOT, dataBuffer) == PN532_OK) {",
-        "    Serial.println(\"Tag read OK!\");",
-        "  }",
-        "  delay(1000);",
-        "}"
+        "// if (scanPN532Tag() == PN532_OK) { uint8_t type = getPN532TagType(); }"
       ]
     }
   },

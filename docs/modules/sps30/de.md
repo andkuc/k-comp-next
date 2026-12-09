@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: tip
     category: api
     text: "Im 16-Bit-Integer-Modus sättigen extrem hohe Partikeldichten (z. B. Kerzenrauch) bei 65535."
+ideas:
+  - "Klassenraum-Luftgüte-Ampel"
+  - "3D-Drucker- & Lötrauch-Detektor"
+  - "Mobiler Feinstaub-Logger"
 ---
 
 ## Hardware & Physics

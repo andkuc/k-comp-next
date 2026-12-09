@@ -48,6 +48,21 @@ jobs:
       - name: Run Python unit, schema, drift & hygiene test suite
         run: python3 -m unittest discover -s tests -v
 
+      - name: Install arduino-cli for AVR compile gate
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Compile-verify all examples and codeTemplates (kcomp:avr:kcomp_v2)
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          mkdir -p "$HOME/.arduino15/packages/kcomp/hardware/avr"
+          ln -sfn "$PWD/avr" "$HOME/.arduino15/packages/kcomp/hardware/avr/2.0.0"
+          python3 tools/verify_examples.py \
+            --pack-core dist/packs/kcomp-avr-v2/pack-core.json \
+            --libraries-dir avr/libraries \
+            --fqbn kcomp:avr:kcomp_v2 \
+            --workers 4
+
       - name: Verify structured module docs PDF build (2-3 A4 pages)
         run: |
           python3 tools/build_docs.py \

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: tip
     category: wiring
     text: "Der MAX30102 hat die feste I2C-Adresse 0x57 (Part-ID 0x15); ohne Multiplexer passt nur ein Modul an den I2C-Bus."
+ideas:
+  - "Fitness-Pulsmesser am OLED"
+  - "Stress- & Reaktions-Pulsspiel"
+  - "Lügendetektor-Demo"
 ---
 
 ## Hardware & Physics

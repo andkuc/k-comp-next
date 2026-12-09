@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Unterstützt nur 2,4-GHz-WLAN (kein 5 GHz). Auf K-Comp V2 müssen DIP S1-7 und S1-8 auf ON stehen (D7 = RX, D6 = TX)."
+ideas:
+  - "WLAN-Temperatur-Webseite fürs Labor"
+  - "IoT-Benachrichtigungs-Taster"
+  - "Browser-gesteuerter Servo oder LED"
 ---
 
 ## Hardware & Physics

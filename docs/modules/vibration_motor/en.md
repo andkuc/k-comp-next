@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: power
     text: "Never wire a bare DC vibration motor directly to an MCU pin; always use the transistor breakout board to block overcurrent and reverse-voltage spikes."
+ideas:
+  - "Silent wearable timer / alarm"
+  - "Left/right turn haptic navigator (use 2!)"
+  - "Game hit / collision feedback"
 ---
 
 ## Hardware & Physics

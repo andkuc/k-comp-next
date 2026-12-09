@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Der offene Fototransistor nimmt Raumlicht und 50-Hz-Lampenflimmern auf; Sensor vor direktem Deckenlicht abschirmen."
+ideas:
+  - "Live-Pulskurve im Seriellen Plotter"
+  - "Puls-Blinker mit roter LED"
+  - "Atem-Biofeedback-Spiel"
 ---
 
 ## Hardware & Physics

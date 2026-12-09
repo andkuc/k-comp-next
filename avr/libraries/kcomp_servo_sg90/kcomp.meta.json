@@ -1,8 +1,15 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "servo_sg90",
-  "componentIds": ["sg90-180", "sg90-360", "hcsr04-sg90"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "sg90-180",
+    "sg90-360",
+    "hcsr04-sg90"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -16,18 +23,34 @@
     "default": 36
   },
   "mcuResources": {
-    "timers": ["timer1"],
-    "disablesPwmOnTimers": ["timer1"],
-    "interrupts": ["TIMER1_COMPA"],
-    "exclusiveGroups": ["avr-timer1-isr"]
+    "timers": [
+      "timer1"
+    ],
+    "disablesPwmOnTimers": [
+      "timer1"
+    ],
+    "interrupts": [
+      "TIMER1_COMPA"
+    ],
+    "exclusiveGroups": [
+      "avr-timer1-isr"
+    ]
   },
-  "conflictsWith": ["rf433-tx", "rf433-rx"],
+  "conflictsWith": [
+    "rf433-tx",
+    "rf433-rx"
+  ],
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "any_digital_pin_timer1_isr"
     }
@@ -66,21 +89,71 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_servo_sg90.h>"],
+      "includes": [
+        "#include <kcomp_servo_sg90.h>"
+      ],
       "defines": [
-        "#define SERVO0_ID 0",
-        "#define SERVO0_PIN 6"
+        "#define SERVO180_PIN{{SUFFIX}} {{PIN_PWM}}"
       ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "initServo(SERVO0_ID, SERVO0_PIN, SERVO_TYPE_180);",
-        "setServoAngle(SERVO0_ID, 90);"
+        "initServo({{SERVO_SLOT}}, SERVO180_PIN{{SUFFIX}}, SERVO_TYPE_180);"
       ],
       "loop": [
-        "setServoAngle(SERVO0_ID, 0);",
-        "delay(1000);",
-        "setServoAngle(SERVO0_ID, 180);",
-        "delay(1000);"
+        "// setServoAngle({{SERVO_SLOT}}, 90);"
+      ]
+    },
+    "sg90-180": {
+      "includes": [
+        "#include <kcomp_servo_sg90.h>"
+      ],
+      "defines": [
+        "#define SERVO180_PIN{{SUFFIX}} {{PIN_PWM}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "initServo({{SERVO_SLOT}}, SERVO180_PIN{{SUFFIX}}, SERVO_TYPE_180);"
+      ],
+      "loop": [
+        "// setServoAngle({{SERVO_SLOT}}, 90);"
+      ]
+    },
+    "sg90-360": {
+      "includes": [
+        "#include <kcomp_servo_sg90.h>"
+      ],
+      "defines": [
+        "#define SERVO360_PIN{{SUFFIX}} {{PIN_PWM}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "initServo({{SERVO_SLOT}}, SERVO360_PIN{{SUFFIX}}, SERVO_TYPE_360);"
+      ],
+      "loop": [
+        "// setServoSpeed({{SERVO_SLOT}}, 0);"
+      ]
+    },
+    "hcsr04-sg90": {
+      "includes": [
+        "#include <kcomp_servo_sg90.h>"
+      ],
+      "defines": [
+        "#define RADAR_TRIG_PIN {{PIN_TRIG}}",
+        "#define RADAR_ECHO_PIN {{PIN_ECHO}}",
+        "#define RADAR_SERVO_PIN {{PIN_PWM}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "pinMode(RADAR_TRIG_PIN, OUTPUT);",
+        "pinMode(RADAR_ECHO_PIN, INPUT);",
+        "initServo({{SERVO_SLOT}}, RADAR_SERVO_PIN, SERVO_TYPE_180);"
+      ],
+      "loop": [
+        "// setServoAngle({{SERVO_SLOT}}, 90); digitalWrite(RADAR_TRIG_PIN, HIGH); delayMicroseconds(10); digitalWrite(RADAR_TRIG_PIN, LOW);"
       ]
     }
   },

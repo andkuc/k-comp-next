@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Gravity cannot measure flat rotation, so Yaw (angleZ) drifts over time and requires fast sampling (<= 50 ms)."
+ideas:
+  - "Tilt-controlled marble maze on OLED"
+  - "Digital spirit level"
+  - "Step counter / shake-to-roll dice"
 ---
 
 ## Hardware & Physics

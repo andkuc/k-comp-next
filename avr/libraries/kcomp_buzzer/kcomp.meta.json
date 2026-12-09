@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "buzzer",
-  "componentIds": ["onboard_buzzer"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_buzzer"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -16,19 +20,31 @@
     "default": 16
   },
   "mcuResources": {
-    "timers": ["timer2"],
-    "disablesPwmOnTimers": ["timer2"],
-    "dips": [6],
+    "timers": [
+      "timer2"
+    ],
+    "disablesPwmOnTimers": [
+      "timer2"
+    ],
+    "dips": [
+      6
+    ],
     "fixedPinsByMcu": {
-      "atmega328p": ["D9"]
+      "atmega328p": [
+        "D9"
+      ]
     },
-    "exclusiveGroups": ["avr-timer2-tone"]
+    "exclusiveGroups": [
+      "avr-timer2-tone"
+    ]
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "D9"
       },
@@ -99,25 +115,14 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_buzzer.h>"],
+      "includes": [
+        "#include <kcomp_buzzer.h>"
+      ],
       "defines": [],
-      "globals": [
-        "const uint16_t melody[] = { NOTE_C4, NOTE_E4, NOTE_G4, NOTE_C5 };",
-        "const uint16_t durations[] = { 8, 8, 8, 4 };"
-      ],
+      "globals": [],
+      "helpers": [],
       "setup": [
-        "initBuzzer();",
-        "playBuzzerMelody(melody, durations, 4);"
-      ],
-      "loop": [
-        "updateBuzzer();"
-      ]
-    },
-    "beep": {
-      "includes": ["#include <kcomp_buzzer.h>"],
-      "setup": [
-        "initBuzzer();",
-        "playBuzzerBeep(NOTE_E6, 200);"
+        "initBuzzer();"
       ],
       "loop": [
         "updateBuzzer();"

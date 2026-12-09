@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "motor_i2c",
-  "componentIds": ["tb6612fng"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "tb6612fng"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -203,12 +215,33 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_motor_i2c.h>"],
+      "includes": [
+        "#include <kcomp_motor_i2c.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initMotorI2C(MOTOR_ADDR_0x30)) {",
-        "  Serial.println(\"I2C Motor Shield not found at 0x30\");",
+        "if (!initMotorI2C(0x30)) {",
+        "  Serial.println(F(\"CRITICAL ERROR: TB6612FNG (0x30) init failed! Check wiring.\"));",
+        "  while (1);",
+        "}"
+      ],
+      "loop": [
+        "updateMotors();"
+      ]
+    },
+    "dual": {
+      "includes": [
+        "#include <kcomp_motor_i2c.h>"
+      ],
+      "defines": [],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "if (!initMotorI2C(0x30, 0x2F)) {",
+        "  Serial.println(F(\"CRITICAL ERROR: TB6612FNG 4WD (0x30 + 0x2F) init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [

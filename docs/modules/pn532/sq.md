@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: api
     text: "Mos shkruani kurrë në Slotin 0 (UID) të MIFARE Classic ose në trailer-at 3, 7, 11, 15, ... — mbishkrimi i çelësave mund ta bllokojë përgjithmonë sektorin."
+ideas:
+  - "Sistem aksesi elektronik për dollap / derë"
+  - "Skaner prezence në klasë"
+  - "Jukebox ose figurina lojërash me NFC"
 ---
 
 ## Hardware & Physics

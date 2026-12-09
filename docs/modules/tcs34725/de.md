@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Der TCS34725 nutzt die feste I2C-Adresse 0x29; achte auf mögliche Konflikte mit ToF-Lasersensoren am selben Bus."
+ideas:
+  - "M&M- / Smarties-Farbsortierer"
+  - "Farben-Quizspiel"
+  - "Linien- oder Farbzonen-Roboter"
 ---
 
 ## Hardware & Physics

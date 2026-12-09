@@ -502,6 +502,17 @@ def build_driver_pack_v3(
             driver_spec["flashBytes"] = meta["flashBytes"]
         if "codeTemplates" in meta:
             driver_spec["codeTemplates"] = meta["codeTemplates"]
+        doc_slug = meta.get("docRef", {}).get("slug")
+        if "example" in meta:
+            driver_spec["example"] = meta["example"]
+        elif doc_slug and doc_slug in docs_by_slug and "en" in docs_by_slug[doc_slug]:
+            en_doc = docs_by_slug[doc_slug]["en"]
+            if en_doc.driver_example_code:
+                driver_spec["example"] = {
+                    "code": en_doc.driver_example_code,
+                    "sourceFile": f"docs/modules/{doc_slug}/en.md",
+                    "ciCompiled": True,
+                }
         if "docRef" in meta:
             driver_spec["docRef"] = meta["docRef"]
 
@@ -509,7 +520,6 @@ def build_driver_pack_v3(
 
         # 5. Localization completeness & drift checks (en, de, sq)
         i18n = meta.get("i18n", {})
-        doc_slug = meta.get("docRef", {}).get("slug")
 
         for loc in REQUIRED_LOCALES:
             if loc not in i18n:
@@ -540,15 +550,9 @@ def build_driver_pack_v3(
             driver_l10n: dict = {
                 "title": loc_block["title"],
                 "summary": loc_block["summary"],
-                "apiDocs": api_docs,
-                "pitfalls": loc_block["pitfalls"],
             }
-            if "cardinalityNote" in loc_block:
-                driver_l10n["cardinalityNote"] = loc_block["cardinalityNote"]
-            if "loopHint" in loc_block:
-                driver_l10n["loopHint"] = loc_block["loopHint"]
 
-            # Embed sanitized Markdown documentation fragments when docRef is configured
+            doc: Optional[ParsedModuleDoc] = None
             if doc_slug:
                 if doc_slug not in docs_by_slug or loc not in docs_by_slug[doc_slug]:
                     errors.append(f"[DOCS] {lib_id} [{loc}]: missing Markdown doc docs/modules/{doc_slug}/{loc}.md")
@@ -564,38 +568,79 @@ def build_driver_pack_v3(
                             f"[DOCS] {doc.path}: frontmatter componentId '{comp_id}' not in {meta['componentIds']}"
                         )
 
-                    driver_l10n["guideHtml"] = doc.driver_html
-                    driver_l10n["labTasksHtml"] = doc.lab_tasks_html
+            resolved_intro = loc_block.get("intro") or (doc.driver_intro if doc is not None else None)
+            if resolved_intro:
+                driver_l10n["intro"] = resolved_intro
+            if "cardinalityNote" in loc_block:
+                driver_l10n["cardinalityNote"] = loc_block["cardinalityNote"]
+            if "loopHint" in loc_block:
+                driver_l10n["loopHint"] = loc_block["loopHint"]
 
-                    physics_entry: dict = {
-                        "electrical": doc.meta["electrical"],
-                        "flowDir": doc.meta["flowDir"],
-                        "flow": doc.meta["flow"],
-                        "guideHtml": doc.physics_html,
-                    }
+            driver_l10n["apiDocs"] = api_docs
+            driver_l10n["pitfalls"] = loc_block["pitfalls"]
+
+            if doc is not None:
+                if doc.driver_sections:
+                    driver_l10n["sections"] = [dict(sec) for sec in doc.driver_sections]
+                    for sec in driver_l10n["sections"]:
+                        for h_err in audit_html_fragment(sec["bodyHtml"], allow_svg=False):
+                            errors.append(f"[HTML] {doc.path} driver.sections.{sec.get('id', '?')}: {h_err}")
+
+            resolved_example_title = loc_block.get("exampleTitle") or (
+                doc.driver_example_title if doc is not None else None
+            )
+            if resolved_example_title:
+                driver_l10n["exampleTitle"] = resolved_example_title
+            resolved_example_note = loc_block.get("exampleNote") or (
+                doc.driver_example_note if doc is not None else None
+            )
+            if resolved_example_note:
+                driver_l10n["exampleNote"] = resolved_example_note
+
+            if doc is not None:
+                for f_err in validate_signal_flow_mcu(doc.meta["flow"], doc.meta["flowDir"]):
+                    errors.append(f"[DOCS] {doc.path}: {f_err}")
+                for sec in doc.physics_electrical_sections:
+                    for h_err in audit_html_fragment(sec["bodyHtml"], allow_svg=False):
+                        errors.append(f"[HTML] {doc.path} physics.electricalSections.{sec.get('id', '?')}: {h_err}")
+
+                physics_cids = meta["componentIds"]
+                if "componentIds" in doc.meta and isinstance(doc.meta["componentIds"], list):
+                    if set(doc.meta["componentIds"]) != set(meta["componentIds"]):
+                        errors.append(
+                            f"[DOCS] {doc.path}: frontmatter componentIds {doc.meta['componentIds']} != {meta['componentIds']}"
+                        )
+                    physics_cids = doc.meta["componentIds"]
+
+                ideas_by_comp = doc.meta.get("ideasByComponent")
+                if ideas_by_comp is not None and not isinstance(ideas_by_comp, dict):
+                    errors.append(f"[DOCS] {doc.path}: frontmatter ideasByComponent must be a mapping")
+                    ideas_by_comp = None
+
+                for cid in physics_cids:
+                    physics_entry: dict = {}
+                    if doc.physics_summary:
+                        physics_entry["summary"] = doc.physics_summary
+                    comp_ideas = None
+                    if isinstance(ideas_by_comp, dict) and cid in ideas_by_comp:
+                        comp_ideas = ideas_by_comp[cid]
+                    elif isinstance(doc.meta.get("ideas"), list):
+                        comp_ideas = doc.meta["ideas"]
+                    if comp_ideas:
+                        physics_entry["ideas"] = [str(x) for x in comp_ideas]
+                    physics_entry["electrical"] = doc.meta["electrical"]
+                    if doc.physics_electrical_sections:
+                        physics_entry["electricalSections"] = [dict(sec) for sec in doc.physics_electrical_sections]
+                    if doc.physics_facts:
+                        physics_entry["facts"] = [dict(f) for f in doc.physics_facts]
+                    physics_entry["flowDir"] = doc.meta["flowDir"]
+                    physics_entry["flow"] = doc.meta["flow"]
                     if doc.meta.get("flowNote"):
                         physics_entry["flowNote"] = doc.meta["flowNote"]
                     if doc.meta.get("hardwarePitfalls"):
                         physics_entry["hardwarePitfalls"] = doc.meta["hardwarePitfalls"]
 
-                    for f_err in validate_signal_flow_mcu(physics_entry["flow"], physics_entry["flowDir"]):
-                        errors.append(f"[DOCS] {doc.path}: {f_err}")
-                    for h_err in audit_html_fragment(physics_entry["guideHtml"]):
-                        errors.append(f"[HTML] {doc.path} physics.guideHtml: {h_err}")
-                    for h_err in audit_html_fragment(driver_l10n["guideHtml"]):
-                        errors.append(f"[HTML] {doc.path} driver.guideHtml: {h_err}")
-                    for h_err in audit_html_fragment(driver_l10n["labTasksHtml"]):
-                        errors.append(f"[HTML] {doc.path} driver.labTasksHtml: {h_err}")
-
-                    physics_cids = meta["componentIds"]
-                    if "componentIds" in doc.meta and isinstance(doc.meta["componentIds"], list):
-                        if set(doc.meta["componentIds"]) != set(meta["componentIds"]):
-                            errors.append(
-                                f"[DOCS] {doc.path}: frontmatter componentIds {doc.meta['componentIds']} != {meta['componentIds']}"
-                            )
-                        physics_cids = doc.meta["componentIds"]
-                    for cid in physics_cids:
-                        l10n_bundles[loc]["physics"][cid] = dict(physics_entry)
+                    l10n_bundles[loc]["physics"][cid] = physics_entry
 
             l10n_bundles[loc]["drivers"][driver_id] = driver_l10n
 

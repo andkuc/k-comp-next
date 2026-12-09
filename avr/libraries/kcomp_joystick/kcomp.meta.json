@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "joystick",
-  "componentIds": ["onboard_joystick"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_joystick"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -17,14 +21,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A2", "A1"]
+      "atmega328p": [
+        "A2",
+        "A1"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "vrx",
-      "requiredCapabilities": ["analog_in"],
+      "requiredCapabilities": [
+        "analog_in"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A2"
       },
@@ -32,7 +41,9 @@
     },
     {
       "pinId": "vry",
-      "requiredCapabilities": ["analog_in"],
+      "requiredCapabilities": [
+        "analog_in"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A1"
       },
@@ -88,17 +99,17 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_joystick.h>"],
+      "includes": [
+        "#include <kcomp_joystick.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initJoystick();"
       ],
       "loop": [
-        "JoystickState joy = getJoystickState();",
-        "if (joy.direction == JOYSTICK_UP) {",
-        "  Serial.println(joy.intensity);",
-        "}"
+        "// int x = getJoystickXValue(); int y = getJoystickYValue();"
       ]
     }
   },

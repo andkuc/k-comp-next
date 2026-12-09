@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Immer einen Vorwiderstand (z. B. 100 Ω) oder ein IR-Modul mit Transistorstufe verwenden; direkter GPIO-Betrieb begrenzt die Reichweite auf ~1–2 m."
+ideas:
+  - "Universal-Beamer-Fernbedienung"
+  - "Infrarot-Lasertag-Sender (mit IR-Empfänger)"
+  - "Geheime IR-Nachrichten zwischen zwei Boards"
 ---
 
 ## Hardware & Physics

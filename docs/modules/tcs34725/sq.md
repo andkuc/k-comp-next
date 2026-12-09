@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "TCS34725 përdor adresën fikse I2C 0x29; kujdes nga përplasjet e adresës me sensorët lazer ToF në të njëjtën linjë."
+ideas:
+  - "Ndarës ngjyrash për karamele"
+  - "Lojë kuizi me ngjyra"
+  - "Robot ndjekës i zonave me ngjyra"
 ---
 
 ## Hardware & Physics

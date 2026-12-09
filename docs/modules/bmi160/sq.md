@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Graviteti nuk mat rrotullimin e sheshtë, ndaj Yaw (angleZ) zhvendoset ngadalë dhe kërkon lexim të shpejtë (<= 50 ms)."
+ideas:
+  - "Labirint me sferë i kontrolluar me anim në OLED"
+  - "Nivel dixhital (libelë)"
+  - "Numërues hapash / zar që hidhet me tundje"
 ---
 
 ## Hardware & Physics

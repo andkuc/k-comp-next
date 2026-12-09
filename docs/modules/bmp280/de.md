@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Der BMP280 meldet Chip-ID 0x58, während der optisch ähnliche BME280 die ID 0x60 liefert."
+ideas:
+  - "Klassenraum-Wetterstation"
+  - "Aufzug-Stockwerk- & Höhenmesser"
+  - "Sturm- & Luftdruckabfall-Alarm"
 ---
 
 ## Hardware & Physics

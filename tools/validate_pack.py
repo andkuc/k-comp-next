@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import List
@@ -24,8 +25,133 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from build_docs import REQUIRED_LOCALES, count_pdf_pages  # noqa: E402
+from build_docs import (  # noqa: E402
+    DRIVER_FUNC_REF_RE,
+    DRIVER_SAMPLE_RE,
+    REQUIRED_LOCALES,
+    SIGNAL_FLOW_FACT_LABELS,
+    count_pdf_pages,
+)
 from generate_manifest import build_driver_pack_v3  # noqa: E402
+from hygiene import audit_html_fragment, scan_json_for_forbidden_terms  # noqa: E402
+from verify_examples import collect_compile_targets  # noqa: E402
+
+ALLOWED_PLACEHOLDER_RE = re.compile(r"^\{\{(?:PIN_[A-Z0-9_]+|SUFFIX|SERVO_SLOT|I2C_ADDR)\}\}$")
+
+
+def validate_code_templates_and_examples_contract(pack_core: dict) -> List[str]:
+    """Verify Part A contract: parameterized non-blocking codeTemplates + standalone example.code."""
+    issues: List[str] = []
+    drivers = pack_core.get("drivers", [])
+    for drv in drivers:
+        did = drv.get("driverId", "?")
+        lib = drv.get("library", "")
+        templates = drv.get("codeTemplates")
+        if not isinstance(templates, dict) or "default" not in templates:
+            issues.append(f"[PART-A] {did}: missing codeTemplates.default")
+        else:
+            if len(drv.get("componentIds", [])) > 1:
+                for cid in drv["componentIds"]:
+                    if cid not in templates:
+                        issues.append(f"[PART-A] {did}: missing per-component codeTemplates['{cid}']")
+            if did == "motor_i2c" and "dual" not in templates:
+                issues.append(f"[PART-A] {did}: missing variant codeTemplates['dual']")
+            for key, tpl in templates.items():
+                if not tpl.get("includes"):
+                    issues.append(f"[PART-A] {did}.codeTemplates.{key}: empty includes")
+                if tpl.get("helpers"):
+                    issues.append(f"[PART-A] {did}.codeTemplates.{key}: demo helpers must not be in configurator codeTemplates")
+                for section in ("includes", "defines", "globals", "setup", "loop"):
+                    for line in tpl.get(section, []):
+                        for ph in re.findall(r"\{\{[^}]+\}\}", line):
+                            if not ALLOWED_PLACEHOLDER_RE.match(ph):
+                                issues.append(f"[PART-A] {did}.codeTemplates.{key}.{section}: unsupported placeholder {ph}")
+                        code_part = line.split("//", 1)[0]
+                        if section in ("setup", "loop") and re.search(r"\bdelay\s*\(", code_part):
+                            issues.append(f"[PART-A] {did}.codeTemplates.{key}.{section}: blocking delay() forbidden")
+                        if section == "loop" and re.search(r"\bSerial\.print", code_part):
+                            issues.append(f"[PART-A] {did}.codeTemplates.{key}.loop: demo Serial.print forbidden")
+
+        example = drv.get("example")
+        if not isinstance(example, dict) or not example.get("code"):
+            issues.append(f"[PART-A] {did}: missing DriverSpec.example.code")
+        else:
+            code = example["code"]
+            if "void setup()" not in code or "void loop()" not in code:
+                issues.append(f"[PART-A] {did}: example.code must define void setup() and void loop()")
+            if lib and f"#include <{lib}.h>" not in code:
+                issues.append(f"[PART-A] {did}: example.code must include <{lib}.h>")
+
+    try:
+        collect_compile_targets(pack_core)
+    except Exception as exc:
+        issues.append(f"[PART-A] compile target generation failed: {exc}")
+
+    return issues
+
+
+def validate_structured_l10n_contract(l10n_bundles: dict) -> List[str]:
+    """Verify Part B structured pack-l10n contract (no legacy guideHtml/labTasksHtml, clean HTML, cross-locale parity)."""
+    issues: List[str] = []
+    for loc in REQUIRED_LOCALES:
+        bundle = l10n_bundles.get(loc)
+        if not isinstance(bundle, dict):
+            issues.append(f"[L10N] Missing bundle for locale '{loc}'")
+            continue
+        for err in scan_json_for_forbidden_terms(bundle):
+            issues.append(f"[HYGIENE] pack-l10n.{loc}.json {err}")
+
+        for cid, phys in bundle.get("physics", {}).items():
+            if "guideHtml" in phys:
+                issues.append(f"[L10N] pack-l10n.{loc}.json physics.{cid}: legacy 'guideHtml' must be omitted")
+            if not phys.get("summary"):
+                issues.append(f"[L10N] pack-l10n.{loc}.json physics.{cid}: missing structured 'summary'")
+            elec_secs = phys.get("electricalSections", [])
+            if not elec_secs:
+                issues.append(f"[L10N] pack-l10n.{loc}.json physics.{cid}: missing 'electricalSections'")
+            for sec in elec_secs:
+                body = sec.get("bodyHtml", "")
+                if "TOK0" in body:
+                    issues.append(f"[HTML] pack-l10n.{loc}.json physics.{cid}.electricalSections.{sec.get('id')}: leaked TOK0")
+                for h_err in audit_html_fragment(body, allow_svg=False):
+                    issues.append(f"[HTML] pack-l10n.{loc}.json physics.{cid}.electricalSections.{sec.get('id')}: {h_err}")
+            for fact in phys.get("facts", []):
+                if fact.get("label", "").strip().lower() in SIGNAL_FLOW_FACT_LABELS:
+                    issues.append(f"[L10N] pack-l10n.{loc}.json physics.{cid}.facts: redundant signal-flow bullet '{fact['label']}'")
+
+        for did, drv in bundle.get("drivers", {}).items():
+            if "guideHtml" in drv:
+                issues.append(f"[L10N] pack-l10n.{loc}.json drivers.{did}: legacy 'guideHtml' must be omitted")
+            if "labTasksHtml" in drv:
+                issues.append(f"[L10N] pack-l10n.{loc}.json drivers.{did}: legacy 'labTasksHtml' must be omitted")
+            for sec in drv.get("sections", []):
+                title = sec.get("title", "")
+                body = sec.get("bodyHtml", "")
+                if DRIVER_FUNC_REF_RE.search(title):
+                    issues.append(f"[L10N] pack-l10n.{loc}.json drivers.{did}.sections: Function Reference must be omitted ('{title}')")
+                if DRIVER_SAMPLE_RE.search(title):
+                    issues.append(f"[L10N] pack-l10n.{loc}.json drivers.{did}.sections: Sample Program must be omitted ('{title}')")
+                if "TOK0" in body:
+                    issues.append(f"[HTML] pack-l10n.{loc}.json drivers.{did}.sections.{sec.get('id')}: leaked TOK0")
+                for h_err in audit_html_fragment(body, allow_svg=False):
+                    issues.append(f"[HTML] pack-l10n.{loc}.json drivers.{did}.sections.{sec.get('id')}: {h_err}")
+
+    # Cross-locale section ID parity
+    en_bundle = l10n_bundles.get("en", {})
+    for loc in ("de", "sq"):
+        other = l10n_bundles.get(loc, {})
+        for cid, en_phys in en_bundle.get("physics", {}).items():
+            en_ids = [s.get("id") for s in en_phys.get("electricalSections", [])]
+            ot_ids = [s.get("id") for s in other.get("physics", {}).get(cid, {}).get("electricalSections", [])]
+            if en_ids != ot_ids:
+                issues.append(f"[L10N] physics.{cid}.electricalSections IDs differ en={en_ids} vs {loc}={ot_ids}")
+        for did, en_drv in en_bundle.get("drivers", {}).items():
+            en_ids = [s.get("id") for s in en_drv.get("sections", [])]
+            ot_ids = [s.get("id") for s in other.get("drivers", {}).get(did, {}).get("sections", [])]
+            if en_ids != ot_ids:
+                issues.append(f"[L10N] drivers.{did}.sections IDs differ en={en_ids} vs {loc}={ot_ids}")
+
+    return issues
 
 
 def validate_repo_pack(
@@ -46,6 +172,9 @@ def validate_repo_pack(
 
     if not pack_core["drivers"]:
         errors.append("No drivers with kcomp.meta.json found")
+
+    errors.extend(validate_code_templates_and_examples_contract(pack_core))
+    errors.extend(validate_structured_l10n_contract(l10n_bundles))
 
     if check_freshness:
         core_path = pack_dir / "pack-core.json"

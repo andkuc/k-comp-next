@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Rezistori i jashtëm pull-down 10 kΩ e mban hyrjen Aktiv-HIGH saktësisht në 0 V (LOW) kur lëshohet."
+ideas:
+  - "Zgjedhës modaliteti"
+  - "Lojë reagimi"
+  - "Ndalim emergjence"
 ---
 
 ## Hardware & Physics

@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: power
     text: "The SSD1306 internal charge pump needs ~100 ms to stabilize on boot before displaying pixels."
+ideas:
+  - "Sensor dashboard"
+  - "Live bar graph"
+  - "Menu UI"
 ---
 
 ## Hardware & Physics

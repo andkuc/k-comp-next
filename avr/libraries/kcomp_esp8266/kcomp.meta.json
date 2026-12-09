@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "esp8266",
-  "componentIds": ["esp8266"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "esp8266"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,24 +22,39 @@
   },
   "mcuResources": {
     "uarts": 1,
-    "dips": [7, 8],
-    "interrupts": ["PCINT"]
+    "dips": [
+      7,
+      8
+    ],
+    "interrupts": [
+      "PCINT"
+    ]
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "rx",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_rx_d7_dip_s1_7_8"
     },
     {
       "pinId": "tx",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_tx_d6_dip_s1_7_8"
     }
@@ -116,29 +136,23 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_esp8266.h>"],
+      "includes": [
+        "#include <kcomp_esp8266.h>"
+      ],
       "defines": [
-        "#define ESP8266_RX_PIN 7",
-        "#define ESP8266_TX_PIN 6"
+        "#define WIFI_RX_PIN 7 // S1-8 ON (MCU RX <- ESP TX)",
+        "#define WIFI_TX_PIN 6 // S1-7 ON (MCU TX -> ESP RX)"
       ],
-      "globals": [
-        "const char* WIFI_SSID = \"your_ssid\";",
-        "const char* WIFI_PASS = \"your_password\";"
-      ],
+      "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initESP8266(ESP8266_RX_PIN, ESP8266_TX_PIN, WIFI_SSID, WIFI_PASS)) {",
-        "  Serial.println(\"ESP8266 WiFi failed\");",
+        "if (!initESP8266(WIFI_RX_PIN, WIFI_TX_PIN, \"YOUR_SSID\", \"YOUR_PASS\", 9600)) {",
+        "  Serial.println(F(\"CRITICAL ERROR: ESP8266 WiFi init failed! Check S1-7/S1-8 & credentials.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "if (connectESP8266Server(\"httpbin.org\", 80)) {",
-        "  printESP8266Line(\"GET /get HTTP/1.1\");",
-        "  printESP8266Line(\"Host: httpbin.org\");",
-        "  printESP8266Line(\"Connection: close\");",
-        "  printESP8266Line(\"\");",
-        "  stopESP8266();",
-        "}",
-        "delay(10000);"
+        "// if (getESP8266Available() > 0) { int c = readESP8266(); }"
       ]
     }
   },

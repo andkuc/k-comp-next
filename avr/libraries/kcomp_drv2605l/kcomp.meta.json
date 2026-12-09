@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "drv2605l",
-  "componentIds": ["drv2605l"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "drv2605l"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -107,17 +119,21 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_drv2605l.h>"],
+      "includes": [
+        "#include <kcomp_drv2605l.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initDRV2605L(DRV2605L_I2C_ADDR)) {",
-        "  Serial.println(\"DRV2605L not found on I2C bus (0x5A)\");",
-        "}"
+        "if (!initDRV2605L()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: DRV2605L init failed! Check wiring.\"));",
+        "  while (1);",
+        "}",
+        "setDRV2605LRomMode();"
       ],
       "loop": [
-        "playDRV2605LEffect(VIBE_STRONG_CLICK_100);",
-        "delay(1000);"
+        "// playDRV2605LEffect(VIBE_STRONG_CLICK_100);"
       ]
     }
   },

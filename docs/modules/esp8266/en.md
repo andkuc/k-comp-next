@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Supports 2.4 GHz WiFi only (no 5 GHz). On K-Comp V2, switch DIP S1-7 and S1-8 ON to route D7 (RX) and D6 (TX)."
+ideas:
+  - "Wi-Fi classroom temperature web page"
+  - "IoT notification button"
+  - "Browser-controlled servo or LED"
 ---
 
 ## Hardware & Physics

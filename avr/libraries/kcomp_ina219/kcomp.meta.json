@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ina219",
-  "componentIds": ["ina219"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ina219"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -95,18 +107,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ina219.h>"],
+      "includes": [
+        "#include <kcomp_ina219.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initINA219(INA219_ADDR_DEFAULT)) {",
-        "  Serial.println(\"INA219 not found on I2C bus\");",
+        "if (!initINA219()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: INA219 init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "float busV = getINA219BusVoltage_V();",
-        "float currentMa = getINA219Current_mA();",
-        "float powerMw = getINA219Power_mW();"
+        "// float v = getINA219BusVoltage_V(); float mA = getINA219Current_mA();"
       ]
     }
   },

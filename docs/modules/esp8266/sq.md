@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Mbështet vetëm WiFi 2.4 GHz (jo 5 GHz). Në K-Comp V2, vendosni DIP S1-7 dhe S1-8 në ON (D7 = RX, D6 = TX)."
+ideas:
+  - "Faqe uebi Wi-Fi për temperaturën e klasës"
+  - "Buton njoftimi IoT"
+  - "Servo ose LED i kontrolluar nga shfletuesi"
 ---
 
 ## Hardware & Physics

@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "bmp280",
-  "componentIds": ["bmp280"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "bmp280"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -77,18 +89,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_bmp280.h>"],
+      "includes": [
+        "#include <kcomp_bmp280.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initBMP280(BMP280_ADDR_DEFAULT)) {",
-        "  Serial.println(\"BMP280 not found on I2C bus\");",
+        "if (!initBMP280()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: BMP280 init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "float tempC = getBMP280Temperature();",
-        "float pressureHpa = getBMP280Pressure() / 100.0f;",
-        "float altitudeM = getBMP280Altitude(1013.25f);"
+        "// float tempC = getBMP280Temperature(); float pa = getBMP280Pressure();"
       ]
     }
   },

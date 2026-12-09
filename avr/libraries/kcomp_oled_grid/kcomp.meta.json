@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "oled_grid",
-  "componentIds": ["oled_grid"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "oled_grid"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -102,33 +107,11 @@
         "#include <kcomp_oled_grid.h>"
       ],
       "defines": [],
-      "globals": [
-        "uint8_t myGameMemory[GRID_MEM_SIZE(3, 3)] = {0};"
-      ],
-      "helpers": [
-        "void drawPieces(int16_t anchorX, int16_t anchorY, int16_t w, int16_t h, uint8_t state) {",
-        "  if (state == 1) {",
-        "    drawLine(anchorX, anchorY, anchorX + w, anchorY + h, OLED_COLOR_WHITE);",
-        "    drawLine(anchorX + w, anchorY, anchorX, anchorY + h, OLED_COLOR_WHITE);",
-        "  }",
-        "}",
-        "void drawMyCursor(int16_t anchorX, int16_t anchorY, int16_t w, int16_t h) {",
-        "  drawRect(anchorX, anchorY, w, h, OLED_COLOR_INVERT);",
-        "}"
-      ],
-      "setup": [
-        "initDisplay();",
-        "initGrid(3, 3, 20, 20, 34, 2, myGameMemory);",
-        "attachGridRender(drawPieces);",
-        "attachGridCursorRender(drawMyCursor);",
-        "setGridCursorEnabled(true);",
-        "setGridCell(0, 0, 1);"
-      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [],
       "loop": [
-        "firstPage();",
-        "do {",
-        "  renderGrid();",
-        "} while (nextPage());"
+        "// Configure grid with initGrid(...) and call renderGrid() inside your display loop"
       ]
     }
   },

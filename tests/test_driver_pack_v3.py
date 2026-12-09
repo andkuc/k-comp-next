@@ -20,7 +20,14 @@ TOOLS_DIR = REPO_ROOT / "tools"
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from build_docs import REQUIRED_LOCALES, count_pdf_pages  # noqa: E402
+from build_docs import (  # noqa: E402
+    DRIVER_FUNC_REF_RE,
+    DRIVER_SAMPLE_RE,
+    REQUIRED_LOCALES,
+    SIGNAL_FLOW_FACT_LABELS,
+    count_pdf_pages,
+    parse_simple_yaml_fallback,
+)
 from generate_manifest import build_driver_pack_v3  # noqa: E402
 from hygiene import (  # noqa: E402
     audit_html_fragment,
@@ -28,7 +35,8 @@ from hygiene import (  # noqa: E402
     scan_json_for_forbidden_terms,
     validate_signal_flow_mcu,
 )
-from validate_pack import validate_repo_pack  # noqa: E402
+from validate_pack import validate_code_templates_and_examples_contract, validate_repo_pack  # noqa: E402
+from verify_examples import collect_compile_targets, render_code_template_sketch  # noqa: E402
 
 
 class TestDriverPackV3(unittest.TestCase):
@@ -164,20 +172,241 @@ class TestDriverPackV3(unittest.TestCase):
             self.assertEqual(bundle["locale"], loc)
             self.assertEqual(scan_json_for_forbidden_terms(bundle), [])
 
+            self.assertEqual(len(bundle["physics"]), 43)
             for comp_id, phys in bundle["physics"].items():
+                self.assertNotIn("guideHtml", phys, comp_id)
+                self.assertTrue(phys.get("summary"), comp_id)
                 self.assertEqual(validate_signal_flow_mcu(phys["flow"], phys["flowDir"]), [], comp_id)
-                self.assertIn("<svg", phys["guideHtml"], comp_id)
-                self.assertEqual(audit_html_fragment(phys["guideHtml"]), [], comp_id)
-                self.assertNotIn("TOK0", phys["guideHtml"], comp_id)
+                self.assertTrue(phys.get("electricalSections"), comp_id)
+                for sec in phys["electricalSections"]:
+                    self.assertTrue(sec.get("id"), comp_id)
+                    self.assertTrue(sec.get("title"), comp_id)
+                    self.assertEqual(audit_html_fragment(sec["bodyHtml"], allow_svg=False), [], f"{comp_id}.{sec['id']}")
+                    self.assertNotIn("<svg", sec["bodyHtml"].lower(), comp_id)
+                    self.assertNotIn("kcomp-signal-flow", sec["bodyHtml"], comp_id)
+                    self.assertNotIn("TOK0", sec["bodyHtml"], comp_id)
 
             self.assertEqual(len(bundle["drivers"]), 39)
             for drv_id, drv in bundle["drivers"].items():
-                self.assertTrue(drv.get("guideHtml"), drv_id)
-                self.assertTrue(drv.get("labTasksHtml"), drv_id)
-                self.assertEqual(audit_html_fragment(drv["guideHtml"]), [], drv_id)
-                self.assertEqual(audit_html_fragment(drv["labTasksHtml"]), [], drv_id)
-                self.assertNotIn("TOK0", drv["guideHtml"], drv_id)
-                self.assertNotIn("TOK0", drv["labTasksHtml"], drv_id)
+                self.assertNotIn("guideHtml", drv, drv_id)
+                self.assertNotIn("labTasksHtml", drv, drv_id)
+                self.assertTrue(drv.get("exampleTitle"), f"{drv_id}[{loc}] missing exampleTitle")
+                self.assertTrue(drv.get("exampleNote"), f"{drv_id}[{loc}] missing exampleNote")
+                for sec in drv.get("sections", []):
+                    self.assertTrue(sec.get("id"), drv_id)
+                    self.assertTrue(sec.get("title"), drv_id)
+                    self.assertIsNone(DRIVER_FUNC_REF_RE.search(sec["title"]), f"{drv_id}: Function Reference leaked")
+                    self.assertIsNone(DRIVER_SAMPLE_RE.search(sec["title"]), f"{drv_id}: Sample Program leaked")
+                    self.assertEqual(audit_html_fragment(sec["bodyHtml"], allow_svg=False), [], f"{drv_id}.{sec['id']}")
+                    self.assertNotIn("TOK0", sec["bodyHtml"], drv_id)
+
+    def test_structured_physics_special_cases_and_no_redundant_signal_flow(self) -> None:
+        two_subsection_cids = {
+            "drv2605l": ["electrical", "rom_constraints"],
+            "sg90-180": ["electrical", "servo_types"],
+            "sg90-360": ["electrical", "servo_types"],
+            "hcsr04-sg90": ["electrical", "servo_types"],
+            "onboard_joystick": ["electrical", "coordinates"],
+            "onboard_led": ["electrical", "pwm_dimming"],
+            "onboard_pot": ["electrical", "adc"],
+            "oled_grid": ["memory_architecture", "coordinate_system"],
+        }
+        for loc in REQUIRED_LOCALES:
+            physics = self.l10n_bundles[loc]["physics"]
+            for cid, expected_ids in two_subsection_cids.items():
+                actual_ids = [s["id"] for s in physics[cid]["electricalSections"]]
+                self.assertEqual(actual_ids, expected_ids, f"{cid}[{loc}] electricalSections mismatch")
+
+            # Potentiometer ADC value table merged cleanly into electricalSections[1] ('adc')
+            adc_html = physics["onboard_pot"]["electricalSections"][1]["bodyHtml"]
+            self.assertIn("<table>", adc_html, f"onboard_pot[{loc}] missing ADC table")
+            self.assertIn("1023", adc_html, f"onboard_pot[{loc}] ADC table missing 1023 row")
+
+            # Zero redundant primary Signal-Flow bullets across all modules
+            for cid, phys in physics.items():
+                for fact in phys.get("facts", []):
+                    self.assertNotIn(
+                        fact["label"].strip().lower(),
+                        SIGNAL_FLOW_FACT_LABELS,
+                        f"{cid}[{loc}] still has redundant signal-flow bullet: {fact}",
+                    )
+
+            # Secondary Audio-Mode flow fact on drv2605l & transistor note on onboard_buzzer preserved
+            drv2605_labels = [f["label"] for f in physics["drv2605l"]["facts"]]
+            self.assertTrue(any("Audio" in lbl for lbl in drv2605_labels), f"drv2605l[{loc}] missing Audio-Mode fact")
+            buzzer_facts = physics["onboard_buzzer"]["facts"]
+            self.assertTrue(any("T1_Z" in f["value"] for f in buzzer_facts), f"onboard_buzzer[{loc}] missing transistor note fact")
+
+    def test_structured_driver_sections_and_complex_intros(self) -> None:
+        expected_driver_sections = {
+            "as7343": ["data_structure"],
+            "bmi160": ["data_structure"],
+            "button_select": ["reading_methods", "using_events"],
+            "button_start": ["reading_methods", "using_events"],
+            "buzzer": ["musical_notes"],
+            "ch9329_hid": ["hidden_key_map"],
+            "drv2605l": ["predefined_macros"],
+            "ds18b20": ["data_structure"],
+            "joystick": ["joystick_directions"],
+            "ky039": ["data_structure"],
+            "motor_i2c": ["motor_channels"],
+            "neo6m_gps": ["data_structure"],
+            "oled": ["framebuffer", "layout_macros"],
+            "oled_grid": ["setup_steps"],
+            "oled_paged": ["paging_concept"],
+            "paj7620": ["gesture_constants"],
+            "pn532": ["tag_types_slots"],
+            "sps30": ["data_structure", "enums"],
+            "tcs34725": ["color_constants"],
+            "tof400c": ["data_structure"],
+        }
+        for loc in REQUIRED_LOCALES:
+            drivers = self.l10n_bundles[loc]["drivers"]
+            actual_with_sections = {
+                did: [s["id"] for s in d["sections"]]
+                for did, d in drivers.items()
+                if d.get("sections")
+            }
+            self.assertEqual(actual_with_sections, expected_driver_sections, f"Driver sections mismatch for {loc}")
+
+            # Verify rich intro blocks were promoted cleanly and intro stays concise
+            self.assertNotIn("intro", drivers["button_start"])
+            self.assertNotIn("intro", drivers["button_select"])
+            self.assertNotIn("intro", drivers["oled_grid"])
+            self.assertIn("<ol>", drivers["oled_grid"]["sections"][0]["bodyHtml"])
+            self.assertIn("<h4>", drivers["button_start"]["sections"][0]["bodyHtml"])
+            self.assertIn("PAJ7620_GESTURE_UP", drivers["paj7620"]["sections"][0]["bodyHtml"])
+            self.assertNotIn("PAJ7620_GESTURE_UP", drivers["paj7620"]["intro"])
+            self.assertIn("COLOR_DARK_RED", drivers["tcs34725"]["sections"][0]["bodyHtml"])
+            self.assertNotIn("COLOR_DARK_RED", drivers["tcs34725"]["intro"])
+            self.assertIn("setMotorBSpeed", drivers["motor_i2c"]["sections"][0]["bodyHtml"])
+            self.assertNotIn("setMotorBSpeed", drivers["motor_i2c"]["intro"])
+
+    def test_physics_ideas_exported_per_component_including_multi_component_slugs(self) -> None:
+        for loc in REQUIRED_LOCALES:
+            physics = self.l10n_bundles[loc]["physics"]
+            for cid, phys in physics.items():
+                ideas = phys.get("ideas")
+                self.assertIsInstance(ideas, list, f"{cid}[{loc}] missing ideas[]")
+                self.assertGreaterEqual(len(ideas), 2, f"{cid}[{loc}] too few ideas")
+
+            # Multi-component slugs must have distinct per-componentId ideas
+            mq_sets = [tuple(physics[cid]["ideas"]) for cid in ("mq2", "mq3", "mq7", "mq135")]
+            self.assertEqual(len(set(mq_sets)), 4, f"MQ sensors[{loc}] ideas must be distinct per componentId")
+            servo_sets = [tuple(physics[cid]["ideas"]) for cid in ("sg90-180", "sg90-360", "hcsr04-sg90")]
+            self.assertEqual(len(set(servo_sets)), 3, f"SG90 servos[{loc}] ideas must be distinct per componentId")
+
+    def test_parse_simple_yaml_fallback_handles_ideas_by_component(self) -> None:
+        sample_yaml = (
+            'slug: mq_sensors\n'
+            'ideas:\n'
+            '  - "Idea A"\n'
+            '  - "Idea B"\n'
+            'ideasByComponent:\n'
+            '  mq2:\n'
+            '    - "Smoke alarm"\n'
+            '    - "Gas bar graph"\n'
+            '  mq135:\n'
+            '    - "Classroom \\"open the window!\\" alert"\n'
+        )
+        parsed = parse_simple_yaml_fallback(sample_yaml)
+        self.assertEqual(parsed["slug"], "mq_sensors")
+        self.assertEqual(parsed["ideas"], ["Idea A", "Idea B"])
+        self.assertEqual(parsed["ideasByComponent"]["mq2"], ["Smoke alarm", "Gas bar graph"])
+        self.assertEqual(parsed["ideasByComponent"]["mq135"], ['Classroom "open the window!" alert'])
+
+    def test_meta_i18n_overrides_for_intro_and_example(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            libs, docs = self._copy_pilot_fixture(Path(td))
+            meta_p = libs / "kcomp_bmp280" / "kcomp.meta.json"
+            meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            meta["i18n"]["en"]["intro"] = "Custom meta intro override for BMP280."
+            meta["i18n"]["en"]["exampleTitle"] = "Custom Example Title"
+            meta["i18n"]["en"]["exampleNote"] = "Custom meta example note."
+            meta_p.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+            _, l10n, errs = build_driver_pack_v3(libs, self.schemas_dir, docs, source_ref="test")
+            self.assertEqual(errs, [], f"Unexpected errors with meta overrides: {errs}")
+            bmp_en = l10n["en"]["drivers"]["bmp280"]
+            self.assertEqual(bmp_en["intro"], "Custom meta intro override for BMP280.")
+            self.assertEqual(bmp_en["exampleTitle"], "Custom Example Title")
+            self.assertEqual(bmp_en["exampleNote"], "Custom meta example note.")
+
+    def test_structured_hygiene_blocks_svg_and_forbidden_terms_in_ideas(self) -> None:
+        self.assertTrue(audit_html_fragment('<svg viewBox="0 0 10 10"></svg>', allow_svg=False))
+        self.assertTrue(audit_html_fragment('<div class="kcomp-signal-flow"></div>', allow_svg=False))
+        with tempfile.TemporaryDirectory() as td:
+            libs, docs = self._copy_pilot_fixture(Path(td))
+            md = docs / "bmp280" / "en.md"
+            md.write_text(
+                md.read_text(encoding="utf-8").replace(
+                    '  - "Classroom weather station"',
+                    '  - "Arduino Uno classroom weather station"',
+                ),
+                encoding="utf-8",
+            )
+            _, _, errs = build_driver_pack_v3(libs, self.schemas_dir, docs, source_ref="test")
+            self.assertTrue(
+                any("Arduino" in e or "Uno" in e for e in errs),
+                f"Expected forbidden-term error for ideas, got: {errs}",
+            )
+
+    def test_part_a_code_templates_and_examples_contract(self) -> None:
+        self.assertEqual(validate_code_templates_and_examples_contract(self.pack_core), [])
+
+        # Multi-component & variant keys
+        mq_keys = set(self.drivers_by_id["mq_sensors"]["codeTemplates"].keys())
+        self.assertEqual(mq_keys, {"default", "mq2", "mq3", "mq7", "mq135"})
+        servo_keys = set(self.drivers_by_id["servo_sg90"]["codeTemplates"].keys())
+        self.assertEqual(servo_keys, {"default", "sg90-180", "sg90-360", "hcsr04-sg90"})
+        motor_keys = set(self.drivers_by_id["motor_i2c"]["codeTemplates"].keys())
+        self.assertEqual(motor_keys, {"default", "dual"})
+
+        # Parameterized placeholders preserved
+        ds_tpl = self.drivers_by_id["ds18b20"]["codeTemplates"]["default"]
+        self.assertIn("{{PIN_DQ}}", "\n".join(ds_tpl["defines"]))
+        self.assertIn("{{SUFFIX}}", "\n".join(ds_tpl["defines"]))
+        servo_tpl = self.drivers_by_id["servo_sg90"]["codeTemplates"]["hcsr04-sg90"]
+        self.assertIn("{{SERVO_SLOT}}", "\n".join(servo_tpl["setup"]))
+        self.assertIn("{{PIN_TRIG}}", "\n".join(servo_tpl["defines"]))
+        self.assertIn("{{PIN_ECHO}}", "\n".join(servo_tpl["defines"]))
+        self.assertIn("{{PIN_PWM}}", "\n".join(servo_tpl["defines"]))
+
+        # Fail-fast setup on bool init*() drivers
+        bmp_setup = "\n".join(self.drivers_by_id["bmp280"]["codeTemplates"]["default"]["setup"])
+        self.assertIn("if (!initBMP280())", bmp_setup)
+        self.assertIn("while (1);", bmp_setup)
+
+        # Standalone example.code present on all 39 drivers
+        targets = collect_compile_targets(self.pack_core)
+        example_targets = [t for t in targets if t[0].startswith("example:")]
+        template_targets = [t for t in targets if t[0].startswith("template:")]
+        self.assertEqual(len(example_targets), 39)
+        self.assertEqual(len(template_targets), 47)
+
+        # Rendered template sketch leaves zero unresolved placeholders
+        rendered = render_code_template_sketch(servo_tpl)
+        self.assertNotIn("{{", rendered)
+        self.assertIn("initServo(0, RADAR_SERVO_PIN, SERVO_TYPE_180);", rendered)
+
+    def test_meta_example_override_takes_precedence(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            libs, docs = self._copy_pilot_fixture(Path(td))
+            meta_p = libs / "kcomp_bmp280" / "kcomp.meta.json"
+            meta = json.loads(meta_p.read_text(encoding="utf-8"))
+            custom_code = "#include <kcomp_bmp280.h>\nvoid setup() { initBMP280(); }\nvoid loop() {}\n"
+            meta["example"] = {
+                "code": custom_code,
+                "sourceFile": "custom/BMP280_Minimal.ino",
+                "ciCompiled": True,
+            }
+            meta_p.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+            core, _, errs = build_driver_pack_v3(libs, self.schemas_dir, docs, source_ref="test")
+            self.assertEqual(errs, [], f"Unexpected errors with example override: {errs}")
+            bmp = next(d for d in core["drivers"] if d["driverId"] == "bmp280")
+            self.assertEqual(bmp["example"]["code"], custom_code)
+            self.assertEqual(bmp["example"]["sourceFile"], "custom/BMP280_Minimal.ino")
 
     def test_determinism(self) -> None:
         core_a, l10n_a, err_a = build_driver_pack_v3(

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Radari 24 GHz depërton plastikë dhe dru të hollë, por bllokohet nga metali; siguroni furnizim të qëndrueshëm 5V (~80 mA)."
+ideas:
+  - "Llambë tavoline që qëndron ndezur ndërsa rri ulur"
+  - "Numërues i pranisë në dhomë"
+  - "Ekran që zgjohet pa prekje"
 ---
 
 ## Hardware & Physics

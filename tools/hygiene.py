@@ -174,13 +174,18 @@ def sanitize_html_fragment(fragment: str) -> str:
     return "".join(parser.out).strip()
 
 
-def audit_html_fragment(fragment: str) -> List[str]:
+def audit_html_fragment(fragment: str, allow_svg: bool = True) -> List[str]:
     """Verify an HTML fragment contains no forbidden tags, handlers, SVG filters, or brands."""
     issues: List[str] = []
     lower = fragment.lower()
     for bad in ("<script", "<iframe", "<object", "<embed", "<filter", "<style", "javascript:", "vbscript:"):
         if bad in lower:
             issues.append(f"forbidden HTML construct '{bad}'")
+    if not allow_svg:
+        if "<svg" in lower:
+            issues.append("embedded <svg> is forbidden in structured pack-l10n HTML")
+        if "kcomp-signal-flow" in lower:
+            issues.append("static PDF signal-flow wrapper 'kcomp-signal-flow' is forbidden in structured pack-l10n HTML")
     if re.search(r"\bon[a-z]+\s*=", lower):
         issues.append("inline event handler attribute detected")
     hits = find_forbidden_terms(fragment)

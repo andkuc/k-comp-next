@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "max30102",
-  "componentIds": ["max30102"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "max30102"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -83,25 +95,21 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_max30102.h>"],
+      "includes": [
+        "#include <kcomp_max30102.h>"
+      ],
       "defines": [],
-      "globals": ["unsigned long max30102LastPrint = 0;"],
+      "globals": [],
+      "helpers": [],
       "setup": [
         "if (!initMAX30102()) {",
-        "  Serial.println(\"MAX30102 not found on I2C bus (0x57)\");",
+        "  Serial.println(F(\"CRITICAL ERROR: MAX30102 init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
         "updateMAX30102();",
-        "if (millis() - max30102LastPrint >= 1000UL) {",
-        "  max30102LastPrint = millis();",
-        "  uint16_t bpm = getMAX30102HeartRate();",
-        "  uint8_t spo2 = getMAX30102SpO2();",
-        "  if (bpm > 0) {",
-        "    Serial.print(\"BPM: \"); Serial.print(bpm);",
-        "    Serial.print(\" | SpO2: \"); Serial.print(spo2); Serial.println(\"%\");",
-        "  }",
-        "}"
+        "// uint16_t bpm = getMAX30102HeartRate(); uint8_t spo2 = getMAX30102SpO2();"
       ]
     }
   },

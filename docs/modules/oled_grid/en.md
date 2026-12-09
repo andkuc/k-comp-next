@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: memory
     text: "Caller owns the board memory via a global uint8_t array sized with GRID_MEM_SIZE(rows, cols)."
+ideas:
+  - "Matrix visualizations"
+  - "Interactive grid menus"
+  - "Tile-based OLED demos"
 ---
 
 ## Hardware & Physics

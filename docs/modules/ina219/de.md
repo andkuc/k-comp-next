@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Die Stromversorgung der gemessenen Last muss eine gemeinsame Masse (GND) mit MCU und INA219 teilen."
+ideas:
+  - "Solarpanel-Leistungsmesser"
+  - "USB- & Akku-Kapazitätstester"
+  - "Motorlast- & Blockierüberwachung"
 ---
 
 ## Hardware & Physics

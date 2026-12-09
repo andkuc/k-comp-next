@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ds18b20",
-  "componentIds": ["ds18b20"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ds18b20"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -20,9 +25,14 @@
   "pinConstraints": [
     {
       "pinId": "dq",
-      "requiredCapabilities": ["digital_io"],
+      "requiredCapabilities": [
+        "digital_io"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "requires_4k7_pullup"
     }
@@ -59,22 +69,23 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ds18b20.h>"],
-      "defines": ["#define DS18B20_PIN 12"],
+      "includes": [
+        "#include <kcomp_ds18b20.h>"
+      ],
+      "defines": [
+        "#define DS18B20_PIN{{SUFFIX}} {{PIN_DQ}}"
+      ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initDS18B20(DS18B20_PIN)) {",
-        "  Serial.println(\"DS18B20 not found (check 4.7k pull-up)\");",
-        "} else {",
-        "  requestDS18B20();",
-        "}"
+        "if (!initDS18B20(DS18B20_PIN{{SUFFIX}})) {",
+        "  Serial.println(F(\"CRITICAL ERROR: DS18B20{{SUFFIX}} init failed! Check wiring.\"));",
+        "  while (1);",
+        "}",
+        "requestDS18B20();"
       ],
       "loop": [
-        "DS18B20Data ds = getDS18B20Data();",
-        "if (ds.isValid) {",
-        "  Serial.println(ds.temperatureC);",
-        "  requestDS18B20();",
-        "}"
+        "// DS18B20Data ds = getDS18B20Data(); if (ds.isValid) { /* ds.temperatureC */ requestDS18B20(); }"
       ]
     }
   },

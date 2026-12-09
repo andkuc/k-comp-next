@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "oled_paged",
-  "componentIds": ["onboard_oled"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "onboard_oled"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,15 +22,24 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     },
-    "exclusiveGroups": ["kcomp-oled-driver"]
+    "exclusiveGroups": [
+      "kcomp-oled-driver"
+    ]
   },
-  "conflictsWith": ["oled"],
+  "conflictsWith": [
+    "oled"
+  ],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -33,7 +47,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -176,21 +192,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_oled_paged.h>"],
+      "includes": [
+        "#include <kcomp_oled_paged.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
         "if (!initDisplay()) {",
-        "  Serial.println(\"OLED not found!\");",
+        "  Serial.println(F(\"CRITICAL ERROR: OLED (paged) init failed!\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "firstPage();",
-        "do {",
-        "  setCursor(OLED_ALIGN_CENTER_X(11, 1), 5);",
-        "  printText(\"HELLO WORLD\", OLED_COLOR_WHITE, OLED_TEXT_NORMAL);",
-        "} while (nextPage());",
-        "delay(100);"
+        "// Use paged draw loop to save ~894 B SRAM"
       ]
     }
   },

@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Në anën e pasme të shield-it, kontrolloni që pad-i i mesëm STBY të jetë i lidhur me I2C dhe ura RST të jetë e mbyllur."
+ideas:
+  - "Makinë robotike autonome 2WD ose 4WD"
+  - "Rover me telekomandë"
+  - "Mini shirit transportues me motor"
 ---
 
 ## Hardware & Physics

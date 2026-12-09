@@ -29,6 +29,19 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Das Überdrücken der 0°/180°-Anschläge beschädigt das Kunststoffgetriebe."
+ideasByComponent:
+  sg90-180:
+    - "Roboterarm / Schwenk-Neige-Kopf (2–3 Servos)"
+    - "Automatischer Schranken oder Süßigkeiten-Spender"
+    - "Analoge Zeigeranzeige"
+  sg90-360:
+    - "Mini-Seilwinde oder Aufzug"
+    - "Langsamer Drehteller / Präsentationsständer"
+    - "Kompakter 2-Rad-Mini-Rover"
+  hcsr04-sg90:
+    - "180°-Sonar-Radar am OLED"
+    - "Autonomer Hindernis-Scanner für Roboter"
+    - "Bewegungswinkel-Tracker"
 ---
 
 ## Hardware & Physics

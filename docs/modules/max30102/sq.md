@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: tip
     category: wiring
     text: "MAX30102 përdor adresën fikse I2C 0x57 (Part ID 0x15), ndaj vetëm një modul mund të lidhet në linjën I2C pa multiplekser."
+ideas:
+  - "Matës pulsi për fitnes në OLED"
+  - "Lojë reagimi dhe stresi me pulsin"
+  - "Demo e detektorit të gënjeshtrës"
 ---
 
 ## Hardware & Physics

@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ch9329_hid",
-  "componentIds": ["ch9329"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ch9329"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,23 +22,35 @@
   },
   "mcuResources": {
     "uarts": 1,
-    "interrupts": ["PCINT"]
+    "interrupts": [
+      "PCINT"
+    ]
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "rx",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_rx_to_module_tx"
     },
     {
       "pinId": "tx",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_tx_to_module_rx"
     }
@@ -119,19 +136,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ch9329_hid.h>"],
+      "includes": [
+        "#include <kcomp_ch9329_hid.h>"
+      ],
       "defines": [
-        "#define CH9329_RX_PIN 6",
-        "#define CH9329_TX_PIN 7"
+        "#define HID_RX_PIN {{PIN_RX}}",
+        "#define HID_TX_PIN {{PIN_TX}}"
       ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "initCH9329(CH9329_RX_PIN, CH9329_TX_PIN);"
+        "initCH9329(HID_RX_PIN, HID_TX_PIN);"
       ],
       "loop": [
-        "typeCH9329Text(\"Hello from K-Comp\");",
-        "writeCH9329Key(KEY_RETURN);",
-        "delay(3000);"
+        "// moveCH9329Mouse(dx, dy); // or typeCH9329Text(\"Hi\");"
       ]
     }
   },

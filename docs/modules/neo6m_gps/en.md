@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Cross UART lines: GPS TX connects to MCU RX (e.g. D6) and GPS RX connects to MCU TX (e.g. D7)."
+ideas:
+  - "Bike speedometer & distance tracker"
+  - "Treasure-hunt / geocaching compass"
+  - "Exact atomic-time digital clock"
 ---
 
 ## Hardware & Physics

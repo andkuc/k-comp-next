@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Starkes direktes Sonnenlicht oder externe IR-Lampen können das CMOS-Array übersteuern und Gesten verschlucken."
+ideas:
+  - "Berührungslose Snake- oder Pong-Steuerung"
+  - "Wisch-Steuerung für Musik / Präsentationen"
+  - "Magisches Wink-Türschloss"
 ---
 
 ## Hardware & Physics

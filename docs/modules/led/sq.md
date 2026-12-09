@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "LED-i është diodë njëkahëshe — rryma kalon nga Anoda (+) përmes rezistorit kufizues te Katoda (GND)."
+ideas:
+  - "Semafor"
+  - "Tregues statusi"
+  - "Dritë pulsuese me PWM"
 ---
 
 ## Hardware & Physics

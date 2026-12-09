@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "led",
-  "componentIds": ["onboard_led"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_led"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -16,10 +20,16 @@
     "default": 0
   },
   "mcuResources": {
-    "timers": ["timer0"],
-    "dips": [2],
+    "timers": [
+      "timer0"
+    ],
+    "dips": [
+      2
+    ],
     "fixedPinsByMcu": {
-      "atmega328p": ["D5"]
+      "atmega328p": [
+        "D5"
+      ]
     },
     "usesAnalogWritePwm": true
   },
@@ -27,7 +37,10 @@
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_out", "pwm"],
+      "requiredCapabilities": [
+        "digital_out",
+        "pwm"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "D5"
       },
@@ -75,28 +88,16 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_led.h>"],
+      "includes": [
+        "#include <kcomp_led.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initLed();"
       ],
-      "loop": [
-        "setLed(50);",
-        "delay(500);",
-        "setLedOff();",
-        "delay(500);"
-      ]
-    },
-    "fade": {
-      "includes": ["#include <kcomp_led.h>"],
-      "setup": [
-        "initLed();"
-      ],
-      "loop": [
-        "fadeLedInBlocking(100, 1000);",
-        "fadeLedOutBlocking(100, 1000);"
-      ]
+      "loop": []
     }
   },
   "i18n": {

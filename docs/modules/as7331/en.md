@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "In direct sunlight, intense visible light can bleed through the optical filter and produce ~10 µW/cm² spectral leakage on UV-C."
+ideas:
+  - "Sunscreen / sunglasses UV blocker tester"
+  - "Outdoor UV-index warning badge"
+  - "UV flashlight detector"
 ---
 
 ## Hardware & Physics

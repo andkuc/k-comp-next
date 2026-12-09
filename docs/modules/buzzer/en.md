@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: critical
     category: timing
     text: "AVR tone() uses Timer2, which disables analogWrite() PWM on pins D3 and D11 while the buzzer library is active."
+ideas:
+  - "Alarm siren"
+  - "Parking distance beep"
+  - "Retro game melody"
 ---
 
 ## Hardware & Physics

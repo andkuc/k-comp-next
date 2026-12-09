@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "GY302_MODE_HIGH rrit rezolucionin në 0.5 lx për vende të errëta, por përgjysmon kufirin maksimal (~27,306 lx)."
+ideas:
+  - "Dritë nate automatike"
+  - "Demo e ndriçimit automatik të ekranit"
+  - "Alarm me rreze lazer"
 ---
 
 ## Hardware & Physics

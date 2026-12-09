@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: power
     text: "Pompa e brendshme e ngarkesës SSD1306 kërkon rreth 100 ms në ndezje për t'u stabilizuar."
+ideas:
+  - "Panel sensorësh"
+  - "Grafik me shtylla live"
+  - "Ndërfaqe menuje"
 ---
 
 ## Hardware & Physics

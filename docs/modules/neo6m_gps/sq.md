@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Lidhni UART kryq: GPS TX me MCU RX (p.sh. D6) dhe GPS RX me MCU TX (p.sh. D7)."
+ideas:
+  - "Shpejtësimatës & matës distance për biçikletë"
+  - "Busull për gjueti thesari / geocaching"
+  - "Orë dixhitale me kohë satelitore"
 ---
 
 ## Hardware & Physics

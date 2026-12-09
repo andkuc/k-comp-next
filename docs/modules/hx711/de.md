@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Eine 1-kg-Wägezelle biegt sich pro Gramm stärker als eine 5-kg-Zelle; Skalierungsfaktor immer anpassen oder mit Referenzgewicht kalibrieren."
+ideas:
+  - "Digitale Grammwaage am OLED"
+  - "Smarter Trinkflaschen-Füllstandstracker"
+  - "Paket- & Schultaschen-Waage"
 ---
 
 ## Hardware & Physics

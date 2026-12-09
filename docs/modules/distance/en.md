@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Soft fabric absorbs ultrasound and angled surfaces reflect echoes away from the receiver."
+ideas:
+  - "Parking aid"
+  - "Water tank level"
+  - "Obstacle-avoiding robot"
 ---
 
 ## Hardware & Physics

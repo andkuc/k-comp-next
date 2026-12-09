@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: memory
     text: "Der Spielfeldspeicher wird global per uint8_t-Array mit GRID_MEM_SIZE(rows, cols) bereitgestellt."
+ideas:
+  - "Matrix-Visualisierungen"
+  - "Interaktive Raster-Menüs"
+  - "Zellen-basierte OLED-Anwendungen"
 ---
 
 ## Hardware & Physics

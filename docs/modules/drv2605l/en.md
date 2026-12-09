@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "The DRV2605L has a fixed I2C address of 0x5A, so only one module can share an I2C bus without a multiplexer."
+ideas:
+  - "Game controller with rumble feedback"
+  - "Silent tactile timer / Morse code buzzer"
+  - "Braille / accessibility navigator"
 ---
 
 ## Hardware & Physics

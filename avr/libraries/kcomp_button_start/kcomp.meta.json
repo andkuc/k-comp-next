@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "button_start",
-  "componentIds": ["onboard_start"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_start"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -16,16 +20,22 @@
     "default": 26
   },
   "mcuResources": {
-    "dips": [4],
+    "dips": [
+      4
+    ],
     "fixedPinsByMcu": {
-      "atmega328p": ["D3"]
+      "atmega328p": [
+        "D3"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "D3"
       },
@@ -40,7 +50,9 @@
     "blocking": false,
     "delaySensitive": true
   },
-  "depends": ["kcomp_button"],
+  "depends": [
+    "kcomp_button"
+  ],
   "docRef": {
     "slug": "button_start",
     "pdfPath": "dist/docs/button_start/button_start.{locale}.pdf"
@@ -84,31 +96,17 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_button_start.h>"],
+      "includes": [
+        "#include <kcomp_button_start.h>"
+      ],
       "defines": [],
       "globals": [],
-      "helpers": [
-        "void onStartClick() {",
-        "  Serial.println(\"START clicked\");",
-        "}"
-      ],
-      "setup": [
-        "initButtonStart();",
-        "attachButtonStartClick(onStartClick);"
-      ],
-      "loop": [
-        "updateButtonStart();"
-      ]
-    },
-    "polling": {
-      "includes": ["#include <kcomp_button_start.h>"],
+      "helpers": [],
       "setup": [
         "initButtonStart();"
       ],
       "loop": [
-        "if (isButtonStartPressed()) {",
-        "  Serial.println(\"START held\");",
-        "}"
+        "updateButtonStart();"
       ]
     }
   },

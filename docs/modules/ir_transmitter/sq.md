@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Lidhni gjithmonë një rezistor në seri (p.sh. 100 Ω) ose një modul IR me transistor; drejtimi direkt nga GPIO e kufizon rrezen në ~1–2 m."
+ideas:
+  - "Telekomandë universale për projektorin e klasës"
+  - "Lojë laser-tag infra e kuqe (me Marrës IR)"
+  - "Dërgues mesazhesh sekrete IR mes dy pllakave"
 ---
 
 ## Hardware & Physics

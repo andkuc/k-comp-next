@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Auf K-Comp V2 teilt sich D3 die Leitung mit dem Start-Taster bei DIP S1-4 ON — bevorzuge D2 oder schalte DIP S1-4 auf OFF."
+ideas:
+  - "Ferngesteuerter Roboter oder Servo"
+  - "Drahtlose Menüsteuerung am OLED"
+  - "Klassen-Quiz-Buzzer per Fernbedienung"
 ---
 
 ## Hardware & Physics

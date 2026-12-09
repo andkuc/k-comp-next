@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Im direkten Sonnenlicht dringt intensives sichtbares Licht leicht durch den Glasfilter und erzeugt ~10 µW/cm² Spectral Leakage bei UV-C."
+ideas:
+  - "Sonnencreme- & Sonnenbrillen-UV-Tester"
+  - "Outdoor-UV-Index-Warner"
+  - "UV-Taschenlampen-Detektor"
 ---
 
 ## Hardware & Physics

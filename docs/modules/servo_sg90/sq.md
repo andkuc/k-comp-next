@@ -29,6 +29,19 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Shtyrja e krahut përtej kufijve mekanikë 0°/180° dëmton dhëmbëzorët plastikë."
+ideasByComponent:
+  sg90-180:
+    - "Krah robotik / kokë lëvizëse (2–3 servo)"
+    - "Trarë automatik ose shpërndarës karamelesh"
+    - "Tregues analog me akrep"
+  sg90-360:
+    - "Mini çikrik ose ashensor"
+    - "Platformë rrotulluese ekspozimi"
+    - "Mini rover kompakt me 2 rrota"
+  hcsr04-sg90:
+    - "Radar sonar 180° në OLED"
+    - "Kullë roboti për shmangien e pengesave"
+    - "Gjurmues i këndit të pengesave"
 ---
 
 ## Hardware & Physics

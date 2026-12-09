@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Nur die silberne Metallspitze ist wasserdicht; der schwarze Schrumpfschlauch schmilzt in kochendem Wasser und zerstört den Sensor."
+ideas:
+  - "Smarter Tee- / Kakao-Temperaturalarm"
+  - "Aquarium-Thermometer mit Warnung"
+  - "Innen-/Außen-Dual-Temperaturlogger"
 ---
 
 ## Hardware & Physics

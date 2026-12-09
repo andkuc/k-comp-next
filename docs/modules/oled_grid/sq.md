@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: memory
     text: "Përdoruesi siguron memorien e tabelës me një varg global uint8_t me madhësi GRID_MEM_SIZE(rows, cols)."
+ideas:
+  - "Vizualizime matrice"
+  - "Menu interaktive në rrjetë"
+  - "Aplikacione OLED me qeliza"
 ---
 
 ## Hardware & Physics

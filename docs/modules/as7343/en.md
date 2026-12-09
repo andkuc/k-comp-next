@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "The AS7343 has a fixed I2C address of 0x39; only one unit can sit directly on the same I2C bus."
+ideas:
+  - "Plant health / leaf analyzer"
+  - "Drink or candy color sorter"
+  - "LED light-bulb spectrum tester"
 ---
 
 ## Hardware & Physics

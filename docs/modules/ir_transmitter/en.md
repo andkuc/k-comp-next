@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Always wire a series resistor (e.g. 100 Ω) or use a transistor-buffered IR transmitter module; direct GPIO drive limits range to ~1–2 m."
+ideas:
+  - "Universal classroom projector remote"
+  - "Infrared laser-tag blaster (with IR Receiver)"
+  - "Two-board IR secret message sender"
 ---
 
 ## Hardware & Physics

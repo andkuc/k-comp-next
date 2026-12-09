@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "UART-Leitungen über Kreuz verbinden: GPS TX an MCU RX (z. B. D6) und GPS RX an MCU TX (z. B. D7)."
+ideas:
+  - "Fahrrad-Tacho & Streckenmesser"
+  - "Schatzsuche- / Geocaching-Kompass"
+  - "Hochpräzise Satelliten-Digitaluhr"
 ---
 
 ## Hardware & Physics

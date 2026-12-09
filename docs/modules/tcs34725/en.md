@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "The TCS34725 uses fixed I2C address 0x29; watch for address conflicts with ToF laser sensors on the same bus."
+ideas:
+  - "M&M / Skittles color sorter"
+  - "Color-matching quiz game"
+  - "Line-following / colored-zone robot"
 ---
 
 ## Hardware & Physics

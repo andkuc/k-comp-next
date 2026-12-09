@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "tof400c",
-  "componentIds": ["vl53l1x"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "vl53l1x"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -71,19 +83,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_tof400c.h>"],
+      "includes": [
+        "#include <kcomp_tof400c.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initTOF400C(TOF400C_I2C_ADDR)) {",
-        "  Serial.println(\"TOF400C not found on I2C bus\");",
+        "if (!initTOF400C()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: TOF400C (VL53L1X) init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "TOF400CData laser = getTOF400CData();",
-        "if (laser.isValid) {",
-        "  Serial.print(\"Distance: \"); Serial.print(laser.distanceMM); Serial.println(\" mm\");",
-        "}"
+        "// TOF400CData tof = getTOF400CData(); // if (tof.isValid) tof.distanceMM"
       ]
     }
   },

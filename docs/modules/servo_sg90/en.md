@@ -29,6 +29,19 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Forcing the arm past its 0°/180° mechanical stops damages the plastic gears."
+ideasByComponent:
+  sg90-180:
+    - "Robotic arm / pan-tilt head (2–3 servos)"
+    - "Automatic barrier gate or candy dispenser"
+    - "Analog gauge needle pointer"
+  sg90-360:
+    - "Mini winch or elevator pulley"
+    - "Slow rotating turntable / display stand"
+    - "Compact 2-wheel mini rover"
+  hcsr04-sg90:
+    - "180° sonar sweep radar on OLED"
+    - "Automatic obstacle-avoiding robot turret"
+    - "Intruder angle tracker"
 ---
 
 ## Hardware & Physics

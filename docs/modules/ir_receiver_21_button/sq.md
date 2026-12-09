@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Në K-Comp V2, pini D3 ndahet me butonin Start kur DIP S1-4 është ON — përdorni D2 ose fikni DIP S1-4."
+ideas:
+  - "Robot ose servo me telekomandë"
+  - "Navigim i menusë në OLED pa tela"
+  - "Buzzer kuizi me telekomandë"
 ---
 
 ## Hardware & Physics

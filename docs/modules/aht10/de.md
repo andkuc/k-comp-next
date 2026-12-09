@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: tip
     category: wiring
     text: "Standard-I2C-Adresse ist 0x38 (AHT10_ADDR_DEFAULT); Alternativadresse 0x39 über AHT10_ADDR_ALT."
+ideas:
+  - "Smarter Raumklima-Monitor"
+  - "Gewächshaus-Feuchtigkeitsregler"
+  - "Atemfeuchte-Tester"
 ---
 
 ## Hardware & Physics

@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "distance",
-  "componentIds": ["onboard_distance"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_distance"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -17,14 +21,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["D11", "D10"]
+      "atmega328p": [
+        "D11",
+        "D10"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "trig",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "D11"
       },
@@ -32,7 +41,9 @@
     },
     {
       "pinId": "echo",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "D10"
       },
@@ -65,19 +76,17 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_distance.h>"],
+      "includes": [
+        "#include <kcomp_distance.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initDistanceSensor();"
       ],
       "loop": [
-        "int16_t distMM = getDistanceMM();",
-        "if (distMM >= 0) {",
-        "  Serial.print(distMM);",
-        "  Serial.println(\" mm\");",
-        "}",
-        "delay(60);"
+        "// int16_t distMM = getDistanceMM();"
       ]
     }
   },

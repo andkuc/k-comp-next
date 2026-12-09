@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "paj7620",
-  "componentIds": ["paj7620u2"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "paj7620u2"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -84,19 +96,22 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_paj7620.h>"],
+      "includes": [
+        "#include <kcomp_paj7620.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initPAJ7620(PAJ7620_I2C_ADDR)) {",
-        "  Serial.println(\"PAJ7620U2 not found on I2C bus\");",
-        "}"
+        "if (!initPAJ7620()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: PAJ7620U2 init failed! Check wiring.\"));",
+        "  while (1);",
+        "}",
+        "setPAJ7620CooldownMs(250);"
       ],
       "loop": [
-        "if (updatePAJ7620()) {",
-        "  uint8_t gesture = getPAJ7620Gesture();",
-        "  Serial.println(gesture);",
-        "}"
+        "updatePAJ7620();",
+        "// uint8_t gesture = getPAJ7620Gesture();"
       ]
     }
   },

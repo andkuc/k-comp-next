@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Nur die untere beschichtete Messfläche bis zur weißen Linie einstecken — obere Elektronik trocken halten."
+ideas:
+  - "„Gieß mich!“-Pflanzenwächter"
+  - "Zwei-Pflanzen-Feuchtevergleich (bis zu 2 Sonden)"
+  - "Automatische Servo-Bewässerung"
 ---
 
 ## Hardware & Physics

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "24 GHz radar passes through plastic and thin wood but is blocked by metal; supply a stable 5V rail (~80 mA)."
+ideas:
+  - "Smart desk lamp that stays on while you sit still"
+  - "Room occupancy counter"
+  - "Touchless wake-up screen"
 ---
 
 ## Hardware & Physics

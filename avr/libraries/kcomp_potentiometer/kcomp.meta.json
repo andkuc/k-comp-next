@@ -1,8 +1,12 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "potentiometer",
-  "componentIds": ["onboard_pot"],
-  "targets": ["atmega328p"],
+  "componentIds": [
+    "onboard_pot"
+  ],
+  "targets": [
+    "atmega328p"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "avr-only"
@@ -16,16 +20,22 @@
     "default": 0
   },
   "mcuResources": {
-    "dips": [3],
+    "dips": [
+      3
+    ],
     "fixedPinsByMcu": {
-      "atmega328p": ["A0"]
+      "atmega328p": [
+        "A0"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "wiper",
-      "requiredCapabilities": ["analog_in"],
+      "requiredCapabilities": [
+        "analog_in"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A0"
       },
@@ -61,19 +71,17 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_potentiometer.h>"],
+      "includes": [
+        "#include <kcomp_potentiometer.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initPotentiometer();"
       ],
       "loop": [
-        "uint16_t raw = getPotentiometerRaw();",
-        "uint8_t percent = getPotentiometerValue();",
-        "Serial.print(raw);",
-        "Serial.print(\" | \");",
-        "Serial.println(percent);",
-        "delay(200);"
+        "// uint8_t val = getPotentiometerValue(); // 0..100%"
       ]
     }
   },

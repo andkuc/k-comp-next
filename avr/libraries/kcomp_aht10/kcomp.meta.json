@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "aht10",
-  "componentIds": ["aht10"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "aht10"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -78,17 +90,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_aht10.h>"],
+      "includes": [
+        "#include <kcomp_aht10.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initAHT10(AHT10_ADDR_DEFAULT)) {",
-        "  Serial.println(\"AHT10 not found on I2C bus\");",
+        "if (!initAHT10()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: AHT10 init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "float tempC = getAHT10Temperature();",
-        "float humidityPct = getAHT10Humidity();"
+        "// float tempC = getAHT10Temperature(); float hum = getAHT10Humidity();"
       ]
     }
   },

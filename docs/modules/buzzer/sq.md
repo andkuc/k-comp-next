@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: critical
     category: timing
     text: "AVR tone() përdor Timer2, gjë që çaktivizon analogWrite() PWM në pinet D3 dhe D11."
+ideas:
+  - "Sirenë alarmi"
+  - "Sinjal akustik parkimi"
+  - "Melodi loje retro"
 ---
 
 ## Hardware & Physics

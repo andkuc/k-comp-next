@@ -26,6 +26,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "DRV2605L ka adresë fikse I2C 0x5A, ndaj vetëm një modul mund të lidhet në një linjë I2C pa multiplekser."
+ideas:
+  - "Kontrollues lojërash me dridhje"
+  - "Kohëmatës i heshtur / sinjalizues Morse"
+  - "Navigator taktil për aksesueshmëri"
 ---
 
 ## Hardware & Physics

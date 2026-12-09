@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "Lidhni linjat UART kryq midis MCU dhe modulit (MCU RX me CH9329 TX, MCU TX me CH9329 RX) me 5V/GND të përbashkët."
+ideas:
+  - "Kontrollues lojërash PC me anim (me GY-BMI160)"
+  - "Tastierë makro për shkurtore"
+  - "Maus me Joystick për aksesueshmëri"
 ---
 
 ## Hardware & Physics

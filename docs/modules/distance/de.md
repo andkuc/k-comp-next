@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "Weiche Stoffe schlucken Ultraschall und schräge Flächen lenken das Echo vom Empfänger weg."
+ideas:
+  - "Einparkhilfe"
+  - "Wassertank-Füllstand"
+  - "Hindernis-Ausweichroboter"
 ---
 
 ## Hardware & Physics

@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: warning
     category: power
     text: "Gjatë ndriçimit LED dhe krahasimit DSP, moduli tërheq deri në ~120 mA rrymë kulmore."
+ideas:
+  - "Kuti thesari ose dollap biometrik"
+  - "Çkyçje sekrete për PC (me CH9329)"
+  - "Alarm aksesi me shumë përdorues"
 ---
 
 ## Hardware & Physics

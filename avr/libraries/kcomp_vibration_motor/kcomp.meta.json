@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "vibration_motor",
-  "componentIds": ["vib-motor"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "vib-motor"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -22,9 +27,14 @@
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["pwm_out"],
+      "requiredCapabilities": [
+        "pwm_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "requires_hardware_pwm_pin"
     }
@@ -71,14 +81,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_vibration_motor.h>"],
-      "defines": ["#define VIB_PIN 6"],
+      "includes": [
+        "#include <kcomp_vibration_motor.h>"
+      ],
+      "defines": [
+        "#define VIB_MOTOR_PIN{{SUFFIX}} {{PIN_PWM}}"
+      ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "initVibrationMotor(VIB_PIN);"
+        "initVibrationMotor(VIB_MOTOR_PIN{{SUFFIX}});"
       ],
       "loop": [
-        "updateVibrationMotor();"
+        "updateVibrationMotor();",
+        "// pulseVibrationMotor(200, 200);"
       ]
     }
   },

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Drita direkte e diellit ose llambat e forta infra të kuqe mund ta ngopin matricën CMOS dhe të humbasin gjestet."
+ideas:
+  - "Kontrollues pa prekje për Snake ose Pong"
+  - "Kontrollues muzike / prezantimesh me dorë"
+  - "Kyç magjik dere me gjeste"
 ---
 
 ## Hardware & Physics

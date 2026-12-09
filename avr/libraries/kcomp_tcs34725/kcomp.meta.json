@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "tcs34725",
-  "componentIds": ["tcs34725"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "tcs34725"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -152,20 +164,21 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_tcs34725.h>"],
+      "includes": [
+        "#include <kcomp_tcs34725.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initColorSensor(TCS34725_I2C_ADDR)) {",
-        "  Serial.println(\"TCS34725 not found on I2C bus\");",
-        "}",
-        "setColorIntegrationTime(COLOR_TIME_101MS);",
-        "calibrateColorEngine(250, 10000);"
+        "if (!initColorSensor()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: TCS34725 init failed! Check wiring.\"));",
+        "  while (1);",
+        "}"
       ],
       "loop": [
         "updateColorSensor();",
-        "uint8_t code = estimateColor();",
-        "Serial.println(getColorName(code));"
+        "// uint8_t col = estimateColor(); const char* name = getColorName(col);"
       ]
     }
   },

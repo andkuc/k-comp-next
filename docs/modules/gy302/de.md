@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: tip
     category: physics
     text: "GY302_MODE_HIGH erhöht die Auflösung auf 0,5 lx für dunkle Räume, halbiert aber den maximalen Messbereich (~27.306 lx)."
+ideas:
+  - "Automatisches Nachtlicht"
+  - "Automatische Display-Helligkeit"
+  - "Laser-Lichtschranken-Alarm"
 ---
 
 ## Hardware & Physics

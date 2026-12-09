@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "BMP280 raporton ID 0x58, ndërsa BME280 me pamje të ngjashme raporton 0x60."
+ideas:
+  - "Stacion meteorologjik i klasës"
+  - "Matës i katit të ashensorit / lartësisë"
+  - "Alarm i rënies së shtypjes para stuhisë"
 ---
 
 ## Hardware & Physics

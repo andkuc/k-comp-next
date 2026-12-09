@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ky039",
-  "componentIds": ["ky039"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ky039"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -20,7 +25,9 @@
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["analog_in"],
+      "requiredCapabilities": [
+        "analog_in"
+      ],
       "noteCode": "analog_adc_pin"
     }
   ],
@@ -51,21 +58,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ky039.h>"],
-      "defines": ["#define KY039_PIN A0"],
+      "includes": [
+        "#include <kcomp_ky039.h>"
+      ],
+      "defines": [
+        "#define KY039_PIN {{PIN_SIG}}"
+      ],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initKY039(KY039_PIN);"
       ],
       "loop": [
-        "KY039Data pulse = updateKY039();",
-        "if (pulse.beatDetected) {",
-        "  Serial.print(\"BPM: \");",
-        "  Serial.print(pulse.bpm);",
-        "  Serial.print(\" | HRV: \");",
-        "  Serial.print(pulse.intervalDiffMs);",
-        "  Serial.println(\" ms\");",
-        "}"
+        "KY039Data hb = updateKY039();",
+        "// if (hb.beatDetected) { /* hb.bpm */ }"
       ]
     }
   },

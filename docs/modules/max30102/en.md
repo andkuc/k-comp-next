@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: tip
     category: wiring
     text: "The MAX30102 uses fixed I2C address 0x57 (Part ID 0x15), so only one MAX30102 can sit on the I2C bus without a multiplexer."
+ideas:
+  - "Fitness pulse meter on OLED"
+  - "Stress / reaction-heartrate game"
+  - "Lie-detector demo"
 ---
 
 ## Hardware & Physics

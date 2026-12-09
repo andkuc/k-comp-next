@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: api
     text: "Never write to MIFARE Classic Slot 0 (UID) or sector trailers 3, 7, 11, 15, ... — overwriting keys can permanently lock the sector."
+ideas:
+  - "Electronic locker / door access system"
+  - "Classroom attendance scanner"
+  - "NFC-triggered jukebox or game character"
 ---
 
 ## Hardware & Physics

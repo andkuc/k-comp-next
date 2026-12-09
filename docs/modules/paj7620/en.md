@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Strong direct sunlight or external infrared lamps can saturate the optical CMOS array and cause missed gestures."
+ideas:
+  - "Touchless Snake or Pong controller"
+  - "Swipe-controlled music / presentation clicker"
+  - "Magic wave door lock"
 ---
 
 ## Hardware & Physics

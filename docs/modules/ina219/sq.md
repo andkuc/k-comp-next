@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Furnizimi i ngarkesës së matur duhet të ndajë tokëzim të përbashkët (GND) me MCU-në dhe INA219."
+ideas:
+  - "Matës i fuqisë së panelit diellor"
+  - "Testues i kapacitetit USB / baterisë"
+  - "Monitor i ngarkesës së motorit"
 ---
 
 ## Hardware & Physics

@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ld2410",
-  "componentIds": ["ld2410c"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ld2410c"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,24 +22,40 @@
   },
   "mcuResources": {
     "uarts": 1,
-    "interrupts": ["PCINT0", "PCINT1", "PCINT2"],
-    "exclusiveGroups": ["avr-softwareserial-rx"]
+    "interrupts": [
+      "PCINT0",
+      "PCINT1",
+      "PCINT2"
+    ],
+    "exclusiveGroups": [
+      "avr-softwareserial-rx"
+    ]
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "rx",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_cross_tx_to_rx"
     },
     {
       "pinId": "tx",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "uart_cross_rx_to_tx"
     }
@@ -103,23 +124,24 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ld2410.h>"],
+      "includes": [
+        "#include <kcomp_ld2410.h>"
+      ],
       "defines": [
-        "#define LD2410_RX_PIN 6",
-        "#define LD2410_TX_PIN 7"
+        "#define LD2410_RX_PIN {{PIN_RX}}",
+        "#define LD2410_TX_PIN {{PIN_TX}}"
       ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initLD2410(LD2410_RX_PIN, LD2410_TX_PIN, 9600UL)) {",
-        "  Serial.println(\"LD2410 radar not responding at 9600 baud\");",
+        "if (!initLD2410(LD2410_RX_PIN, LD2410_TX_PIN, 9600)) {",
+        "  Serial.println(F(\"CRITICAL ERROR: HLK-LD2410C init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "if (updateLD2410()) {",
-        "  if (isLD2410PresenceDetected()) {",
-        "    Serial.print(\"Target: \"); Serial.print(getLD2410DistanceCM()); Serial.println(\" cm\");",
-        "  }",
-        "}"
+        "updateLD2410();",
+        "// if (isLD2410PresenceDetected()) { int16_t cm = getLD2410DistanceCM(); }"
       ]
     }
   },

@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: tip
     category: wiring
     text: "Default I2C address is 0x38 (AHT10_ADDR_DEFAULT); alternate address 0x39 is available via AHT10_ADDR_ALT."
+ideas:
+  - "Smart classroom air-comfort monitor"
+  - "Greenhouse humidity controller"
+  - "Breath-humidity tester"
 ---
 
 ## Hardware & Physics

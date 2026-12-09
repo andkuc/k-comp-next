@@ -24,6 +24,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Der externe 10-kΩ-Pull-down hält den Aktiv-HIGH-Eingang im Ruhezustand sicher auf 0 V (LOW)."
+ideas:
+  - "Modus-Umschalter"
+  - "Reaktionsspiel"
+  - "Not-Aus-Taster"
 ---
 
 ## Hardware & Physics

@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "bmi160",
-  "componentIds": ["bmi160"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "bmi160"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -17,14 +22,19 @@
   },
   "mcuResources": {
     "fixedPinsByMcu": {
-      "atmega328p": ["A4", "A5"]
+      "atmega328p": [
+        "A4",
+        "A5"
+      ]
     }
   },
   "conflictsWith": [],
   "pinConstraints": [
     {
       "pinId": "sda",
-      "requiredCapabilities": ["i2c_sda"],
+      "requiredCapabilities": [
+        "i2c_sda"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A4"
       },
@@ -32,7 +42,9 @@
     },
     {
       "pinId": "scl",
-      "requiredCapabilities": ["i2c_scl"],
+      "requiredCapabilities": [
+        "i2c_scl"
+      ],
       "fixedPinByMcu": {
         "atmega328p": "A5"
       },
@@ -72,19 +84,20 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_bmi160.h>"],
+      "includes": [
+        "#include <kcomp_bmi160.h>"
+      ],
       "defines": [],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "if (!initBMI160(BMI160_ADDR_DEFAULT)) {",
-        "  Serial.println(\"BMI160 not found on I2C bus\");",
+        "if (!initBMI160()) {",
+        "  Serial.println(F(\"CRITICAL ERROR: GY-BMI160 init failed! Check wiring.\"));",
+        "  while (1);",
         "}"
       ],
       "loop": [
-        "BMI160Data imu = getBMI160Data();",
-        "Serial.print(\"Pitch: \"); Serial.print(imu.angleX);",
-        "Serial.print(\" | Roll: \"); Serial.print(imu.angleY);",
-        "Serial.print(\" | Yaw: \"); Serial.println(imu.angleZ);"
+        "// BMI160Data imu = getBMI160Data(); // imu.angleX (Pitch), imu.angleY (Roll), imu.angleZ (Yaw)"
       ]
     }
   },

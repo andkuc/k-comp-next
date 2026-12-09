@@ -1,8 +1,16 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "mq_sensors",
-  "componentIds": ["mq2", "mq3", "mq7", "mq135"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "mq2",
+    "mq3",
+    "mq7",
+    "mq135"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -20,7 +28,9 @@
   "pinConstraints": [
     {
       "pinId": "ao",
-      "requiredCapabilities": ["analog_in"],
+      "requiredCapabilities": [
+        "analog_in"
+      ],
       "noteCode": "analog_input_pin_5v_heater"
     }
   ],
@@ -64,19 +74,88 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_mq_sensors.h>"],
+      "includes": [
+        "#include <kcomp_mq_sensors.h>"
+      ],
       "defines": [
-        "#define MQ_PIN A3",
-        "#define ACTIVE_MQ_SENSOR MQ_SENSOR_MQ135"
+        "#define MQ135_PIN {{PIN_SIG}}"
       ],
       "globals": [],
+      "helpers": [],
       "setup": [
-        "initMQSensor(MQ_PIN, ACTIVE_MQ_SENSOR);",
-        "calibrateMQSensor(MQ_PIN);"
+        "initMQSensor(MQ135_PIN, MQ_SENSOR_MQ135);",
+        "calibrateMQSensor(MQ135_PIN);"
       ],
       "loop": [
-        "uint8_t score = getMQSensorScore(MQ_PIN);",
-        "uint8_t status = getMQSensorStatus(MQ_PIN);"
+        "// uint8_t score = getMQSensorScore(MQ135_PIN); uint8_t status = getMQSensorStatus(MQ135_PIN);"
+      ]
+    },
+    "mq2": {
+      "includes": [
+        "#include <kcomp_mq_sensors.h>"
+      ],
+      "defines": [
+        "#define MQ2_PIN {{PIN_SIG}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "initMQSensor(MQ2_PIN, MQ_SENSOR_MQ2);",
+        "calibrateMQSensor(MQ2_PIN);"
+      ],
+      "loop": [
+        "// uint8_t score = getMQSensorScore(MQ2_PIN); uint8_t status = getMQSensorStatus(MQ2_PIN);"
+      ]
+    },
+    "mq3": {
+      "includes": [
+        "#include <kcomp_mq_sensors.h>"
+      ],
+      "defines": [
+        "#define MQ3_PIN {{PIN_SIG}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "initMQSensor(MQ3_PIN, MQ_SENSOR_MQ3);",
+        "calibrateMQSensor(MQ3_PIN);"
+      ],
+      "loop": [
+        "// uint8_t score = getMQSensorScore(MQ3_PIN); uint8_t status = getMQSensorStatus(MQ3_PIN);"
+      ]
+    },
+    "mq7": {
+      "includes": [
+        "#include <kcomp_mq_sensors.h>"
+      ],
+      "defines": [
+        "#define MQ7_PIN {{PIN_SIG}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "initMQSensor(MQ7_PIN, MQ_SENSOR_MQ7);",
+        "calibrateMQSensor(MQ7_PIN);"
+      ],
+      "loop": [
+        "// uint8_t score = getMQSensorScore(MQ7_PIN); uint8_t status = getMQSensorStatus(MQ7_PIN);"
+      ]
+    },
+    "mq135": {
+      "includes": [
+        "#include <kcomp_mq_sensors.h>"
+      ],
+      "defines": [
+        "#define MQ135_PIN {{PIN_SIG}}"
+      ],
+      "globals": [],
+      "helpers": [],
+      "setup": [
+        "initMQSensor(MQ135_PIN, MQ_SENSOR_MQ135);",
+        "calibrateMQSensor(MQ135_PIN);"
+      ],
+      "loop": [
+        "// uint8_t score = getMQSensorScore(MQ135_PIN); uint8_t status = getMQSensorStatus(MQ135_PIN);"
       ]
     }
   },

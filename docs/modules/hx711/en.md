@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "A 1 kg load cell bends further per gram than a 5 kg load cell; always match the scale factor or calibrate with a known weight."
+ideas:
+  - "Digital gram scale on OLED"
+  - "Smart snack / water-bottle weight tracker"
+  - "Postage / backpack weight meter"
 ---
 
 ## Hardware & Physics

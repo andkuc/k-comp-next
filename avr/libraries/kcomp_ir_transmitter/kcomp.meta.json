@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "ir_transmitter",
-  "componentIds": ["ir-tx"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "ir-tx"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -20,9 +25,14 @@
   "pinConstraints": [
     {
       "pinId": "sig",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "any_digital_pin_bitbanged_carrier"
     }
@@ -71,15 +81,19 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_ir_transmitter.h>"],
-      "defines": ["#define IR_TX_PIN 2"],
+      "includes": [
+        "#include <kcomp_ir_transmitter.h>"
+      ],
+      "defines": [
+        "#define IR_TX_PIN {{PIN_DAT}}"
+      ],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initIRTransmitter(IR_TX_PIN);"
       ],
       "loop": [
-        "sendIRSamsungTV(SAMSUNG_BTN_POWER);",
-        "delay(2000);"
+        "// sendIR21Button(IR_BTN_POWER); // or sendIRSonyTV / sendIRSamsungTV / sendIRAcerBeamer"
       ]
     }
   },

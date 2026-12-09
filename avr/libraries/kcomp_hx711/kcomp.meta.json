@@ -1,8 +1,13 @@
 {
   "schema": "kcomp-meta/3",
   "driverId": "hx711",
-  "componentIds": ["hx711"],
-  "targets": ["atmega328p", "esp32s3"],
+  "componentIds": [
+    "hx711"
+  ],
+  "targets": [
+    "atmega328p",
+    "esp32s3"
+  ],
   "compatByMcu": {
     "atmega328p": "verified",
     "esp32s3": "portable-untested"
@@ -20,17 +25,27 @@
   "pinConstraints": [
     {
       "pinId": "dout",
-      "requiredCapabilities": ["digital_in"],
+      "requiredCapabilities": [
+        "digital_in"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "any_digital_pin"
     },
     {
       "pinId": "sck",
-      "requiredCapabilities": ["digital_out"],
+      "requiredCapabilities": [
+        "digital_out"
+      ],
       "forbiddenPinsByMcu": {
-        "atmega328p": ["D0", "D1"]
+        "atmega328p": [
+          "D0",
+          "D1"
+        ]
       },
       "noteCode": "any_digital_pin"
     }
@@ -90,22 +105,22 @@
   },
   "codeTemplates": {
     "default": {
-      "includes": ["#include <kcomp_hx711.h>"],
+      "includes": [
+        "#include <kcomp_hx711.h>"
+      ],
       "defines": [
-        "#define HX711_DT_PIN 3",
-        "#define HX711_SCK_PIN 8"
+        "#define HX711_DT_PIN {{PIN_DT}}",
+        "#define HX711_SCK_PIN {{PIN_SCK}}"
       ],
       "globals": [],
+      "helpers": [],
       "setup": [
         "initHX711(HX711_DT_PIN, HX711_SCK_PIN);",
-        "setHX711Scale(HX711_SCALE_1KG);",
+        "setHX711Scale(HX711_SCALE_1KG); // Or calibrateHX711(knownWeightGrams)",
         "tareHX711(10);"
       ],
       "loop": [
-        "if (isHX711Ready()) {",
-        "  float weight_g = getHX711Weight_g(1);",
-        "  Serial.print(weight_g, 1); Serial.println(\" g\");",
-        "}"
+        "// if (isHX711Ready()) { float weight_g = getHX711Weight_g(5); }"
       ]
     }
   },

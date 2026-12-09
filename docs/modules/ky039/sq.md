@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: warning
     category: physics
     text: "Fototranzistori i ekspozuar kap dritën e dhomës dhe dridhjen 50 Hz të llambave; mbrojeni sensorin nga drita direkte e tavanit."
+ideas:
+  - "Valë e pulsit live në Serial Plotter"
+  - "Sinjalizues pulsi me LED të kuq"
+  - "Lojë biofeedback për frymëmarrje të qetë"
 ---
 
 ## Hardware & Physics

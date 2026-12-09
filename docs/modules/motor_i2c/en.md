@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: warning
     category: wiring
     text: "On the back of the shield, ensure the middle STBY pad is bridged to I2C and the RST solder jumper is bridged."
+ideas:
+  - "2WD or 4WD autonomous robot car"
+  - "Remote-controlled rover"
+  - "Motorized mini conveyor belt"
 ---
 
 ## Hardware & Physics

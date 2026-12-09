@@ -30,6 +30,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "Only insert the lower coated prongs up to the white line — never submerge the upper electronics or connector."
+ideas:
+  - "\"Water me!\" smart plant monitor"
+  - "Two-plant moisture comparison (up to 2 probes)"
+  - "Automatic servo watering system"
 ---
 
 ## Hardware & Physics

@@ -25,6 +25,10 @@ hardwarePitfalls:
     severity: critical
     category: wiring
     text: "The monitored load power supply must share a common GND with the MCU and INA219."
+ideas:
+  - "Solar panel power meter"
+  - "USB / battery capacity tester"
+  - "Motor load & stall monitor"
 ---
 
 ## Hardware & Physics

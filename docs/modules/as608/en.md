@@ -29,6 +29,10 @@ hardwarePitfalls:
     severity: warning
     category: power
     text: "During LED illumination and DSP matching, the module draws up to ~120 mA peak."
+ideas:
+  - "Biometric treasure box or locker"
+  - "Secret login unlock for PC (with CH9329)"
+  - "Multi-user access alarm"
 ---
 
 ## Hardware & Physics
