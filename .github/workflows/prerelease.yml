@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2025-2026 Andreas Kucher
+
+name: Publish K-Comp Pre-Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Pre-release tag (e.g. v2.0.0-rc5). Leave empty to auto-increment next -rcN tag."
+        required: false
+        default: ""
+        type: string
+      base_version:
+        description: "Base SemVer used when auto-incrementing (only if tag is empty)"
+        required: false
+        default: "2.0.0"
+        type: string
+      notes:
+        description: "Optional custom release notes (auto-generated from commits when empty)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Run all validations & builds without creating a GitHub Pre-Release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kcomp-prerelease
+  cancel-in-progress: false
+
+jobs:
+  prerelease:
+    name: Validate, Build & Publish Pre-Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository (full history & tags)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and validate pre-release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          BASE_VER: ${{ inputs.base_version }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+
+          if [[ -n "${INPUT_TAG}" ]]; then
+            TAG="${INPUT_TAG}"
+          else
+            if [[ ! "${BASE_VER}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Invalid base_version '${BASE_VER}'. Expected SemVer like 2.0.0."
+              exit 1
+            fi
+            MAX_RC=0
+            ESCAPED_BASE="${BASE_VER//./\\.}"
+            RC_REGEX="^v${ESCAPED_BASE}-rc([0-9]+)$"
+            while IFS= read -r t; do
+              if [[ "${t}" =~ ${RC_REGEX} ]]; then
+                n="${BASH_REMATCH[1]}"
+                if (( 10#${n} > MAX_RC )); then
+                  MAX_RC=$((10#${n}))
+                fi
+              fi
+            done < <(git tag -l "v${BASE_VER}-rc*")
+            TAG="v${BASE_VER}-rc$((MAX_RC + 1))"
+          fi
+
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$ ]]; then
+            echo "::error::Invalid pre-release tag '${TAG}'. Expected format like v2.0.0-rc5."
+            exit 1
+          fi
+
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "::error::Tag '${TAG}' already exists. Choose a new tag or leave 'tag' empty to auto-increment."
+            exit 1
+          fi
+
+          PKG_VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${PKG_VER}" >> "$GITHUB_OUTPUT"
+          echo "Resolved pre-release tag: ${TAG} (package version: ${PKG_VER})"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema for Draft 2020-12 cross-validation
+        run: python3 -m pip install --upgrade --quiet jsonschema
+
+      - name: Validate kcomp_* libraries against STYLEGUIDE.md
+        run: python3 tools/check_repo.py avr/libraries
+
+      - name: Validate SSOT Driver Pack v3 (schema, drift, hygiene, freshness, PDFs)
+        run: python3 tools/validate_pack.py
+
+      - name: Run Python unit, schema, drift & hygiene test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install arduino-cli for AVR compile gate
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Compile-verify all examples and codeTemplates (kcomp:avr:kcomp_v2)
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          mkdir -p "$HOME/.arduino15/packages/kcomp/hardware/avr"
+          ln -sfn "$PWD/avr" "$HOME/.arduino15/packages/kcomp/hardware/avr/2.0.0"
+          python3 tools/verify_examples.py \
+            --pack-core dist/packs/kcomp-avr-v2/pack-core.json \
+            --libraries-dir avr/libraries \
+            --fqbn kcomp:avr:kcomp_v2 \
+            --workers 4
+
+      - name: Verify structured module docs PDF build (2-3 A4 pages)
+        run: |
+          python3 tools/build_docs.py \
+            --docs-root docs/modules \
+            --pdf-out /tmp/kcomp-docs-ci \
+            --pdf-engine auto \
+            --check-pages
+
+      - name: Build release-stamped Driver Pack v3 & reproducible AVR Board Package
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          PKG_VER: ${{ steps.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/kcomp-release/packs/kcomp-avr-v2
+
+          # Generate release-stamped pack-core.json + pack-l10n.{en,de,sq}.json with exact tag ref
+          python3 tools/generate_manifest.py \
+            avr/libraries \
+            --skip-legacy \
+            --version "${PKG_VER}" \
+            --source-ref "${TAG}" \
+            --pack-dir /tmp/kcomp-release/packs/kcomp-avr-v2
+
+          # Build reproducible AVR Board Manager ZIP + index and verify identical SHA-256 twice
+          cp package_kcomp_index.json /tmp/kcomp-release/package_kcomp_index.json
+          python3 tools/build_board_package.py \
+            --avr-dir avr \
+            --version "${PKG_VER}" \
+            --base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download" \
+            --output "/tmp/kcomp-release/kcomp-avr-${PKG_VER}.zip" \
+            --index /tmp/kcomp-release/package_kcomp_index.json
+
+          cp /tmp/kcomp-release/package_kcomp_index.json /tmp/package_kcomp_index.verify.json
+          python3 tools/build_board_package.py \
+            --avr-dir avr \
+            --version "${PKG_VER}" \
+            --base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download" \
+            --output /tmp/kcomp-avr-verify.zip \
+            --index /tmp/package_kcomp_index.verify.json
+
+          SHA1=$(sha256sum "/tmp/kcomp-release/kcomp-avr-${PKG_VER}.zip" | awk '{print $1}')
+          SHA2=$(sha256sum /tmp/kcomp-avr-verify.zip | awk '{print $1}')
+          echo "Run 1 SHA-256: ${SHA1}"
+          echo "Run 2 SHA-256: ${SHA2}"
+          test "${SHA1}" = "${SHA2}"
+
+          cp kcomp-manifest.json /tmp/kcomp-release/kcomp-manifest.json
+          cp /tmp/kcomp-release/packs/kcomp-avr-v2/pack-core.json /tmp/kcomp-release/pack-core.json
+          cp /tmp/kcomp-release/packs/kcomp-avr-v2/pack-l10n.en.json /tmp/kcomp-release/pack-l10n.en.json
+          cp /tmp/kcomp-release/packs/kcomp-avr-v2/pack-l10n.de.json /tmp/kcomp-release/pack-l10n.de.json
+          cp /tmp/kcomp-release/packs/kcomp-avr-v2/pack-l10n.sq.json /tmp/kcomp-release/pack-l10n.sq.json
+
+          (
+            cd /tmp/kcomp-release
+            sha256sum \
+              "kcomp-avr-${PKG_VER}.zip" \
+              "package_kcomp_index.json" \
+              "kcomp-manifest.json" \
+              "pack-core.json" \
+              "pack-l10n.en.json" \
+              "pack-l10n.de.json" \
+              "pack-l10n.sq.json" > SHA256SUMS.txt
+          )
+          cat /tmp/kcomp-release/SHA256SUMS.txt
+
+      - name: Upload verified release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kcomp-prerelease-${{ steps.tag.outputs.tag }}
+          path: /tmp/kcomp-release/
+
+      - name: Create GitHub Pre-Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          PKG_VER: ${{ steps.tag.outputs.version }}
+          CUSTOM_NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          ASSETS=(
+            "/tmp/kcomp-release/kcomp-avr-${PKG_VER}.zip"
+            "/tmp/kcomp-release/package_kcomp_index.json"
+            "/tmp/kcomp-release/kcomp-manifest.json"
+            "/tmp/kcomp-release/pack-core.json"
+            "/tmp/kcomp-release/pack-l10n.en.json"
+            "/tmp/kcomp-release/pack-l10n.de.json"
+            "/tmp/kcomp-release/pack-l10n.sq.json"
+            "/tmp/kcomp-release/SHA256SUMS.txt"
+          )
+
+          if [[ -n "${CUSTOM_NOTES}" ]]; then
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${GITHUB_SHA}" \
+              --title "K-Comp ${TAG}" \
+              --notes "${CUSTOM_NOTES}" \
+              --prerelease
+          else
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${GITHUB_SHA}" \
+              --title "K-Comp ${TAG}" \
+              --generate-notes \
+              --prerelease
+          fi
+
+      - name: Write Job Summary
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          PKG_VER: ${{ steps.tag.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          {
+            echo "## K-Comp Pre-Release: \`${TAG}\`"
+            echo ""
+            if [[ "${DRY_RUN}" == "true" ]]; then
+              echo "> **Dry-Run:** Alle Validierungen, AVR-Kompilierungen (86 Targets), PDF-Checks und der reproduzierbare Build waren erfolgreich. Es wurde kein GitHub-Release erstellt."
+            else
+              echo "- **Release:** https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+              echo "- **Configurator Sync:** \`npm run pack:sync -- --ref ${TAG}\`"
+            fi
+            echo ""
+            echo "### SHA-256 Checksums"
+            echo '```'
+            cat /tmp/kcomp-release/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
