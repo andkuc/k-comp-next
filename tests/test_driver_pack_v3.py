@@ -28,7 +28,7 @@ from build_docs import (  # noqa: E402
     count_pdf_pages,
     parse_simple_yaml_fallback,
 )
-from generate_manifest import build_driver_pack_v3  # noqa: E402
+from generate_manifest import UNRELEASED_SOURCE_REF, build_driver_pack_v3, write_driver_pack_v3  # noqa: E402
 from hygiene import (  # noqa: E402
     audit_html_fragment,
     sanitize_html_fragment,
@@ -420,6 +420,31 @@ class TestDriverPackV3(unittest.TestCase):
         self.assertEqual(json.dumps(core_a, indent=2), json.dumps(core_b, indent=2))
         for loc in REQUIRED_LOCALES:
             self.assertEqual(json.dumps(l10n_a[loc], indent=2), json.dumps(l10n_b[loc], indent=2))
+
+    def test_checked_in_pack_is_stamped_unreleased_not_a_guessed_commit(self) -> None:
+        # The checked-in dist/ is generated before it is committed, so a git-HEAD
+        # stamp always names the previous commit. Only release builds stamp a tag.
+        core, l10n, errs = build_driver_pack_v3(self.libraries_root, self.schemas_dir, self.docs_root)
+        self.assertEqual(errs, [])
+        self.assertEqual(core["sourceRef"], UNRELEASED_SOURCE_REF)
+
+        with tempfile.TemporaryDirectory() as td:
+            pack_dir = Path(td) / "kcomp-avr-v2"
+            write_driver_pack_v3(core, l10n, pack_dir)
+            args = dict(
+                libraries_root=self.libraries_root,
+                schemas_dir=self.schemas_dir,
+                docs_root=self.docs_root,
+                pack_dir=pack_dir,
+                check_freshness=True,
+            )
+            self.assertEqual([e for e in validate_repo_pack(**args) if "[FRESHNESS]" in e], [])
+
+            stamped = {**core, "sourceRef": "5be5665"}
+            write_driver_pack_v3(stamped, l10n, pack_dir)
+            freshness = [e for e in validate_repo_pack(**args) if "[FRESHNESS]" in e]
+            self.assertEqual(len(freshness), 1, freshness)
+            self.assertIn("sourceRef is '5be5665', expected 'unreleased'", freshness[0])
 
     def test_html_sanitizer_blocks_scripts_handlers_and_svg_filters(self) -> None:
         dirty = (

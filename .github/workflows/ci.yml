@@ -99,7 +99,17 @@ jobs:
 
           # Stage full artifact bundle with exact matching files
           cp kcomp-manifest.json /tmp/kcomp-release/kcomp-manifest.json
-          cp -r dist/packs /tmp/kcomp-release/packs
+          # Tag builds stamp the exact release tag into pack-core.sourceRef; the
+          # checked-in dist/packs always carries "unreleased" (see validate_pack.py).
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            python3 tools/generate_manifest.py avr/libraries \
+              --skip-legacy \
+              --version "${{ steps.ver.outputs.version }}" \
+              --source-ref "${GITHUB_REF_NAME}" \
+              --pack-dir /tmp/kcomp-release/packs/kcomp-avr-v2
+          else
+            cp -r dist/packs /tmp/kcomp-release/packs
+          fi
           cp -r dist/docs /tmp/kcomp-release/docs
 
       - name: Upload Driver Pack v3, PDFs & Board Package artifacts

@@ -64,7 +64,7 @@
     "sourceRef": {
       "type": "string",
       "minLength": 1,
-      "description": "Git tag, branch, or commit SHA from which this pack was built."
+      "description": "Release tag this pack was built from, or \"unreleased\" for the checked-in working pack (dist/packs)."
     },
     "locales": {
       "type": "array",

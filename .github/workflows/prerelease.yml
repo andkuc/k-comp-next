@@ -243,7 +243,7 @@ jobs:
               echo "> **Dry-Run:** Alle Validierungen, AVR-Kompilierungen (86 Targets), PDF-Checks und der reproduzierbare Build waren erfolgreich. Es wurde kein GitHub-Release erstellt."
             else
               echo "- **Release:** https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
-              echo "- **Configurator Sync:** \`npm run pack:sync -- --ref ${TAG}\`"
+              echo "- **Configurator Sync:** set \`ref\` of source \`kcomp-avr-v2\` in \`sync-sources.json\` to \`${TAG}\` (plus the kcomp-v2 compile pins), then run \`npm run pack:sync\`"
             fi
             echo ""
             echo "### SHA-256 Checksums"
