@@ -22,7 +22,6 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -43,6 +42,10 @@ DEFAULT_PACK_ID = "kcomp-avr-v2"
 DEFAULT_CODE_PROFILE_ID = "kcomp-avr"
 DEFAULT_LANGUAGE = "c"
 DEFAULT_SOURCE_REPO = "https://github.com/andkuc/k-comp-next"
+# Stamp of the checked-in working pack (dist/packs). Only release builds stamp a
+# real tag via --source-ref; guessing the git HEAD at generation time always
+# lags one commit behind, because dist/ is generated before it is committed.
+UNRELEASED_SOURCE_REF = "unreleased"
 
 
 def discover_libraries(search_root: Path) -> List[Path]:
@@ -336,21 +339,6 @@ def build_manifest(search_root: Path, version: str) -> dict:
     }
 
 
-def _detect_git_ref(repo_root: Path) -> str:
-    try:
-        out = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=str(repo_root),
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        if out:
-            return out
-    except Exception:
-        pass
-    return "main"
-
-
 def _default_call_expr(fn: dict) -> str:
     arg_list = ", ".join(p["name"] for p in fn["params"] if not p.get("optional"))
     return f"{fn['name']}({arg_list})"
@@ -365,7 +353,7 @@ def build_driver_pack_v3(
     code_profile_id: str = DEFAULT_CODE_PROFILE_ID,
     language: str = DEFAULT_LANGUAGE,
     source_repo: str = DEFAULT_SOURCE_REPO,
-    source_ref: Optional[str] = None,
+    source_ref: str = UNRELEASED_SOURCE_REF,
 ) -> Tuple[dict, Dict[str, dict], List[str]]:
     """
     Build pack-core.json (kcomp-driver-pack/3) and pack-l10n.<lang>.json
@@ -651,7 +639,6 @@ def build_driver_pack_v3(
         l10n_bundles[loc]["physics"] = dict(sorted(l10n_bundles[loc]["physics"].items()))
         l10n_bundles[loc]["drivers"] = dict(sorted(l10n_bundles[loc]["drivers"].items()))
 
-    repo_root = schemas_dir.parent
     pack_core: dict = {
         "schema": "kcomp-driver-pack/3",
         "packId": pack_id,
@@ -661,7 +648,7 @@ def build_driver_pack_v3(
         "ecosystem": "K-Comp",
         "license": "MIT",
         "sourceRepo": source_repo,
-        "sourceRef": source_ref or _detect_git_ref(repo_root),
+        "sourceRef": source_ref,
         "locales": list(REQUIRED_LOCALES),
         "supportedMcus": supported_mcus,
         "drivers": drivers,
@@ -703,7 +690,11 @@ def main() -> int:
     parser.add_argument("--code-profile-id", default=DEFAULT_CODE_PROFILE_ID, help="Code profile identifier")
     parser.add_argument("--language", default=DEFAULT_LANGUAGE, help="Driver pack target language")
     parser.add_argument("--source-repo", default=DEFAULT_SOURCE_REPO, help="Canonical source repository URL")
-    parser.add_argument("--source-ref", default=None, help="Git ref / commit SHA override")
+    parser.add_argument(
+        "--source-ref",
+        default=UNRELEASED_SOURCE_REF,
+        help=f"Release tag stamped into pack-core.sourceRef (default: {UNRELEASED_SOURCE_REF!r} for the checked-in pack)",
+    )
     parser.add_argument("--schemas-dir", default="schemas", help="Directory containing v3 JSON schemas")
     parser.add_argument("--docs-root", default="docs/modules", help="Directory containing structured Markdown docs")
     args = parser.parse_args()

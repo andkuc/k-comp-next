@@ -32,7 +32,7 @@ from build_docs import (  # noqa: E402
     SIGNAL_FLOW_FACT_LABELS,
     count_pdf_pages,
 )
-from generate_manifest import build_driver_pack_v3  # noqa: E402
+from generate_manifest import UNRELEASED_SOURCE_REF, build_driver_pack_v3  # noqa: E402
 from hygiene import audit_html_fragment, scan_json_for_forbidden_terms  # noqa: E402
 from verify_examples import collect_compile_targets  # noqa: E402
 
@@ -161,7 +161,7 @@ def validate_repo_pack(
     pack_dir: Path,
     pdf_dir: Path | None = None,
     check_freshness: bool = True,
-    source_ref: str | None = None,
+    source_ref: str = UNRELEASED_SOURCE_REF,
 ) -> List[str]:
     pack_core, l10n_bundles, errors = build_driver_pack_v3(
         search_root=libraries_root,
@@ -182,11 +182,15 @@ def validate_repo_pack(
             errors.append(f"[FRESHNESS] Missing generated file: {core_path}")
         else:
             existing_core = json.loads(core_path.read_text(encoding="utf-8"))
-            # Compare everything except sourceRef if caller didn't pin source_ref
-            expected_core = dict(pack_core)
-            if source_ref is None:
-                expected_core["sourceRef"] = existing_core.get("sourceRef", expected_core["sourceRef"])
-            if existing_core != expected_core:
+            existing_ref = existing_core.get("sourceRef")
+            if existing_ref != source_ref:
+                # The checked-in pack must not carry a commit or tag stamp: only release
+                # builds stamp one (generate_manifest.py --source-ref <tag>).
+                errors.append(
+                    f"[FRESHNESS] {core_path}: sourceRef is {existing_ref!r}, expected {source_ref!r}; "
+                    "re-run tools/generate_manifest.py without --source-ref"
+                )
+            if {**existing_core, "sourceRef": source_ref} != pack_core:
                 errors.append(f"[FRESHNESS] {core_path} is out of date; re-run tools/generate_manifest.py")
 
         for loc in REQUIRED_LOCALES:
