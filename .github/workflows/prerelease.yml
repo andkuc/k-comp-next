@@ -107,6 +107,9 @@ jobs:
       - name: Run Python unit, schema, drift & hygiene test suite
         run: python3 -m unittest discover -s tests -v
 
+      - name: Verify board package tool dependencies (Arduino index, avrdude >= 8)
+        run: python3 tools/check_tool_deps.py
+
       - name: Install arduino-cli for AVR compile gate
         uses: arduino/setup-arduino-cli@v2
 
