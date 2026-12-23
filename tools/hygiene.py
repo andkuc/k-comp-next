@@ -12,6 +12,8 @@ import re
 from html.parser import HTMLParser
 from typing import Iterable, List, Tuple
 
+# Bus choice is a guideline, not a hygiene rule: prefer I2C for new modules; if a module needs
+# another bus (e.g. SPI), ask the maintainer first. See "Bus Guideline" in README.md.
 FORBIDDEN_TERM_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("HTL", re.compile(r"\bHTL\b", re.IGNORECASE)),
     ("Kaindorf", re.compile(r"\bKaindorf\b", re.IGNORECASE)),
@@ -24,7 +26,6 @@ FORBIDDEN_TERM_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
     ("Raspberry Pi", re.compile(r"\bRaspberry\s+Pi\b", re.IGNORECASE)),
     ("Adafruit", re.compile(r"\bAdafruit\b", re.IGNORECASE)),
     ("SparkFun", re.compile(r"\bSparkFun\b", re.IGNORECASE)),
-    ("SPI", re.compile(r"\bSPI\b", re.IGNORECASE)),
 )
 
 ALLOWED_HTML_TAGS = frozenset({

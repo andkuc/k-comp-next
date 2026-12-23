@@ -522,17 +522,29 @@ class TestDriverPackV3(unittest.TestCase):
                 f"Expected hygiene error, got: {errs}",
             )
 
-    def test_ci_fails_on_forbidden_bus_term_in_pitfalls(self) -> None:
+    def test_bus_names_are_allowed_but_brands_in_pitfalls_fail(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             libs, docs = self._copy_pilot_fixture(Path(td))
             meta_p = libs / "kcomp_bmp280" / "kcomp.meta.json"
             meta = json.loads(meta_p.read_text(encoding="utf-8"))
-            meta["i18n"]["en"]["pitfalls"][0]["text"] += " Do not wire in SPI mode."
+            pitfall = meta["i18n"]["en"]["pitfalls"][0]
+            original = pitfall["text"]
+
+            # I2C is only the preferred bus (README, "Bus Guideline"): naming SPI is no error
+            pitfall["text"] = original + " Do not wire in SPI mode."
+            meta_p.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            _, _, errs = build_driver_pack_v3(libs, self.schemas_dir, docs, source_ref="test")
+            self.assertFalse(
+                [e for e in errs if "SPI" in e or "forbidden term" in e],
+                f"SPI must not be a hygiene error, got: {errs}",
+            )
+
+            pitfall["text"] = original + " Works with Qwiic cables."
             meta_p.write_text(json.dumps(meta, indent=2), encoding="utf-8")
             _, _, errs = build_driver_pack_v3(libs, self.schemas_dir, docs, source_ref="test")
             self.assertTrue(
-                any("pitfalls[0].text" in e and "SPI" in e for e in errs),
-                f"Expected pitfalls hygiene error for SPI, got: {errs}",
+                any("pitfalls[0].text" in e and "Qwiic" in e for e in errs),
+                f"Expected pitfalls hygiene error for a brand, got: {errs}",
             )
 
 

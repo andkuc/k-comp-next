@@ -74,6 +74,12 @@ All scripts under `tools/` use **Python 3.10+ standard library only** (`pip inst
 
 ---
 
+## Bus Guideline
+
+**Prefer I²C for new modules.** It needs only two shared pins and fits the K-Comp headers. SPI is allowed where a part has no I²C version (e.g. fast color displays), but it takes several GPIO pins, and its data line D11 is also used by the onboard ultrasonic sensor. **If in doubt, ask the maintainer before adding a non-I²C module.** This is a guideline for people and AI assistants; no tool blocks the term.
+
+---
+
 ## Local Verification & Building
 
 ### Prerequisites
