@@ -435,7 +435,7 @@
           "id": "motor-i2c-external-vm-power",
           "severity": "critical",
           "category": "power",
-          "text": "Never power the motor VM terminal from the MCU 5V pin. Startup current spikes collapse the supply rail and reset the MCU — always wire VM and GND to a separate 5–15 V battery pack or bench supply."
+          "text": "Never power the motor VM terminal from the MCU 5V pin. Startup current spikes collapse the supply rail and reset the MCU — always wire VM and GND to a separate 4.5–13.5 V battery pack or bench supply, at most 6 V for TT motors."
         },
         {
           "id": "motor-i2c-3v3-logic-only",
@@ -642,7 +642,7 @@
           "id": "motor-i2c-external-vm-power",
           "severity": "critical",
           "category": "power",
-          "text": "Motorleistung (VM) niemals vom 5V-Pin der MCU beziehen! Anlaufstromspitzen lassen die Spannung einbrechen und lösen Resets aus — VM und GND stets an einen eigenen 5–15-V-Akkupack oder ein Netzteil anschließen."
+          "text": "Motorleistung (VM) niemals vom 5V-Pin der MCU beziehen! Anlaufstromspitzen lassen die Spannung einbrechen und lösen Resets aus — VM und GND stets an einen eigenen 4,5–13,5-V-Akkupack oder ein Netzteil anschließen, für TT-Motoren höchstens 6 V."
         },
         {
           "id": "motor-i2c-3v3-logic-only",
@@ -849,7 +849,7 @@
           "id": "motor-i2c-external-vm-power",
           "severity": "critical",
           "category": "power",
-          "text": "Kurrë mos e furnizoni VM nga pini 5V i MCU! Rryma e nisjes ul tensionin dhe rinis MCU — lidheni gjithmonë VM dhe GND me një paketë të veçantë baterish 5–15 V ose burim laboratori."
+          "text": "Kurrë mos e furnizoni VM nga pini 5V i MCU! Rryma e nisjes ul tensionin dhe rinis MCU — lidheni gjithmonë VM dhe GND me një paketë të veçantë baterish 4.5–13.5 V ose burim laboratori, për motorët TT më së shumti 6 V."
         },
         {
           "id": "motor-i2c-3v3-logic-only",

@@ -7,7 +7,7 @@ locale: sq
 title: "Shield I2C me Dy Motorë DC (TB6612FNG — HW-648 V1.0.1)"
 runningHeader: "K-Comp V2 – Shield me Dy Motorë DC (TB6612FNG) dhe kcomp_motor_i2c.h"
 pitfallsHeading: "⚠️ Gabime të Zakonshme & Zgjidhje"
-electrical: "Logjikë 3.3V (+3V3), Linja I2C (0x30 parazgjedhur; 0x2F/0x2E/0x2D alt.), Furnizim i Jashtëm VM 5V–15V DC"
+electrical: "Logjikë 3.3V (+3V3), Linja I2C (0x30 parazgjedhur; 0x2F/0x2E/0x2D alt.), Furnizim i Jashtëm VM 4.5V–13.5V DC"
 flowDir: out
 flow:
   - "MCU"
@@ -21,7 +21,7 @@ hardwarePitfalls:
   - id: motor-i2c-hw-external-vm
     severity: critical
     category: power
-    text: "Kurrë mos e furnizoni VM nga pini 5V i MCU; rryma e nisjes rinis pllakën. Përdorni gjithmonë bateri 5–15 V ose burim laboratori me GND të përbashkët."
+    text: "Kurrë mos e furnizoni VM nga pini 5V i MCU; rryma e nisjes rinis pllakën. Përdorni gjithmonë bateri 4.5–13.5 V ose burim laboratori me GND të përbashkët, për motorët TT më së shumti 6 V."
   - id: motor-i2c-hw-3v3-logic
     severity: critical
     category: power
@@ -54,7 +54,7 @@ Një pin mikrokontrolluesi jep vetëm rrymë shumë të vogël — tepër pak p�
 
 - **Lidhjet Logjike & I²C (5 Tela):** Shield `D1` ➔ `SCL` (`A5`), Shield `D2` ➔ `SDA` (`A4`), `GND` ➔ `GND`, `+3V3` ➔ `3.3V`, dhe `RST` ➔ `RESET`.
 - **Adresa e Parazgjedhur I²C:** `0x30` (`AD0` dhe `AD1` hapur), e ndryshueshme në `0x2F`, `0x2E` ose `0x2D` për një shield të dytë (4WD).
-- **Furnizimi i Motorëve (`VM`):** `5V` deri `15V` DC nga një burim i jashtëm.
+- **Furnizimi i Motorëve (`VM`):** `4.5V` deri `13.5V` DC nga një burim i jashtëm, për motorët TT më së shumti `6V`. Mbi `15V` çipi i drejtuesit prishet.
 - **Rrjedha e Sinjalit:** **MCU** ➔ Linja I²C ➔ Përkthyesi STM32 ➔ Urat H TB6612FNG ➔ Furnizimi i Jashtëm (`VM`) ➔ Motorët A & B.
 
 ## Driver & API
@@ -136,7 +136,7 @@ void loop() {
 
 ## Pitfalls
 
-- __Kurrë mos i Furnizoni Motorët (`VM`) nga `5V` i Pllakës:__ Motorët DC tërheqin rrymë të lartë në nisje. Lidhja e `VM` me pinin `5V` ul tensionin dhe e fut MCU-në në cikël rinisjeje. Lidhni gjithmonë `VM` dhe `GND` me bateri të veçantë (p.sh., 4×–6× AA ose burim laboratori 9V).
+- __Kurrë mos i Furnizoni Motorët (`VM`) nga `5V` i Pllakës:__ Motorët DC tërheqin rrymë të lartë në nisje. Lidhja e `VM` me pinin `5V` ul tensionin dhe e fut MCU-në në cikël rinisjeje. Lidhni gjithmonë `VM` dhe `GND` me bateri të veçantë ose burim laboratori: 4× AA ose më së shumti `6V` për motorët TT, deri `13.5V` për motorët e ndërtuar për këtë.
 - __`3V3` Furnizon Logjikën — Jo `5V`:__ Lidhni gjithmonë `3.3V` të MCU me `+3V3` të shield-it — dhe kurrë mos lidhni `5V` ose `9V` në pinin `3V3`!
 - __Kontrolloni Urat `STBY` & `RST` në Anën e Pasme:__ Ktheni shield-in mbrapsht dhe sigurohuni që pad-i i mesëm i `STBY` të jetë lidhur me `I2C` dhe ura `RST` të jetë e mbyllur.
 - __Mbani `updateMotors()` Aktiv në `loop()`:__ Komandat jobllokuese me kohë ose kënd frenojnë automatikisht vetëm brenda `updateMotors()`, i cili dërgon gjithashtu paketën keep-alive çdo `2 s`.

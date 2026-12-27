@@ -7,7 +7,7 @@ locale: de
 title: "Dual-DC-Motortreiber-Shield (I²C / TB6612FNG — HW-648 V1.0.1)"
 runningHeader: "K-Comp V2 – Dual-DC-Motor-Shield (TB6612FNG) und kcomp_motor_i2c.h"
 pitfallsHeading: "⚠️ Typische Fehler & Fehlerbehebung"
-electrical: "3,3V Logik (+3V3), I2C-Bus (Standard 0x30; Alt. 0x2F/0x2E/0x2D), externe Motorspannung VM 5V–15V DC"
+electrical: "3,3V Logik (+3V3), I2C-Bus (Standard 0x30; Alt. 0x2F/0x2E/0x2D), externe Motorspannung VM 4,5V–13,5V DC"
 flowDir: out
 flow:
   - "MCU"
@@ -21,7 +21,7 @@ hardwarePitfalls:
   - id: motor-i2c-hw-external-vm
     severity: critical
     category: power
-    text: "VM niemals vom 5V-Pin der MCU versorgen; Anlaufstromspitzen starten das Board neu. Immer eigenen 5–15-V-Akkupack oder Netzteil mit gemeinsamem GND nutzen."
+    text: "VM niemals vom 5V-Pin der MCU versorgen; Anlaufstromspitzen starten das Board neu. Immer eigenen 4,5–13,5-V-Akkupack oder Netzteil mit gemeinsamem GND nutzen, für TT-Motoren höchstens 6 V."
   - id: motor-i2c-hw-3v3-logic
     severity: critical
     category: power
@@ -54,7 +54,7 @@ Ein Mikrocontroller-Pin liefert nur winzige Ströme — viel zu wenig für einen
 
 - **Logik- & I²C-Anschlüsse (5 Leitungen):** Shield `D1` ➔ `SCL` (`A5`), Shield `D2` ➔ `SDA` (`A4`), `GND` ➔ `GND`, `+3V3` ➔ `3,3V` und `RST` ➔ `RESET`.
 - **Standard-I²C-Adresse:** `0x30` (`AD0` und `AD1` offen), änderbar auf `0x2F`, `0x2E` oder `0x2D` für ein zweites Shield (4WD).
-- **Motorversorgung (`VM`):** `5V` bis `15V` DC aus einer externen Spannungsquelle.
+- **Motorversorgung (`VM`):** `4,5V` bis `13,5V` DC aus einer externen Spannungsquelle, für TT-Motoren höchstens `6V`. Über `15V` geht der Treiberchip kaputt.
 - **Signalfluss:** **MCU** ➔ I²C-Bus ➔ STM32-Übersetzer ➔ TB6612FNG H-Brücken ➔ Externe Versorgung (`VM`) ➔ Motoren A & B.
 
 ## Driver & API
@@ -136,7 +136,7 @@ void loop() {
 
 ## Pitfalls
 
-- __Motoren (`VM`) niemals über Board-`5V` versorgen:__ Gleichstrommotoren ziehen hohe Anlaufstromspitzen. Wird `VM` an den `5V`-Pin angeschlossen, bricht die Spannung ein und die MCU startet ständig neu. `VM` und `GND` immer an einen eigenen Akkupack (z. B. 4×–6× AA oder 9V-Netzteil) anschließen.
+- __Motoren (`VM`) niemals über Board-`5V` versorgen:__ Gleichstrommotoren ziehen hohe Anlaufstromspitzen. Wird `VM` an den `5V`-Pin angeschlossen, bricht die Spannung ein und die MCU startet ständig neu. `VM` und `GND` immer an einen eigenen Akkupack oder ein Netzteil anschließen: 4× AA oder höchstens `6V` für TT-Motoren, bis `13,5V` für Motoren, die dafür gebaut sind.
 - __`3V3` versorgt die Logik — niemals `5V`:__ Verbinde stets `3,3V` der MCU mit `+3V3` am Shield — und lege niemals `5V` oder `9V` an den `3V3`-Pin!
 - __Rückseitige `STBY`- & `RST`-Lötbrücken prüfen:__ Drehe das Shield um und prüfe, dass der mittlere `STBY`-Pad mit `I2C` gebrückt und der `RST`-Jumper geschlossen ist.
 - __`updateMotors()` für Zeitbefehle laufend aufrufen:__ Nicht-blockierende Zeit- und Winkelbefehle bremsen nur in `updateMotors()` automatisch ab; gleichzeitig verhindert das `2-s`-Keep-Alive-Paket eine STM32-Standby-Sperre.

@@ -7,7 +7,7 @@ locale: en
 title: "Dual DC Motor Driver Shield (I²C / TB6612FNG — HW-648 V1.0.1)"
 runningHeader: "K-Comp V2 – Dual DC Motor Shield (TB6612FNG) and kcomp_motor_i2c.h"
 pitfallsHeading: "⚠️ Pitfalls & Troubleshooting"
-electrical: "3.3V logic (+3V3), I2C Bus (0x30 default; 0x2F/0x2E/0x2D alt), External Motor Power VM 5V–15V DC"
+electrical: "3.3V logic (+3V3), I2C Bus (0x30 default; 0x2F/0x2E/0x2D alt), External Motor Power VM 4.5V–13.5V DC"
 flowDir: out
 flow:
   - "MCU"
@@ -21,7 +21,7 @@ hardwarePitfalls:
   - id: motor-i2c-hw-external-vm
     severity: critical
     category: power
-    text: "Never power VM from the MCU 5V pin; motor startup spikes reset the board. Always use an external 5–15 V battery pack or bench supply with common GND."
+    text: "Never power VM from the MCU 5V pin; motor startup spikes reset the board. Always use an external 4.5–13.5 V battery pack or bench supply with common GND, at most 6 V for TT motors."
   - id: motor-i2c-hw-3v3-logic
     severity: critical
     category: power
@@ -54,7 +54,7 @@ A microcontroller pin can only deliver small currents — far too little to spin
 
 - **Logic & I²C Connections (5 Wires):** Shield `D1` ➔ `SCL` (`A5`), Shield `D2` ➔ `SDA` (`A4`), `GND` ➔ `GND`, `+3V3` ➔ `3.3V`, and `RST` ➔ `RESET`.
 - **Default I²C Address:** `0x30` (`AD0` and `AD1` open), changeable to `0x2F`, `0x2E`, or `0x2D` for a second shield (4WD).
-- **Motor Power (`VM`):** `5V` to `15V` DC from an external supply.
+- **Motor Power (`VM`):** `4.5V` to `13.5V` DC from an external supply, at most `6V` for TT motors. Above `15V` the driver chip breaks.
 - **Signal Flow:** **MCU** ➔ I²C Bus ➔ STM32 Translator ➔ TB6612FNG H-Bridges ➔ External Power (`VM`) ➔ Motors A & B.
 
 ## Driver & API
@@ -136,7 +136,7 @@ void loop() {
 
 ## Pitfalls
 
-- __Never Power Motors (`VM`) From Board `5V`:__ DC motors draw heavy startup current spikes. Wiring `VM` to the board `5V` pin will collapse the supply voltage and force the MCU into a reset loop. Always connect `VM` and `GND` to a separate battery pack (e.g., 4×–6× AA or 9V bench supply).
+- __Never Power Motors (`VM`) From Board `5V`:__ DC motors draw heavy startup current spikes. Wiring `VM` to the board `5V` pin will collapse the supply voltage and force the MCU into a reset loop. Always connect `VM` and `GND` to a separate battery pack or bench supply: 4× AA or at most `6V` for TT motors, up to `13.5V` for motors made for it.
 - __`3V3` Powers the Logic — Not `5V`:__ Always wire MCU `3.3V` to shield `+3V3` — and never connect `5V` or `9V` to the `3V3` pin!
 - __Check the Back-Side `STBY` & `RST` Jumpers:__ Flip the shield over and verify that the middle pad of `STBY` is bridged to `I2C` and that the `RST` jumper is bridged.
 - __Call `updateMotors()` Continuously for Timed Moves:__ Non-blocking timed and angle moves only auto-brake inside `updateMotors()`, which also sends a `2 s` keep-alive packet to prevent STM32 standby lockup.
